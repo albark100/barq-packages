@@ -1,0 +1,60 @@
+{
+  "matches": [],
+  "categories": [
+    {
+      "category": "📖 قنوات دينية",
+      "channels": [
+        { "name": "قناة القرآن الكريم — مكة المكرمة", "url": "https://www.youtube.com/@SaudiQuranTv/live" },
+        { "name": "قناة السنة النبوية — المدينة المنورة", "url": "https://www.youtube.com/@SaudiSunnahTv/live" },
+        { "name": "قناة المجد للقرآن الكريم", "url": "https://www.youtube.com/@AlmajdChannels/live" }
+      ]
+    },
+    {
+      "category": "🧸 قنوات الأطفال",
+      "channels": [
+        { "name": "سبيستون مباشر", "url": "https://www.youtube.com/@SpacetoonYouTube/live" },
+        { "name": "كرتون نتورك بالعربية", "url": "https://www.youtube.com/@CartoonNetworkMENA/live" },
+        { "name": "ماشا والدب بالعربي", "url": "https://www.youtube.com/@MashaBearARABIC/live" },
+        { "name": "طيور الجنة", "url": "https://www.youtube.com/@toyoraljanahtv/live" },
+        { "name": "كراميش", "url": "https://www.youtube.com/@KarameeshChannel/live" },
+        { "name": "وناسة كيدز", "url": "https://www.youtube.com/@WanasahKids/live" }
+      ]
+    },
+    {
+      "category": "⚽ قنوات رياضية",
+      "channels": [
+        { "name": "beIN SPORTS الإخبارية", "url": "https://www.youtube.com/@beINSPORTSNews/live" },
+        { "name": "قنوات الكأس الرياضية", "url": "https://www.youtube.com/@alkasschannels/live" },
+        { "name": "أبوظبي الرياضية", "url": "https://www.youtube.com/@ADSportsTV/live" },
+        { "name": "أون تايم سبورتس", "url": "https://www.youtube.com/@OnTimeSports/live" }
+      ]
+    },
+    {
+      "category": "📰 قنوات الأخبار",
+      "channels": [
+        { "name": "قناة الجزيرة", "url": "https://www.youtube.com/@aljazeera/live" },
+        { "name": "الجزيرة مباشر", "url": "https://www.youtube.com/@AlJazeeraMubasher/live" },
+        { "name": "قناة العربية", "url": "https://www.youtube.com/@AlArabiya/live" },
+        { "name": "قناة الحدث", "url": "https://www.youtube.com/@AlHadath/live" },
+        { "name": "سكاي نيوز عربية", "url": "https://www.youtube.com/@skynewsarabia/live" },
+        { "name": "الشرق للأخبار", "url": "https://www.youtube.com/@AsharqNews/live" },
+        { "name": "فرانس 24 عربي", "url": "https://www.youtube.com/@FRANCE24Arabic/live" },
+        { "name": "BBC News عربي", "url": "https://www.youtube.com/@BBCNewsArabic/live" },
+        { "name": "DW عربية", "url": "https://www.youtube.com/@DWArabic/live" }
+      ]
+    },
+    {
+      "category": "🔬 وثائقيات ومنوعات",
+      "channels": [
+        { "name": "الجزيرة الوثائقية", "url": "https://www.youtube.com/@AlJazeeraDocumentary/live" },
+        { "name": "بث الفضاء المباشر NASA", "url": "https://www.youtube.com/@NASA/live" },
+        { "name": "CBC سفرة للطبخ", "url": "https://www.youtube.com/@CBCSofra/live" },
+        { "name": "موسيقى هادئة للدراسة Lofi", "url": "https://www.youtube.com/@LofiGirl/live" }
+      ]
+    },
+    {
+      "category": "🌍 قنوات متنوعة أخرى",
+      "m3u_url": "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8"
+    }
+  ]
+}
