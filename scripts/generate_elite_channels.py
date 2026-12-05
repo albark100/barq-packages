@@ -1,23 +1,31 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Al-Barq Elite Channels Generator (v3.0 — Up to 50 Channels / Category)
-----------------------------------------------------------------------
+Al-Barq Elite Channels Generator (v5.0 — Tailored Per-Category Engine + 7 Categories)
+-------------------------------------------------------------------------------------
 Runs automatically via GitHub Actions every 24 hours inside `albark100/barq-packages`.
 
-Architecture:
-- Phase A (Arabic First — Highest Priority):
-  * Fetches 21 Arab M3U feeds (Free-TV Arabic News + iptv-org regions/arab + languages/ara + 18 Arab countries).
-  * Verifies official 24/7 Arabic YouTube Live channels (Kids/Nasheed, News, Quran, Docs) with full HTML read (3 MB)
-    and datacenter bot-block phone-fallback.
-  * Live-verifies HLS (.m3u8) streams (HTTP 200 + #EXTM3U + master->variant drilldown).
-  * Keeps MENA-restricted Elite Arabic channels returning HTTP 403 to US GitHub runners as Arabic fallback.
-- Phase B (Smart Global HD Filler — Only if category < 50):
-  * If a category still has fewer than MAX_PER_CATEGORY (50) working Arabic channels,
-    fetches verified working 200-OK streams from Free-TV global HD & iptv-org category feeds
-    tagged cleanly as "عالمي HD" — placed strictly AFTER all Arabic channels.
-  * SAFETY RULE for `religious` ("📖 القرآن والدينية"): NEVER includes non-Islamic channels;
-    only accepts verified Islamic/Quranic/Arabic streams.
+Tailored Strategy Per Category (Right Tool for Each Category — Zero Blind Generalization):
+1. 🧸 أطفال وأناشيد عربية (Max 50):
+   - Smart YouTube Engine (Live first, else top 3 long continuous compilations 20-180m, oEmbed verified)
+     for 20 iconic Arabic Kids/Nasheed channels + Arabic M3U8 + Global HD cap (15).
+2. 📰 أخبار عربية معروفة (Max 50 — LIVE ONLY):
+   - Arabic M3U8 (Free-TV + iptv-org) + Live YouTube (/live + yt-dlp LIVE-ONLY search fallback,
+     strictly rejects recorded videos!) + Global HD News M3U8 top-up.
+3. 📖 القرآن والدينية (Max 50 — 100% Islamic Only):
+   - Arabic Islamic M3U8 + Makkah/Madinah/Islamic Live YouTube + Smart Continuous Quran Engine
+     (Live or long 30m+ recitations for famous reciters, oEmbed verified) + Strictly Islamic Phase B.
+4. ⚽ رياضية مفتوحة (Max 50 — LIVE ONLY):
+   - Arabic Sports M3U8 + Live-Only open sports YouTube + Global HD Sports M3U8 top-up.
+5. 🎬 أفلام ومسلسلات ومنوعات (Max 50 — LIVE M3U8 ONLY):
+   - Arabic Movies/Series/Entertainment M3U8 + Global HD Movies/Series/Entertainment M3U8 top-up.
+6. 🔬 وثائقيات وثقافة (Max 50):
+   - Arabic Documentary M3U8 + Smart YouTube Documentary Engine (Live first, else full Arabic
+     documentaries >= 25m, oEmbed verified) for 10 Arabic doc hubs + Global HD Doc top-up (cap 25).
+7. 🌍 قنوات متنوعة كثيرة (Max 150 — High-Volume Live M3U8):
+   - Remaining verified live Arabic channels (general, cooking, lifestyle, music, regional) first,
+     plus Free-TV Global HD Elite & diverse iptv-org live categories (cooking, travel, comedy,
+     music, classic, general) organized into clean sub-groups.
 """
 
 import concurrent.futures
@@ -25,7 +33,9 @@ import datetime
 import json
 import os
 import re
+import shutil
 import ssl
+import subprocess
 import sys
 import time
 import urllib.error
@@ -36,22 +46,49 @@ from pathlib import Path
 # ======================================================================
 # CONFIGURATION
 # ======================================================================
-MAX_PER_CATEGORY = 50
-FILL_WITH_GLOBAL_TO_REACH_MAX = True   # Set False if you want strictly Arabic channels only
+DEFAULT_MAX_PER_CATEGORY = 50
+MAX_PER_CATEGORY_BY_CAT = {
+    "kids": 50,
+    "news": 50,
+    "religious": 50,
+    "sports": 50,
+    "movies": 50,
+    "documentary": 50,
+    "variety": 150,   # High-volume diverse channels category!
+}
+FILL_WITH_GLOBAL_TO_REACH_MAX = True
+MAX_GLOBAL_FILLER_BY_CAT = {
+    "kids": 15,         # Keep Arabic Kids & Nasheed dominant at the top
+    "religious": 20,    # Strictly Islamic-only even in Phase B
+    "documentary": 25,  # Keep Arabic Documentaries prominent
+    "variety": 130,     # High-volume global HD + cooking/travel/music/general
+}
 MAX_SERVERS_PER_CHANNEL = 3
 M3U_FETCH_TIMEOUT = 18
-STREAM_CHECK_TIMEOUT = 8
-YOUTUBE_CHECK_TIMEOUT = 12
-MAX_WORKERS = 36
+STREAM_CHECK_TIMEOUT = 7
+YOUTUBE_CHECK_TIMEOUT = 11
+OEMBED_TIMEOUT = 7
+MAX_WORKERS = 40
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 CHANNELS_JSON_PATH = ROOT_DIR / "channels.json"
 CUSTOM_JSON_PATH = ROOT_DIR / "custom_channels.json"
+HAS_YTDLP = shutil.which("yt-dlp") is not None
 
 BROWSER_UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 )
+
+CATEGORIES_META = [
+    ("kids", "🧸 أطفال وأناشيد عربية"),
+    ("news", "📰 أخبار عربية معروفة"),
+    ("religious", "📖 القرآن والدينية"),
+    ("sports", "⚽ رياضية مفتوحة"),
+    ("movies", "🎬 أفلام ومسلسلات ومنوعات"),
+    ("documentary", "🔬 وثائقيات وثقافة"),
+    ("variety", "🌍 قنوات متنوعة كثيرة"),
+]
 
 # Phase A: Arabic & Arab-country M3U sources
 ARAB_M3U_SOURCES = [
@@ -78,32 +115,41 @@ ARAB_M3U_SOURCES = [
     ("iptv_org_sd", "https://iptv-org.github.io/iptv/countries/sd.m3u", 10, None),
 ]
 
-# Phase B: Global category M3U feeds (used ONLY to top-up categories below MAX_PER_CATEGORY)
+# Phase B: Global category M3U feeds: (name, url, bonus, custom_subgroup_label)
 GLOBAL_CATEGORY_SOURCES = {
     "kids": [
-        ("iptv_cat_kids", "https://iptv-org.github.io/iptv/categories/kids.m3u", 0),
-        ("iptv_cat_anim", "https://iptv-org.github.io/iptv/categories/animation.m3u", 10),
+        ("iptv_cat_kids", "https://iptv-org.github.io/iptv/categories/kids.m3u", 0, "عالمي HD"),
+        ("iptv_cat_anim", "https://iptv-org.github.io/iptv/categories/animation.m3u", 10, "عالمي HD"),
     ],
     "news": [
-        ("free_tv_global", "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8", 60),
-        ("iptv_cat_news", "https://iptv-org.github.io/iptv/categories/news.m3u", 0),
+        ("free_tv_global_news", "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8", 60, "عالمي HD"),
+        ("iptv_cat_news", "https://iptv-org.github.io/iptv/categories/news.m3u", 0, "عالمي HD"),
     ],
     "religious": [
-        # STRICTLY filtered by ISLAMIC_ONLY_RE so ZERO non-Islamic channels ever enter!
-        ("iptv_cat_rel_islamic", "https://iptv-org.github.io/iptv/categories/religious.m3u", 0),
+        ("iptv_cat_rel_islamic", "https://iptv-org.github.io/iptv/categories/religious.m3u", 0, "قرآن وإسلاميات"),
     ],
     "sports": [
-        ("iptv_cat_sports", "https://iptv-org.github.io/iptv/categories/sports.m3u", 0),
+        ("iptv_cat_sports", "https://iptv-org.github.io/iptv/categories/sports.m3u", 0, "عالمي HD"),
     ],
     "movies": [
-        ("iptv_cat_movies", "https://iptv-org.github.io/iptv/categories/movies.m3u", 15),
-        ("iptv_cat_series", "https://iptv-org.github.io/iptv/categories/series.m3u", 10),
-        ("iptv_cat_ent", "https://iptv-org.github.io/iptv/categories/entertainment.m3u", 0),
+        ("iptv_cat_movies", "https://iptv-org.github.io/iptv/categories/movies.m3u", 15, "عالمي HD"),
+        ("iptv_cat_series", "https://iptv-org.github.io/iptv/categories/series.m3u", 10, "عالمي HD"),
+        ("iptv_cat_ent", "https://iptv-org.github.io/iptv/categories/entertainment.m3u", 0, "عالمي HD"),
     ],
     "documentary": [
-        ("iptv_cat_doc", "https://iptv-org.github.io/iptv/categories/documentary.m3u", 20),
-        ("iptv_cat_edu", "https://iptv-org.github.io/iptv/categories/education.m3u", 5),
-        ("iptv_cat_sci", "https://iptv-org.github.io/iptv/categories/science.m3u", 10),
+        ("iptv_cat_doc", "https://iptv-org.github.io/iptv/categories/documentary.m3u", 20, "عالمي HD"),
+        ("iptv_cat_sci", "https://iptv-org.github.io/iptv/categories/science.m3u", 10, "عالمي HD"),
+        ("iptv_cat_edu", "https://iptv-org.github.io/iptv/categories/education.m3u", 5, "عالمي HD"),
+    ],
+    "variety": [
+        ("free_tv_elite", "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8", 90, "نخبة HD عالمية"),
+        ("iptv_cat_cooking", "https://iptv-org.github.io/iptv/categories/cooking.m3u", 35, "طبخ وسفر"),
+        ("iptv_cat_travel", "https://iptv-org.github.io/iptv/categories/travel.m3u", 30, "طبخ وسفر"),
+        ("iptv_cat_lifestyle", "https://iptv-org.github.io/iptv/categories/lifestyle.m3u", 25, "منوعات عالمية"),
+        ("iptv_cat_comedy", "https://iptv-org.github.io/iptv/categories/comedy.m3u", 25, "ترفيه وكوميديا"),
+        ("iptv_cat_classic", "https://iptv-org.github.io/iptv/categories/classic.m3u", 20, "كلاسيك"),
+        ("iptv_cat_music", "https://iptv-org.github.io/iptv/categories/music.m3u", 15, "موسيقى"),
+        ("iptv_cat_general", "https://iptv-org.github.io/iptv/categories/general.m3u", 10, "قنوات عامة"),
     ],
 }
 
@@ -114,44 +160,240 @@ ISLAMIC_ONLY_RE = re.compile(
     re.IGNORECASE,
 )
 
-CATEGORIES_META = [
-    ("kids", "🧸 أطفال وأناشيد عربية"),
-    ("news", "📰 أخبار عربية معروفة"),
-    ("religious", "📖 القرآن والدينية"),
-    ("sports", "⚽ رياضية مفتوحة"),
-    ("movies", "🎬 أفلام ومسلسلات ومنوعات"),
-    ("documentary", "🔬 وثائقيات وثقافة"),
+NON_ISLAMIC_BLOCK_RE = re.compile(
+    r"sat-?7|aghapy|\bctv\b|mesat|noursat|tele\s*lumiere|charity\s*tv|mariam\s*tv|coptic|jesus|christ|church|"
+    r"al\s*karma|alkarma|alfady|al\s*hayat\s*tv|vatican|ewtn|tbn|god\s*tv|gospel|bible|catholic|orthodox",
+    re.IGNORECASE,
+)
+
+SMART_YOUTUBE_CATALOG = [
+    # --- 1. KIDS & ARABIC NASHEED (Live first + Long Continuous Compilations 20-180m) ---
+    ("kids", "toyor_al_janah", "طيور الجنة", "أناشيد", 1000, False, 1200, [
+        "طيور الجنة بث مباشر",
+        "اناشيد طيور الجنة ساعة كاملة متواصلة",
+        "اغاني طيور الجنة القديمة بدون توقف",
+    ]),
+    ("kids", "toyor_baby", "طيور بيبي", "أناشيد", 995, False, 1200, [
+        "طيور بيبي بث مباشر",
+        "اناشيد طيور بيبي ساعة كاملة متواصلة",
+        "طيور بيبي اغاني اطفال ساعة",
+    ]),
+    ("kids", "karameesh", "كراميش", "أناشيد", 990, False, 1200, [
+        "قناة كراميش بث مباشر",
+        "اناشيد كراميش ساعة كاملة متواصلة",
+        "كراميش اغاني اطفال بدون توقف",
+    ]),
+    ("kids", "wanasah", "وناسة أطفال", "أناشيد", 985, False, 1200, [
+        "قناة وناسة بيبي بث مباشر",
+        "اغاني وناسة للاطفال ساعة كاملة لولو",
+        "وناسة بيبي اغاني اطفال متواصلة",
+    ]),
+    ("kids", "spacetoon", "سبيستون", "كرتون", 980, False, 1200, [
+        "سبيستون بث مباشر",
+        "اغاني سبيستون القديمة ساعة كاملة",
+        "كرتون سبيستون حلقات متواصلة",
+    ]),
+    ("kids", "majid", "قناة ماجد", "كرتون", 975, False, 1200, [
+        "قناة ماجد بث مباشر",
+        "كرتون قناة ماجد حلقات كاملة متواصلة",
+        "كسلان قناة ماجد حلقات متواصلة",
+    ]),
+    ("kids", "cn_arabic", "كرتون نتورك بالعربية", "كرتون", 970, False, 1200, [
+        "كرتون نتورك بالعربية بث مباشر",
+        "كرتون نتورك بالعربية حلقات كاملة ساعة",
+        "غامبول بالعربي حلقات متواصلة ساعة",
+    ]),
+    ("kids", "kooky", "كوكي كيدز", "أناشيد", 960, False, 1200, [
+        "قناة كوكي اناشيد اطفال ساعة كاملة",
+        "كوكي كيدز اغاني اطفال متواصلة",
+    ]),
+    ("kids", "marah_tv", "قناة مرح للأطفال", "أناشيد", 955, False, 1200, [
+        "قناة مرح اناشيد اطفال ساعة كاملة",
+        "مرح تي في اغاني اطفال متواصلة",
+    ]),
+    ("kids", "semsem", "قناة سمسم", "أناشيد", 950, False, 900, [
+        "اناشيد قناة سمسم بدون ايقاع ساعة",
+        "قناة سمسم للاطفال اناشيد متواصلة",
+    ]),
+    ("kids", "osratouna", "أسرتنا للأطفال", "أناشيد", 945, False, 900, [
+        "قناة اسرتنا اناشيد اطفال ساعة كاملة",
+        "اسرتنا تي في تعليم الاطفال ساعة",
+    ]),
+    ("kids", "babybus_ar", "بيبي باص بالعربي", "كرتون", 940, False, 1200, [
+        "بيبي باص بالعربي بث مباشر",
+        "بيبي باص بالعربي ساعة كاملة متواصلة",
+    ]),
+    ("kids", "adam_mishmish", "آدم ومشمش للأطفال", "أناشيد", 935, False, 900, [
+        "ادم ومشمش اغاني اطفال ساعة كاملة",
+        "ادم ومشمش تعليم الحروف والارقام ساعة",
+    ]),
+    ("kids", "little_angel_ar", "ملاكي الصغير بالعربي", "أناشيد", 930, False, 1200, [
+        "ملاكي الصغير بالعربي بث مباشر",
+        "ملاكي الصغير بالعربي اغاني اطفال ساعة كاملة",
+    ]),
+    ("kids", "masha_ar", "ماشا والدب بالعربي", "كرتون", 925, False, 1200, [
+        "ماشا والدب بالعربي بث مباشر",
+        "ماشا والدب بالعربي حلقات كاملة متواصلة ساعة",
+    ]),
+    ("kids", "tom_jerry_ar", "توم وجيري كلاسيك", "كرتون", 920, False, 1200, [
+        "توم وجيري حلقات كاملة متواصلة ساعة",
+        "توم وجيري كرتون قديم متواصل",
+    ]),
+    ("kids", "siraj_edu", "سراج التعليمي للأطفال", "كرتون", 915, False, 600, [
+        "سراج للاطفال حلقات كاملة متواصلة",
+        "سراج تعليم الحروف العربية للاطفال",
+    ]),
+    ("kids", "taha", "قناة طه للأطفال", "كرتون", 910, False, 600, [
+        "قناة طه للاطفال اناشيد متواصلة",
+        "اناشيد قناة طه للاطفال",
+    ]),
+    ("kids", "hodhod", "قناة هدهد للأطفال", "كرتون", 905, False, 600, [
+        "قناة هدهد للاطفال اناشيد",
+        "اناشيد قناة هدهد اطفال",
+    ]),
+    ("kids", "atfal_w_mawaheb", "أطفال ومواهب", "أناشيد", 900, False, 600, [
+        "قناة اطفال ومواهب اناشيد متواصلة",
+        "اناشيد اطفال ومواهب كاملة",
+    ]),
+
+    # --- 2. QURAN & ISLAMIC CONTINUOUS RECITATIONS (Live first + Long >= 30m Recitations) ---
+    ("religious", "makkah_quran", "القرآن الكريم (مكة المكرمة)", "قرآن كريم", 1000, False, 1800, [
+        "قناة القرآن الكريم بث مباشر مكة المكرمة",
+        "Makkah Live Quran TV",
+    ]),
+    ("religious", "madinah_sunnah", "السنة النبوية (المدينة المنورة)", "قرآن كريم", 990, False, 1800, [
+        "قناة السنة النبوية بث مباشر المدينة المنورة",
+        "Madinah Live Sunnah TV",
+    ]),
+    ("religious", "reciter_alafasy", "تلاوات مشاري العفاسي", "تلاوات متواصلة", 955, False, 1800, [
+        "مشاري العفاسي القران الكريم كامل بث مباشر",
+        "تلاوة هادئة مشاري العفاسي ساعات متواصلة",
+    ]),
+    ("religious", "reciter_muaiqly", "تلاوات ماهر المعيقلي", "تلاوات متواصلة", 950, False, 1800, [
+        "ماهر المعيقلي القران الكريم بث مباشر",
+        "تلاوة خاشعة ماهر المعيقلي ساعات كاملة",
+    ]),
+    ("religious", "reciter_sudais", "تلاوات عبدالرحمن السديس", "تلاوات متواصلة", 945, False, 1800, [
+        "عبدالرحمن السديس قران كريم ساعات متواصلة",
+        "تلاوة عبدالرحمن السديس سورة البقرة كاملة",
+    ]),
+    ("religious", "reciter_dosari", "تلاوات ياسر الدوسري", "تلاوات متواصلة", 940, False, 1800, [
+        "ياسر الدوسري بث مباشر القران الكريم",
+        "تلاوة خاشعة ياسر الدوسري ساعات متواصلة",
+    ]),
+    ("religious", "reciter_minshawi", "تلاوات محمد صديق المنشاوي", "تلاوات متواصلة", 935, False, 1800, [
+        "محمد صديق المنشاوي القران الكريم بث مباشر",
+        "تلاوات نادرة المنشاوي ساعات متواصلة",
+    ]),
+    ("religious", "reciter_abdulbasit", "تلاوات عبدالباسط عبدالصمد", "تلاوات متواصلة", 930, False, 1800, [
+        "عبدالباسط عبدالصمد تجويد بث مباشر",
+        "تلاوات عبدالباسط عبدالصمد ساعات كاملة",
+    ]),
+    ("religious", "reciter_qatami", "تلاوات ناصر القطامي", "تلاوات متواصلة", 925, False, 1800, [
+        "ناصر القطامي تلاوة هادئة ساعات متواصلة",
+        "ناصر القطامي القران الكريم كامل",
+    ]),
+    ("religious", "reciter_fares", "تلاوات فارس عباد", "تلاوات متواصلة", 920, False, 1800, [
+        "فارس عباد القران الكريم ساعات متواصلة",
+        "سورة البقرة والكهف فارس عباد كاملة",
+    ]),
+    ("religious", "ruqyah_sharia", "الرقية الشرعية المتواصلة", "قرآن كريم", 915, False, 1800, [
+        "الرقية الشرعية كاملة متواصلة ساعات",
+        "الرقية الشرعية بث مباشر",
+    ]),
+    ("religious", "reciter_husary", "تلاوات محمود خليل الحصري", "تلاوات متواصلة", 910, False, 1800, [
+        "محمود خليل الحصري المصحف المرتل ساعات",
+        "محمود خليل الحصري بث مباشر القران الكريم",
+    ]),
+
+    # --- 3. ARABIC DOCUMENTARIES (Live first + Full Arabic Documentaries >= 25m) ---
+    ("documentary", "aljazeera_doc", "الجزيرة الوثائقية", "وثائقيات", 1000, False, 1500, [
+        "الجزيرة الوثائقية بث مباشر",
+        "فيلم وثائقي كامل الجزيرة الوثائقية",
+    ]),
+    ("documentary", "asharq_doc", "الشرق الوثائقية", "وثائقيات", 985, False, 1500, [
+        "الشرق الوثائقية بث مباشر",
+        "الشرق الوثائقية فيلم وثائقي كامل",
+    ]),
+    ("documentary", "natgeo_ad", "ناشيونال جيوغرافيك أبوظبي", "وثائقيات", 975, False, 1500, [
+        "ناشيونال جيوغرافيك ابوظبي وثائقي كامل",
+        "ناشيونال جيوغرافيك الحياة البرية كامل مدبلج",
+    ]),
+    ("documentary", "dw_doc_ar", "DW وثائقية عربية", "وثائقيات", 965, False, 1500, [
+        "DW عربية وثائقي كامل",
+        "وثائقيات DW بالعربية كاملة",
+    ]),
+    ("documentary", "alaraby_2", "العربي 2 (ثقافة ووثائقي)", "ثقافة", 960, False, 1500, [
+        "التلفزيون العربي 2 بث مباشر",
+        "العربي 2 وثائقي كامل",
+    ]),
+    ("documentary", "bbc_doc_ar", "وثائقيات BBC عربي", "وثائقيات", 955, False, 1500, [
+        "بي بي سي عربي وثائقي كامل",
+        "BBC Arabic documentary full",
+    ]),
+    ("documentary", "doc_wildlife_ar", "وثائقيات الطبيعة والحيوان", "وثائقيات", 945, False, 1500, [
+        "فيلم وثائقي عن الحيوانات المفترسة والطبيعة كامل عربي",
+        "وثائقي عالم الحيوان والحياة البرية كامل مدبلج",
+    ]),
+    ("documentary", "doc_space_ar", "وثائقيات الفضاء والعلوم", "علوم وثقافة", 940, False, 1500, [
+        "فيلم وثائقي عن الفضاء والكون كامل مدبلج عربي",
+        "وثائقي اسرار الكون والفضاء كامل",
+    ]),
+    ("documentary", "doc_history_ar", "وثائقيات التاريخ والحضارات", "تاريخ وثقافة", 935, False, 1500, [
+        "فيلم وثائقي تاريخي كامل الحضارات القديمة عربي",
+        "وثائقي التاريخ الاسلامي والاندلس كامل",
+    ]),
+    ("documentary", "doc_oceans_ar", "وثائقيات أعماق البحار والمحيطات", "وثائقيات", 930, False, 1500, [
+        "فيلم وثائقي اعماق المحيطات والبحار كامل عربي",
+        "وثائقي اسرار البحار والمحيطات كامل مدبلج",
+    ]),
 ]
 
-# Elite Arabic Channel Roster per category:
-# (canonical_key, display_name_ar, sub_group_ar, priority_score, regex_pattern)
+LIVE_ONLY_YT_SEARCH_FALLBACKS = [
+    ("news", "aljazeera", "الجزيرة", "أخبار عربية", 1000, ["الجزيرة بث مباشر الان"]),
+    ("news", "aljazeera_mubasher", "الجزيرة مباشر", "أخبار عربية", 980, ["الجزيرة مباشر بث مباشر"]),
+    ("news", "alarabiya", "العربية", "أخبار عربية", 975, ["قناة العربية بث مباشر"]),
+    ("news", "alhadath", "الحدث", "أخبار عربية", 970, ["قناة الحدث بث مباشر"]),
+    ("news", "sky_news_arabia", "سكاي نيوز عربية", "أخبار عربية", 960, ["سكاي نيوز عربية بث مباشر"]),
+    ("news", "asharq_news", "الشرق للأخبار", "أخبار عربية", 950, ["الشرق للاخبار بث مباشر"]),
+    ("news", "alaraby_tv", "التلفزيون العربي", "أخبار عربية", 940, ["التلفزيون العربي بث مباشر"]),
+    ("news", "yemen_shabab", "يمن شباب", "أخبار يمنية", 935, ["قناة يمن شباب بث مباشر"]),
+    ("news", "belqees", "قناة بلقيس", "أخبار يمنية", 930, ["قناة بلقيس بث مباشر"]),
+    ("news", "almahriah", "قناة المهرية", "أخبار يمنية", 925, ["قناة المهرية بث مباشر"]),
+    ("news", "suhail", "قناة سهيل", "أخبار يمنية", 920, ["قناة سهيل بث مباشر"]),
+    ("news", "bbc_arabic", "BBC عربي", "أخبار عالمية", 900, ["بي بي سي عربي بث مباشر"]),
+    ("news", "france24_ar", "فرانس 24 عربي", "أخبار عالمية", 890, ["فرانس 24 عربي بث مباشر"]),
+    ("news", "dw_arabic", "DW عربية", "أخبار عالمية", 880, ["DW عربية بث مباشر"]),
+    ("news", "trt_arabi", "TRT عربي", "أخبار عالمية", 870, ["TRT عربي بث مباشر"]),
+    ("news", "alghad", "قناة الغد", "أخبار عربية", 850, ["قناة الغد بث مباشر"]),
+    ("news", "almashhad", "قناة المشهد", "أخبار عربية", 840, ["قناة المشهد بث مباشر"]),
+    ("news", "alqahera_news", "القاهرة الإخبارية", "أخبار عربية", 815, ["القاهرة الاخبارية بث مباشر"]),
+    ("sports", "bein_news", "beIN Sports الإخبارية", "رياضة عربية", 1000, ["beIN SPORTS الاخبارية بث مباشر"]),
+    ("sports", "alkass_1", "الكأس الرياضية", "رياضة عربية", 970, ["قنوات الكاس الرياضية بث مباشر"]),
+]
+
 ELITE_ROSTER = {
     "kids": [
-        ("spacetoon", "سبيستون", "كرتون", 1000, r"spacetoon|سبيس\s*تون|سبيستون"),
-        ("toyor_al_janah", "طيور الجنة", "أناشيد", 990, r"toyor\s*al\s*jan+ah|toyor\s*aljan+ah|طيور\s*الجنة|طيور\s*الجنه"),
-        ("toyor_baby", "طيور بيبي", "أناشيد", 980, r"toyor\s*baby|طيور\s*بيبي"),
+        ("spacetoon", "سبيستون", "كرتون", 980, r"spacetoon|سبيس\s*تون|سبيستون"),
+        ("toyor_al_janah", "طيور الجنة", "أناشيد", 1000, r"toyor\s*al\s*jan+ah|toyor\s*aljan+ah|طيور\s*الجنة|طيور\s*الجنه"),
+        ("toyor_baby", "طيور بيبي", "أناشيد", 995, r"toyor\s*baby|طيور\s*بيبي"),
         ("majid", "قناة ماجد", "كرتون", 975, r"\bmajid\b|ماجد"),
         ("cn_arabic", "كرتون نتورك بالعربية", "كرتون", 970, r"cartoon\s*network\s*arab|cn\s*arab|كرتون\s*نتورك"),
-        ("karameesh", "كراميش", "أناشيد", 965, r"karameesh|كراميش"),
-        ("wanasah", "وناسة أطفال", "أناشيد", 960, r"wanasah|وناسة|وناسه"),
-        ("mbc3", "MBC 3", "كرتون", 955, r"\bmbc\s*3\b"),
-        ("kooky", "كوكي كيدز", "أناشيد", 930, r"\bkooky\b|كوكي"),
-        ("taha", "قناة طه", "كرتون", 920, r"\btaha\b|قناة\s*طه"),
-        ("baraem", "براعم", "كرتون", 910, r"baraem|براعم"),
-        ("jeem", "تلفزيون جيم", "كرتون", 900, r"\bjeem\b|قناة\s*جيم|تلفزيون\s*جيم"),
-        ("semsem", "قناة سمسم", "أناشيد", 890, r"semsem|سمسم"),
-        ("mickey", "ميكي كيدز", "كرتون", 880, r"mickey|ميكي"),
-        ("marah_tv", "قناة مرح للأطفال", "أناشيد", 870, r"marah\s*tv|قناة\s*مرح"),
-        ("osratouna", "أسرتنا للأطفال", "أناشيد", 860, r"osratouna|أسرتنا"),
-        ("sana_kids", "سنا للأطفال", "أناشيد", 850, r"sana\s*tv|سنا\s*للأطفال"),
-        ("atfal_w_mawaheb", "أطفال ومواهب", "أناشيد", 840, r"atfal|أطفال\s*ومواهب"),
-        ("modesh", "مدهش كيدز", "كرتون", 830, r"modesh|مدهش"),
-        ("noon_kids", "قناة نون", "أناشيد", 820, r"\bnoon\s*kids\b|قناة\s*نون"),
-        ("basma_kids", "قناة بسمة للأطفال", "كرتون", 815, r"basma|بسمة"),
-        ("hodhod", "قناة هدهد", "كرتون", 810, r"hodhod|هدهد"),
-        ("rawda", "قناة روضة", "أناشيد", 805, r"rawda|روضة"),
-        ("tom_jerry_ar", "توم وجيري كيدز", "كرتون", 802, r"tom\s*(?:and|&)\s*jerry|توم\s*وجيري"),
-        ("kids_ar", "أطفال بالعربي", "كرتون", 800, r"kids\s*arab|أطفال\s*عربي"),
+        ("karameesh", "كراميش", "أناشيد", 990, r"karameesh|كراميش"),
+        ("wanasah", "وناسة أطفال", "أناشيد", 985, r"wanasah|وناسة|وناسه"),
+        ("mbc3", "MBC 3", "كرتون", 965, r"\bmbc\s*3\b"),
+        ("kooky", "كوكي كيدز", "أناشيد", 960, r"\bkooky\b|كوكي"),
+        ("taha", "قناة طه للأطفال", "كرتون", 910, r"\btaha\b|قناة\s*طه"),
+        ("baraem", "براعم", "كرتون", 912, r"baraem|براعم"),
+        ("jeem", "تلفزيون جيم", "كرتون", 908, r"\bjeem\b|قناة\s*جيم|تلفزيون\s*جيم"),
+        ("semsem", "قناة سمسم", "أناشيد", 950, r"semsem|سمسم"),
+        ("mickey", "ميكي كيدز", "كرتون", 895, r"mickey|ميكي"),
+        ("marah_tv", "قناة مرح للأطفال", "أناشيد", 955, r"marah\s*tv|قناة\s*مرح"),
+        ("osratouna", "أسرتنا للأطفال", "أناشيد", 945, r"osratouna|أسرتنا"),
+        ("sana_kids", "سنا للأطفال", "أناشيد", 890, r"sana\s*tv|سنا\s*للأطفال"),
+        ("atfal_w_mawaheb", "أطفال ومواهب", "أناشيد", 900, r"atfal|أطفال\s*ومواهب"),
+        ("modesh", "مدهش كيدز", "كرتون", 885, r"modesh|مدهش"),
+        ("hodhod", "قناة هدهد للأطفال", "كرتون", 905, r"hodhod|هدهد"),
     ],
     "news": [
         ("aljazeera", "الجزيرة", "أخبار عربية", 1000, r"(?:al\s*jazeera(?:\s*arabic)?|الجزيرة)(?!.*(?:doc|mubasher|english|balkans|وثائق|مباشر))"),
@@ -287,43 +529,16 @@ ELITE_ROSTER = {
         ("nile_culture", "النيل الثقافية", "ثقافة", 860, r"nile\s*cultur|النيل\s*الثقافية"),
         ("alsharqiya_doc", "وثائقيات عربية", "وثائقيات", 850, r"documentar|وثائق"),
     ],
+    "variety": [
+        ("fatafeat", "قناة فتافيت (طبخ)", "منوعات عربية", 950, r"fatafeat|فتافيت"),
+        ("cbc_sofra", "CBC سفرة (طبخ)", "منوعات عربية", 940, r"cbc\s*sofra|سفرة"),
+        ("pnc_food", "PNC Food (طبخ)", "منوعات عربية", 930, r"pnc\s*food|فود"),
+        ("rotana_music", "روتانا موسيقى", "منوعات عربية", 920, r"rotana\s*music|روتانا\s*موسيقى"),
+        ("wanasah_music", "قناة وناسة موسيقى", "منوعات عربية", 910, r"wanasah\s*music"),
+    ],
 }
 
-# Expanded Official 24/7 YouTube Live Seeds (Arabic Kids/Nasheed, News, Quran/Religious, Docs, Sports)
 YOUTUBE_LIVE_SEEDS = [
-    # Kids & Arabic Nasheed
-    ("kids", "toyor_al_janah", "طيور الجنة", "أناشيد", 990, [
-        "https://www.youtube.com/@toyoraljanahtv/live",
-        "https://www.youtube.com/@ToyorAlJanah/live",
-    ]),
-    ("kids", "toyor_baby", "طيور بيبي", "أناشيد", 980, [
-        "https://www.youtube.com/@ToyorBaby/live",
-        "https://www.youtube.com/@toyorbabytv/live",
-    ]),
-    ("kids", "karameesh", "كراميش", "أناشيد", 965, [
-        "https://www.youtube.com/@KarameeshChannel/live",
-        "https://www.youtube.com/@KarameeshTv/live",
-    ]),
-    ("kids", "wanasah", "وناسة أطفال", "أناشيد", 960, [
-        "https://www.youtube.com/@WanasahTV/live",
-        "https://www.youtube.com/@WanasahKids/live",
-    ]),
-    ("kids", "spacetoon", "سبيستون", "كرتون", 1000, ["https://www.youtube.com/@spacetoon/live"]),
-    ("kids", "majid", "قناة ماجد", "كرتون", 975, [
-        "https://www.youtube.com/@MajidKidsTV/live",
-        "https://www.youtube.com/@MajidEntertainment/live",
-    ]),
-    ("kids", "cn_arabic", "كرتون نتورك بالعربية", "كرتون", 970, ["https://www.youtube.com/@CartoonNetworkMENA/live"]),
-    ("kids", "kooky", "كوكي كيدز", "أناشيد", 930, ["https://www.youtube.com/@KookyTV/live"]),
-    ("kids", "semsem", "قناة سمسم", "أناشيد", 890, ["https://www.youtube.com/@SemsemChannel/live"]),
-    ("kids", "marah_tv", "قناة مرح للأطفال", "أناشيد", 870, ["https://www.youtube.com/@MarahTV/live"]),
-    ("kids", "osratouna", "أسرتنا للأطفال", "أناشيد", 860, ["https://www.youtube.com/@OsratounaTV/live"]),
-    ("kids", "hodhod", "قناة هدهد", "كرتون", 810, ["https://www.youtube.com/@HodhodTV/live"]),
-    ("kids", "adam_mishmish", "آدم ومشمش للأطفال", "أناشيد", 808, ["https://www.youtube.com/@AdamWaMishmish/live"]),
-    ("kids", "siraj_edu", "سراج التعليمي للأطفال", "كرتون", 806, ["https://www.youtube.com/@SirajShow/live"]),
-    ("kids", "little_angel_ar", "ملاكي الصغير بالعربي", "أناشيد", 804, ["https://www.youtube.com/@LittleAngelArabic/live"]),
-    ("kids", "babybus_ar", "بيبي باص بالعربي", "كرتون", 802, ["https://www.youtube.com/@BabyBusAR/live"]),
-    # News
     ("news", "aljazeera", "الجزيرة", "أخبار عربية", 1000, ["https://www.youtube.com/@aljazeera/live"]),
     ("news", "aljazeera_mubasher", "الجزيرة مباشر", "أخبار عربية", 980, ["https://www.youtube.com/@AlJazeeraMubasher/live"]),
     ("news", "alarabiya", "العربية", "أخبار عربية", 975, ["https://www.youtube.com/@AlArabiya/live"]),
@@ -344,7 +559,6 @@ YOUTUBE_LIVE_SEEDS = [
     ("news", "almashhad", "قناة المشهد", "أخبار عربية", 840, ["https://www.youtube.com/@almashhadmedia/live"]),
     ("news", "alqahera_news", "القاهرة الإخبارية", "أخبار عربية", 815, ["https://www.youtube.com/@AlQaheraNewsTV/live"]),
     ("news", "syria_tv", "تلفزيون سوريا", "أخبار عربية", 795, ["https://www.youtube.com/@SyriaTelevision/live"]),
-    # Quran & Religious (100% Islamic)
     ("religious", "makkah_quran", "القرآن الكريم (مكة المكرمة)", "قرآن كريم", 1000, [
         "https://www.youtube.com/@MakkahLive/live",
         "https://www.youtube.com/@SaudiQuranTv/live",
@@ -357,13 +571,10 @@ YOUTUBE_LIVE_SEEDS = [
     ("religious", "iqraa", "قناة اقرأ", "قنوات دينية", 920, ["https://www.youtube.com/@IqraaTV/live"]),
     ("religious", "alresalah", "قناة الرسالة", "قنوات دينية", 910, ["https://www.youtube.com/@AlResalah/live"]),
     ("religious", "zad_tv", "قناة زاد العلمية", "قنوات دينية", 810, ["https://www.youtube.com/@ZadTVchannel/live"]),
-    ("religious", "alafasy", "قناة العفاسي للقرآن", "قرآن كريم", 830, ["https://www.youtube.com/@Alafasy/live"]),
     ("religious", "huda_tv", "قناة الهدى", "قنوات دينية", 820, ["https://www.youtube.com/@HudaTV/live"]),
     ("religious", "alnada", "قناة الندى", "قنوات دينية", 870, ["https://www.youtube.com/@AlnadaTV/live"]),
-    # Sports (official open YouTube live)
     ("sports", "bein_news", "beIN Sports الإخبارية", "رياضة عربية", 1000, ["https://www.youtube.com/@beINSPORTS/live"]),
     ("sports", "alkass_1", "الكأس الرياضية", "رياضة عربية", 970, ["https://www.youtube.com/@AlkassTV/live"]),
-    # Documentary
     ("documentary", "aljazeera_doc", "الجزيرة الوثائقية", "وثائقيات", 1000, ["https://www.youtube.com/@AlJazeeraDocumentary/live"]),
     ("documentary", "asharq_doc", "الشرق الوثائقية", "وثائقيات", 980, ["https://www.youtube.com/@AsharqDocumentary/live"]),
     ("documentary", "alaraby_2", "العربي 2 (ثقافة ووثائقي)", "ثقافة", 960, ["https://www.youtube.com/@Alaraby2TV/live"]),
@@ -385,6 +596,9 @@ BRACKET_RE = re.compile(r'\s*\[[^\]]*\]')
 SSL_CTX = ssl.create_default_context()
 SSL_CTX.check_hostname = False
 SSL_CTX.verify_mode = ssl.CERT_NONE
+
+OEMBED_BASE = "https://www.youtube.com/oembed"
+YT_SEARCH_BASE = "https://www.youtube.com/results"
 
 
 def http_get_text(url, timeout=10, headers=None, max_bytes=262144):
@@ -412,6 +626,224 @@ def normalize_key(name):
     s = clean_channel_name(name).lower()
     s = re.sub(r'[^\u0600-\u06FFa-z0-9]+', '', s)
     return s
+
+
+def parse_duration_text(txt):
+    if not txt:
+        return 0
+    parts = [p for p in re.findall(r'\d+', str(txt))]
+    if not parts:
+        return 0
+    try:
+        nums = [int(p) for p in parts]
+        if len(nums) == 3:
+            return nums[0] * 3600 + nums[1] * 60 + nums[2]
+        if len(nums) == 2:
+            return nums[0] * 60 + nums[1]
+        if len(nums) == 1:
+            return nums[0]
+    except Exception:
+        pass
+    return 0
+
+
+def check_youtube_oembed_embeddable(video_id):
+    if not video_id or not re.fullmatch(r'[A-Za-z0-9_-]{11}', video_id):
+        return False
+    watch_url = f"https://www.youtube.com/watch?v={video_id}"
+    url = f"{OEMBED_BASE}?url={urllib.parse.quote(watch_url, safe='')}&format=json"
+    try:
+        st, _, _, txt = http_get_text(url, timeout=OEMBED_TIMEOUT, max_bytes=16384)
+        return st == 200 and '"title"' in txt
+    except Exception:
+        return False
+
+
+def _extract_yt_initial_data_json(html):
+    for marker in ("var ytInitialData = ", 'window["ytInitialData"] = ', "ytInitialData = "):
+        idx = html.find(marker)
+        if idx == -1:
+            continue
+        start = html.find("{", idx)
+        if start == -1:
+            continue
+        try:
+            obj, _ = json.JSONDecoder().raw_decode(html, start)
+            if isinstance(obj, dict):
+                return obj
+        except Exception:
+            continue
+    return None
+
+
+def _collect_video_renderers(node, out_list):
+    if isinstance(node, dict):
+        vr = node.get("videoRenderer")
+        if isinstance(vr, dict) and vr.get("videoId"):
+            vid = str(vr.get("videoId", "")).strip()
+            title_runs = (vr.get("title") or {}).get("runs") or []
+            title = "".join(str(r.get("text", "")) for r in title_runs) or str((vr.get("title") or {}).get("simpleText", ""))
+            len_txt = str((vr.get("lengthText") or {}).get("simpleText", ""))
+            dur_sec = parse_duration_text(len_txt)
+
+            is_live = False
+            for b in (vr.get("badges") or []):
+                lbl = str((b.get("metadataBadgeRenderer") or {}).get("label", "")).upper()
+                style = str((b.get("metadataBadgeRenderer") or {}).get("style", "")).upper()
+                if "LIVE" in lbl or "LIVE" in style or "مباشر" in lbl:
+                    is_live = True
+            for ov in (vr.get("thumbnailOverlays") or []):
+                st = str((ov.get("thumbnailOverlayTimeStatusRenderer") or {}).get("style", "")).upper()
+                if st == "LIVE":
+                    is_live = True
+
+            out_list.append({
+                "id": vid,
+                "title": title,
+                "duration": dur_sec,
+                "is_live": is_live,
+            })
+            return
+        for v in node.values():
+            _collect_video_renderers(v, out_list)
+    elif isinstance(node, list):
+        for item in node:
+            _collect_video_renderers(item, out_list)
+
+
+def search_youtube_videos(query, limit=8):
+    if HAS_YTDLP:
+        try:
+            cmd = [
+                "yt-dlp",
+                "--flat-playlist",
+                "--dump-json",
+                "--no-warnings",
+                "--ignore-errors",
+                "--socket-timeout", "10",
+                f"ytsearch{limit}:{query}",
+            ]
+            proc = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                timeout=22,
+                encoding="utf-8",
+                errors="ignore",
+            )
+            results = []
+            for ln in (proc.stdout or "").splitlines():
+                ln = ln.strip()
+                if not ln.startswith("{"):
+                    continue
+                try:
+                    d = json.loads(ln)
+                except Exception:
+                    continue
+                vid = str(d.get("id", "")).strip()
+                if not re.fullmatch(r'[A-Za-z0-9_-]{11}', vid):
+                    continue
+                live_st = str(d.get("live_status", "") or "").lower()
+                is_live = (live_st == "is_live") or bool(d.get("is_live"))
+                dur = d.get("duration")
+                dur_sec = int(dur) if isinstance(dur, (int, float)) and dur > 0 else 0
+                results.append({
+                    "id": vid,
+                    "title": str(d.get("title", "") or ""),
+                    "duration": dur_sec,
+                    "is_live": is_live,
+                })
+            if results:
+                return results
+        except Exception:
+            pass
+
+    try:
+        url = f"{YT_SEARCH_BASE}?search_query={urllib.parse.quote(query)}&hl=ar"
+        hdrs = {
+            "User-Agent": BROWSER_UA,
+            "Accept-Language": "ar,en-US;q=0.9,en;q=0.8",
+            "Cookie": "CONSENT=YES+cb.20240101-01-p0.en+FX+111",
+        }
+        st, _, _, html = http_get_text(url, timeout=YOUTUBE_CHECK_TIMEOUT, headers=hdrs, max_bytes=2 * 1024 * 1024)
+        if 200 <= st < 400:
+            data = _extract_yt_initial_data_json(html)
+            if data:
+                found = []
+                _collect_video_renderers(data, found)
+                return found[:limit]
+    except Exception:
+        pass
+    return []
+
+
+def resolve_smart_youtube_channel(cat_k, ckey, disp, sub_grp, prio, live_only, min_dur_sec, queries):
+    pool_by_id = {}
+
+    for q_idx, q in enumerate(queries):
+        hits = search_youtube_videos(q, limit=8)
+        for h in hits:
+            vid = h["id"]
+            if not vid:
+                continue
+            dur = h["duration"]
+            is_live = h["is_live"]
+
+            if live_only and not is_live:
+                continue
+            if not is_live and 0 < dur < 180:
+                continue
+
+            if is_live:
+                score = 2000
+            elif dur >= max(min_dur_sec, 1800) and dur <= 36000:
+                score = 1500 + min(dur // 60, 240)
+            elif dur >= min_dur_sec:
+                score = 1250 + min(dur // 60, 180)
+            elif dur >= 480:
+                score = 750 + (dur // 60)
+            else:
+                score = 300
+
+            score -= q_idx * 15
+            prev = pool_by_id.get(vid)
+            if not prev or score > prev["score"]:
+                pool_by_id[vid] = {
+                    "id": vid,
+                    "title": h["title"],
+                    "duration": dur,
+                    "is_live": is_live,
+                    "score": score,
+                }
+
+        strong = [x for x in pool_by_id.values() if x["score"] >= 1200]
+        if (live_only and len(strong) >= 2) or (not live_only and len(strong) >= 5):
+            break
+
+    ranked = sorted(pool_by_id.values(), key=lambda x: -x["score"])
+    verified_servers = []
+    pack_num = 1
+    max_srvs = 1 if live_only else MAX_SERVERS_PER_CHANNEL
+
+    for cand in ranked[:10]:
+        if len(verified_servers) >= max_srvs:
+            break
+        if not check_youtube_oembed_embeddable(cand["id"]):
+            continue
+        if cand["is_live"]:
+            lbl = "يوتيوب مباشر" if live_only else "بث مباشر"
+        else:
+            mins = cand["duration"] // 60
+            prefix = "وثائقي" if cat_k == "documentary" else ("تلاوة" if cat_k == "religious" else "باقة")
+            lbl = f"{prefix} {pack_num} ({mins} د)" if mins >= 10 else f"{prefix} {pack_num}"
+            pack_num += 1
+        verified_servers.append({
+            "label": lbl,
+            "url": f"https://www.youtube.com/watch?v={cand['id']}",
+            "type": "youtube",
+        })
+
+    return cat_k, ckey, disp, sub_grp, prio, verified_servers
 
 
 def parse_m3u(raw_text, source_bonus=0, forced_category=None):
@@ -466,10 +898,6 @@ def parse_m3u(raw_text, source_bonus=0, forced_category=None):
 
 
 def classify_arab_entry(entry):
-    """
-    Returns (cat_key, canonical_key, display_name_ar, sub_group_ar, priority_score, is_elite)
-    or None.
-    """
     name = entry["clean_name"]
     raw_grp = (entry["raw_group"] or "").lower()
     forced = entry["forced_category"]
@@ -495,8 +923,7 @@ def classify_arab_entry(entry):
     if has_any(["kids", "animation", "cartoon", "أطفال", "اطفال", "كرتون", "أناشيد"]):
         return ("kids", normalize_key(name), name, "أطفال وكرتون", 320 + entry["source_bonus"], False)
     if has_any(["religious", "islamic", "quran", "ديني", "إسلامي", "قرآن"]):
-        # Double-check Islamic safety even in multi-lingual country lists (e.g. Lebanon)
-        if not ISLAMIC_ONLY_RE.search(name) and any(w in name.lower() for w in ("sat-7", "sat7", "aghapy", "ctv", "mesat", "noursat", "tele lumiere", "charity", "mariam", "coptic", "jesus", "christ", "church", "al karma", "alkarma", "alfady", "al hayat")):
+        if NON_ISLAMIC_BLOCK_RE.search(name):
             return None
         return ("religious", normalize_key(name), name, "قنوات دينية", 320 + entry["source_bonus"], False)
     if has_any(["sport", "رياض"]):
@@ -505,17 +932,17 @@ def classify_arab_entry(entry):
         return ("documentary", normalize_key(name), name, "وثائقيات وثقافة", 320 + entry["source_bonus"], False)
     if has_any(["news", "أخبار", "اخبار"]):
         return ("news", normalize_key(name), name, "أخبار عربية", 320 + entry["source_bonus"], False)
-    if has_any(["movie", "series", "drama", "entertainment", "general", "cinema", "أفلام", "مسلسلات", "دراما", "منوعات"]):
-        return ("movies", normalize_key(name), name, "أفلام ومسلسلات", 290 + entry["source_bonus"], False)
+    if has_any(["movie", "series", "drama", "cinema", "أفلام", "مسلسلات", "دراما"]):
+        return ("movies", normalize_key(name), name, "أفلام ومسلسلات", 300 + entry["source_bonus"], False)
+    if has_any(["entertainment", "منوعات"]):
+        return ("movies", normalize_key(name), name, "منوعات عربية", 285 + entry["source_bonus"], False)
 
-    return None
+    if NON_ISLAMIC_BLOCK_RE.search(name):
+        return None
+    return ("variety", normalize_key(name), name, "منوعات عربية", 310 + entry["source_bonus"], False)
 
 
 def verify_m3u8_stream(url, referer="", user_agent="", allow_retry=True):
-    """
-    Returns (status_str, latency_ms, detected_res)
-    status_str: "OK" | "GEO_403" | "FAIL"
-    """
     hdrs = {}
     if user_agent:
         hdrs["User-Agent"] = user_agent
@@ -614,25 +1041,29 @@ def verify_youtube_live_candidates(yt_urls):
             if not has_live:
                 continue
 
+            vid = None
             m_canon = re.search(
                 r'rel="canonical"\s+href="https://www\.youtube\.com/watch\?v=([A-Za-z0-9_-]{11})"',
                 html,
             )
             if m_canon:
-                return "LIVE", f"https://www.youtube.com/watch?v={m_canon.group(1)}"
+                vid = m_canon.group(1)
+            else:
+                m_vd = re.search(
+                    r'"videoDetails"\s*:\s*\{\s*"videoId"\s*:\s*"([A-Za-z0-9_-]{11})"',
+                    html,
+                )
+                if m_vd:
+                    vid = m_vd.group(1)
+                else:
+                    m_url = re.search(r'[?&]v=([A-Za-z0-9_-]{11})', final_url)
+                    if m_url:
+                        vid = m_url.group(1)
 
-            m_vd = re.search(
-                r'"videoDetails"\s*:\s*\{\s*"videoId"\s*:\s*"([A-Za-z0-9_-]{11})"',
-                html,
-            )
-            if m_vd:
-                return "LIVE", f"https://www.youtube.com/watch?v={m_vd.group(1)}"
-
-            m_url = re.search(r'[?&]v=([A-Za-z0-9_-]{11})', final_url)
-            if m_url:
-                return "LIVE", f"https://www.youtube.com/watch?v={m_url.group(1)}"
-
-            return "LIVE", yt_url
+            if vid and check_youtube_oembed_embeddable(vid):
+                return "LIVE", f"https://www.youtube.com/watch?v={vid}"
+            if not vid:
+                return "LIVE", yt_url
         except urllib.error.HTTPError as he:
             if he.code in (429, 403):
                 saw_bot_block = True
@@ -655,9 +1086,9 @@ def load_json_safe(path):
 
 def main():
     t_start = time.monotonic()
-    print("=" * 72)
-    print(f"  Al-Barq Elite Channels Builder v3.0 (Target: up to {MAX_PER_CATEGORY} / Category)")
-    print("=" * 72)
+    print("=" * 76)
+    print(f"  Al-Barq Elite Channels Builder v5.0 (7 Categories | yt-dlp={'YES' if HAS_YTDLP else 'NO'})")
+    print("=" * 76)
 
     existing_cfg = load_json_safe(CHANNELS_JSON_PATH)
     custom_cfg = load_json_safe(CUSTOM_JSON_PATH)
@@ -666,10 +1097,28 @@ def main():
     pinned_by_cat = custom_cfg.get("pinned_channels") or {}
 
     # ------------------------------------------------------------------
-    # PHASE A: ARABIC SOURCES + YOUTUBE LIVE SEEDS
+    # PHASE A1: TAILORED SMART YOUTUBE ENGINE (Kids + Quran + Docs ONLY!)
+    # ------------------------------------------------------------------
+    print(f"[*] Phase A1: Resolving {len(SMART_YOUTUBE_CATALOG)} tailored Arabic channels (Kids / Quran / Docs)...")
+    smart_yt_by_cat = {k: {} for k, _ in CATEGORIES_META}
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
+        futs = [
+            ex.submit(resolve_smart_youtube_channel, cat_k, ckey, disp, grp, prio, live_only, min_dur, qs)
+            for (cat_k, ckey, disp, grp, prio, live_only, min_dur, qs) in SMART_YOUTUBE_CATALOG
+        ]
+        for fut in concurrent.futures.as_completed(futs):
+            cat_k, ckey, disp, grp, prio, srvs = fut.result()
+            if srvs:
+                smart_yt_by_cat[cat_k][ckey] = (disp, grp, prio, srvs)
+                lbls = " | ".join(s["label"] for s in srvs)
+                print(f"  [SMART-{cat_k.upper()}] {disp}: {len(srvs)} [{lbls}]")
+
+    # ------------------------------------------------------------------
+    # PHASE A2: ARABIC M3U SOURCES + DIRECT /LIVE YOUTUBE CHECKS
     # ------------------------------------------------------------------
     all_arab_entries = []
-    print(f"[*] Phase A: Fetching {len(ARAB_M3U_SOURCES)} Arab M3U sources...")
+    print(f"[*] Phase A2: Fetching {len(ARAB_M3U_SOURCES)} Arab M3U sources...")
 
     def _fetch_m3u(src):
         sname, surl, bonus, forced = src
@@ -686,8 +1135,9 @@ def main():
             if err:
                 print(f"  [!] {sname}: FAILED ({err})")
             else:
-                print(f"  [+] {sname}: {len(parsed)} entries")
                 all_arab_entries.extend(parsed)
+
+    print(f"  [+] Loaded {len(all_arab_entries)} raw Arab M3U entries")
 
     candidates = {k: {} for k, _ in CATEGORIES_META}
     seen_urls_global = set()
@@ -737,21 +1187,21 @@ def main():
             })
 
     to_check_arab = []
-    for cat_k, cat_disp in CATEGORIES_META:
+    for cat_k, _ in CATEGORIES_META:
+        cap_check = 180 if cat_k == "variety" else 140
         ranked = sorted(
             candidates[cat_k].values(),
             key=lambda x: (-x["priority"], -max((s["res"] for s in x["raw_servers"]), default=0), x["name"]),
-        )[:150]
-        print(f"  [ARAB CANDIDATES] {cat_disp}: {len(candidates[cat_k])} found -> checking top {len(ranked)}")
+        )[:cap_check]
         for ch in ranked:
             for srv in ch["raw_servers"]:
                 to_check_arab.append((ch, srv))
 
-    print(f"[*] Live-checking {len(to_check_arab)} Arab M3U8 streams + {len(YOUTUBE_LIVE_SEEDS)} YouTube Live channels...")
+    print(f"[*] Live-checking {len(to_check_arab)} Arab M3U8 streams + {len(YOUTUBE_LIVE_SEEDS)} YouTube /live channels...")
 
-    verified_servers = {}   # (cat_k, ckey) -> list of OK servers
-    geo403_servers = {}     # (cat_k, ckey) -> list of MENA Geo-403 elite servers
-    yt_verified = {}        # (cat_k, ckey) -> (disp, grp, prio, url, state)
+    verified_servers = {}
+    geo403_servers = {}
+    yt_verified = {}
 
     def _check_arab_stream(pair):
         ch, srv = pair
@@ -765,11 +1215,6 @@ def main():
         st, resolved_url = verify_youtube_live_candidates(yt_urls)
         return cat_k, ckey, disp, grp, prio, st, resolved_url
 
-    ok_arab_cnt = 0
-    geo_cnt = 0
-    yt_live_cnt = 0
-    yt_fallback_cnt = 0
-
     with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
         m3u_futs = [ex.submit(_check_arab_stream, p) for p in to_check_arab]
         yt_futs = [ex.submit(_check_yt_task, s) for s in YOUTUBE_LIVE_SEEDS]
@@ -778,7 +1223,6 @@ def main():
             ch, srv, st, lat, eff_res = fut.result()
             key = (ch["cat_key"], ch["ckey"])
             if st == "OK":
-                ok_arab_cnt += 1
                 verified_servers.setdefault(key, []).append({
                     "url": srv["url"],
                     "referer": srv["referer"],
@@ -789,7 +1233,6 @@ def main():
                     "type": "auto",
                 })
             elif st == "GEO_403" and ch["is_elite"]:
-                geo_cnt += 1
                 geo403_servers.setdefault(key, []).append({
                     "url": srv["url"],
                     "referer": srv["referer"],
@@ -803,23 +1246,37 @@ def main():
         for fut in concurrent.futures.as_completed(yt_futs):
             cat_k, ckey, disp, grp, prio, st, resolved_url = fut.result()
             if st in ("LIVE", "BLOCKED_FALLBACK") and resolved_url:
-                if st == "LIVE":
-                    yt_live_cnt += 1
-                else:
-                    yt_fallback_cnt += 1
                 yt_verified[(cat_k, ckey)] = (disp, grp, prio, resolved_url, st)
 
-    print(f"[*] Phase A summary: Arab M3U8 OK={ok_arab_cnt} | Elite Geo403={geo_cnt} | YT LIVE={yt_live_cnt} | YT PhoneFallback={yt_fallback_cnt}")
+    # ------------------------------------------------------------------
+    # PHASE A3: LIVE-ONLY SMART YOUTUBE FALLBACK FOR MISSING NEWS & SPORTS
+    # ------------------------------------------------------------------
+    missing_live_only = [
+        item for item in LIVE_ONLY_YT_SEARCH_FALLBACKS
+        if (item[0], item[1]) not in verified_servers and (item[0], item[1]) not in yt_verified
+    ]
+    if missing_live_only:
+        print(f"[*] Phase A3: LIVE-ONLY YouTube search for {len(missing_live_only)} missing News/Sports channels...")
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+            futs = [
+                ex.submit(resolve_smart_youtube_channel, cat_k, ckey, disp, grp, prio, True, 0, qs)
+                for (cat_k, ckey, disp, grp, prio, qs) in missing_live_only
+            ]
+            for fut in concurrent.futures.as_completed(futs):
+                cat_k, ckey, disp, grp, prio, srvs = fut.result()
+                if srvs:
+                    smart_yt_by_cat[cat_k][ckey] = (disp, grp, prio, srvs)
+                    print(f"  [LIVE-ONLY OK] {disp}: {srvs[0]['url']}")
 
-    # Assemble Phase A channels per category first
     built_by_cat = {}
     used_names_by_cat = {}
+    all_used_names_first_six = set()
 
     for cat_k, cat_display in CATEGORIES_META:
+        max_cap = MAX_PER_CATEGORY_BY_CAT.get(cat_k, DEFAULT_MAX_PER_CATEGORY)
         built = []
         used_names = set()
 
-        # 1. Pinned custom channels first
         for custom_ch in (pinned_by_cat.get(cat_k) or pinned_by_cat.get(cat_display) or []):
             cname = str(custom_ch.get("name", "")).strip()
             if not cname:
@@ -829,7 +1286,6 @@ def main():
 
         merged_map = {}
 
-        # 2. Tier 1: Confirmed 200 OK Arab M3U8
         for (ck_cat, ckey), srvs in verified_servers.items():
             if ck_cat != cat_k:
                 continue
@@ -855,16 +1311,35 @@ def main():
                 "servers": srv_objs,
             }
 
-        # 3. Tier 1/2: YouTube Live (backup or primary)
+        for ckey, (disp, grp, prio, srvs) in smart_yt_by_cat[cat_k].items():
+            if ckey in merged_map:
+                combined = merged_map[ckey]["servers"] + srvs
+                merged_map[ckey]["servers"] = combined[:MAX_SERVERS_PER_CHANNEL]
+                merged_map[ckey]["priority"] = max(merged_map[ckey]["priority"], prio)
+                merged_map[ckey]["name"] = disp
+                merged_map[ckey]["group"] = grp
+            else:
+                merged_map[ckey] = {
+                    "name": disp,
+                    "group": grp,
+                    "logo": "",
+                    "priority": prio,
+                    "tier": 1,
+                    "best_latency": 200,
+                    "servers": srvs[:MAX_SERVERS_PER_CHANNEL],
+                }
+
         for (ck_cat, ckey), (disp, grp, prio, yt_url, yt_state) in yt_verified.items():
             if ck_cat != cat_k:
                 continue
             yt_srv = {"label": "يوتيوب مباشر", "url": yt_url, "type": "youtube"}
             if ckey in merged_map:
-                if len(merged_map[ckey]["servers"]) < MAX_SERVERS_PER_CHANNEL:
-                    merged_map[ckey]["servers"].append(yt_srv)
-                else:
-                    merged_map[ckey]["servers"][-1] = yt_srv
+                existing_urls = {s["url"] for s in merged_map[ckey]["servers"]}
+                if yt_url not in existing_urls:
+                    if len(merged_map[ckey]["servers"]) < MAX_SERVERS_PER_CHANNEL:
+                        merged_map[ckey]["servers"].append(yt_srv)
+                    else:
+                        merged_map[ckey]["servers"][-1] = yt_srv
             else:
                 merged_map[ckey] = {
                     "name": disp,
@@ -876,7 +1351,6 @@ def main():
                     "servers": [yt_srv],
                 }
 
-        # 4. Tier 3: Elite MENA Geo-403 fallback
         for (ck_cat, ckey), srvs in geo403_servers.items():
             if ck_cat != cat_k or ckey in merged_map:
                 continue
@@ -903,12 +1377,16 @@ def main():
             key=lambda x: (x["tier"], -x["priority"], x["best_latency"], x["name"]),
         )
         for ch in ranked_arab:
-            if len(built) >= MAX_PER_CATEGORY:
+            if len(built) >= max_cap:
                 break
             nk = normalize_key(ch["name"])
             if nk in used_names:
                 continue
+            if cat_k == "variety" and nk in all_used_names_first_six:
+                continue
             used_names.add(nk)
+            if cat_k != "variety":
+                all_used_names_first_six.add(nk)
             ch_out = {"name": ch["name"], "group": ch["group"], "servers": ch["servers"]}
             if ch["logo"]:
                 ch_out["logo"] = ch["logo"]
@@ -916,43 +1394,71 @@ def main():
 
         built_by_cat[cat_k] = built
         used_names_by_cat[cat_k] = used_names
-        print(f"  [ARAB READY] {cat_display}: {len(built)} / {MAX_PER_CATEGORY}")
+        print(f"  [ARAB READY] {cat_display}: {len(built)} / {max_cap}")
 
     # ------------------------------------------------------------------
-    # PHASE B: SMART GLOBAL HD FILLER (ONLY FOR CATEGORIES < MAX_PER_CATEGORY)
+    # PHASE B: CONTROLLED GLOBAL HD FILLER + HIGH-VOLUME VARIETY CATEGORY
     # ------------------------------------------------------------------
     if FILL_WITH_GLOBAL_TO_REACH_MAX:
         deficient_cats = [
             cat_k for cat_k, _ in CATEGORIES_META
-            if len(built_by_cat[cat_k]) < MAX_PER_CATEGORY and GLOBAL_CATEGORY_SOURCES.get(cat_k)
+            if len(built_by_cat[cat_k]) < MAX_PER_CATEGORY_BY_CAT.get(cat_k, DEFAULT_MAX_PER_CATEGORY)
+            and GLOBAL_CATEGORY_SOURCES.get(cat_k)
         ]
         if deficient_cats:
-            print(f"[*] Phase B: Topping up {len(deficient_cats)} categories to {MAX_PER_CATEGORY} with verified HD channels...")
+            print(f"[*] Phase B: Fetching & verifying Global HD feeds for {len(deficient_cats)} categories...")
+            downloaded_global = {}
+            all_global_urls = {}
+            for cat_k in deficient_cats:
+                for sname, surl, _, _ in GLOBAL_CATEGORY_SOURCES[cat_k]:
+                    all_global_urls[surl] = sname
+
+            def _dl_global(item):
+                surl, sname = item
+                try:
+                    st, _, _, txt = http_get_text(surl, timeout=M3U_FETCH_TIMEOUT, max_bytes=6 * 1024 * 1024)
+                    if 200 <= st < 400 and "#EXTM3U" in txt[:2048]:
+                        return surl, txt
+                except Exception as e:
+                    print(f"  [!] Global {sname}: FAILED ({e})")
+                return surl, ""
+
+            with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
+                for surl, txt in ex.map(_dl_global, all_global_urls.items()):
+                    if txt:
+                        downloaded_global[surl] = txt
+
             global_tasks = []
             for cat_k in deficient_cats:
-                need = MAX_PER_CATEGORY - len(built_by_cat[cat_k])
-                raw_pool = []
-                for sname, surl, bonus in GLOBAL_CATEGORY_SOURCES[cat_k]:
-                    try:
-                        st, _, _, txt = http_get_text(surl, timeout=M3U_FETCH_TIMEOUT, max_bytes=6 * 1024 * 1024)
-                        if 200 <= st < 400 and "#EXTM3U" in txt[:2048]:
-                            raw_pool.extend(parse_m3u(txt, source_bonus=bonus, forced_category=cat_k))
-                    except Exception as e:
-                        print(f"  [!] Global {sname}: FAILED ({e})")
+                max_cap = MAX_PER_CATEGORY_BY_CAT.get(cat_k, DEFAULT_MAX_PER_CATEGORY)
+                cat_max_global = MAX_GLOBAL_FILLER_BY_CAT.get(cat_k, max_cap)
+                need = min(max_cap - len(built_by_cat[cat_k]), cat_max_global)
+                if need <= 0:
+                    continue
 
-                # Filter & deduplicate global candidates
+                raw_pool = []
+                for sname, surl, bonus, sub_lbl in GLOBAL_CATEGORY_SOURCES[cat_k]:
+                    txt = downloaded_global.get(surl, "")
+                    if not txt:
+                        continue
+                    for e in parse_m3u(txt, source_bonus=bonus, forced_category=cat_k):
+                        e["global_sub_lbl"] = sub_lbl
+                        raw_pool.append(e)
+
                 filtered_global = []
                 seen_global_nk = set(used_names_by_cat[cat_k])
+                if cat_k == "variety":
+                    seen_global_nk |= all_used_names_first_six
+
                 for e in raw_pool:
-                    if e["is_geoblocked"]:
+                    if e["is_geoblocked"] or e["url"] in seen_urls_global:
                         continue
-                    if e["url"] in seen_urls_global:
-                        continue
-                    # STRICT SAFETY GUARD: `religious` ONLY accepts verified Islamic/Quran channels!
-                    if cat_k == "religious" and not ISLAMIC_ONLY_RE.search(e["clean_name"]):
-                        continue
-                    # For Free-TV global playlist in `news`, only keep News entries
+                    if cat_k == "religious":
+                        if NON_ISLAMIC_BLOCK_RE.search(e["clean_name"]) or not ISLAMIC_ONLY_RE.search(e["clean_name"]):
+                            continue
                     if cat_k == "news" and e["source_bonus"] >= 60 and "news" not in (e["raw_group"] or "").lower() and "news" not in e["clean_name"].lower():
+                        continue
+                    if cat_k == "variety" and NON_ISLAMIC_BLOCK_RE.search(e["clean_name"]):
                         continue
                     nk = normalize_key(e["clean_name"])
                     if not nk or nk in seen_global_nk:
@@ -961,9 +1467,9 @@ def main():
                     seen_urls_global.add(e["url"])
                     filtered_global.append(e)
 
-                # Prefer higher resolution + Free-TV bonus; test up to max(need*3, 80) capped at 140
                 filtered_global.sort(key=lambda x: (-x["source_bonus"], -x["res"], x["clean_name"]))
-                check_limit = min(140, max(need * 3, 60))
+                check_cap = 260 if cat_k == "variety" else 110
+                check_limit = min(check_cap, max(need * 2, 45))
                 for e in filtered_global[:check_limit]:
                     global_tasks.append((cat_k, e))
 
@@ -981,11 +1487,12 @@ def main():
                         global_ok[ck].append((e, lat, eff_res))
 
             for cat_k in deficient_cats:
+                max_cap = MAX_PER_CATEGORY_BY_CAT.get(cat_k, DEFAULT_MAX_PER_CATEGORY)
+                cat_max_global = MAX_GLOBAL_FILLER_BY_CAT.get(cat_k, max_cap)
                 ok_list = sorted(global_ok[cat_k], key=lambda t: (-t[0]["source_bonus"], -t[2], t[1]))
-                sub_grp = "قرآن وإسلاميات" if cat_k == "religious" else "عالمي HD"
                 added_g = 0
                 for e, lat, eff_res in ok_list:
-                    if len(built_by_cat[cat_k]) >= MAX_PER_CATEGORY:
+                    if len(built_by_cat[cat_k]) >= max_cap or added_g >= cat_max_global:
                         break
                     nk = normalize_key(e["clean_name"])
                     if nk in used_names_by_cat[cat_k]:
@@ -997,16 +1504,17 @@ def main():
                         srv_obj["referer"] = e["referer"]
                     if e["user_agent"]:
                         srv_obj["user_agent"] = e["user_agent"]
-                    ch_out = {"name": e["clean_name"], "group": sub_grp, "servers": [srv_obj]}
+                    ch_out = {
+                        "name": e["clean_name"],
+                        "group": e.get("global_sub_lbl") or "عالمي HD",
+                        "servers": [srv_obj],
+                    }
                     if e["logo"]:
                         ch_out["logo"] = e["logo"]
                     built_by_cat[cat_k].append(ch_out)
                     added_g += 1
-                print(f"  [+] Phase B added {added_g} verified channels to {cat_k} -> total {len(built_by_cat[cat_k])}")
+                print(f"  [+] Phase B added {added_g} verified live channels to {cat_k} -> total {len(built_by_cat[cat_k])}")
 
-    # ------------------------------------------------------------------
-    # FINAL SAVE WITH SNAPSHOT PROTECTION
-    # ------------------------------------------------------------------
     prev_cats_by_name = {
         c.get("category", ""): c for c in (existing_cfg.get("categories") or []) if isinstance(c, dict)
     }
@@ -1045,7 +1553,7 @@ def main():
     )
 
     elapsed = time.monotonic() - t_start
-    print("-" * 72)
+    print("-" * 76)
     print(f"[DONE] Saved {CHANNELS_JSON_PATH.name} with {total_channels} verified channels across {len(final_categories)} categories in {elapsed:.1f}s.")
 
 
