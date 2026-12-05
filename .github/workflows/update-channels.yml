@@ -22,12 +22,15 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Generate & Live-Verify Elite Channels (Up to 50 / Category)
+      - name: Install yt-dlp (Smart YouTube Resolver)
+        run: python3 -m pip install --quiet --upgrade yt-dlp
+
+      - name: Generate & Live-Verify All 7 Categories (v5.0)
         run: python3 scripts/generate_elite_channels.py
 
-      - name: Validate channels.json
+      - name: Validate channels.json (7 Categories)
         run: |
-          python3 -c "import json; d=json.load(open('channels.json', encoding='utf-8')); cats=d.get('categories', []); assert len(cats) == 6; [print(' -', c['category'], '->', len(c.get('channels', []))) for c in cats]; total=sum(len(c.get('channels', [])) for c in cats); print('Total verified channels:', total); assert total > 0"
+          python3 -c "import json; d=json.load(open('channels.json', encoding='utf-8')); cats=d.get('categories', []); assert len(cats) == 7, f'Expected 7 categories, got {len(cats)}'; [print(' -', c['category'], '->', len(c.get('channels', [])), '| Top:', [x['name'] for x in c.get('channels', [])[:4]]) for c in cats]; total=sum(len(c.get('channels', [])) for c in cats); print('Total verified channels:', total); assert total > 0"
 
       - name: Commit & Push Updated channels.json
         run: |
@@ -37,6 +40,6 @@ jobs:
             echo "No changes in channels.json today."
           else
             git add channels.json
-            git commit -m "🔄 تحديث يومي تلقائي للقنوات (حتى 50 قناة لكل قسم)"
+            git commit -m "🔄 تحديث يومي تلقائي للقنوات (v5.0 — 7 أقسام متكاملة)"
             git push
           fi
