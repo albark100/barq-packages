@@ -1,60 +1,96 @@
 {
+  "updated_at": "Pending first GitHub Actions run",
   "matches": [],
   "categories": [
     {
-      "category": "📖 قنوات دينية",
+      "category": "🧸 أطفال وأناشيد عربية",
+      "m3u_url": "https://iptv-org.github.io/iptv/languages/ara.m3u",
+      "filter_groups": [
+        "Kids",
+        "Animation"
+      ],
       "channels": [
-        { "name": "قناة القرآن الكريم — مكة المكرمة", "url": "https://www.youtube.com/@SaudiQuranTv/live" },
-        { "name": "قناة السنة النبوية — المدينة المنورة", "url": "https://www.youtube.com/@SaudiSunnahTv/live" },
-        { "name": "قناة المجد للقرآن الكريم", "url": "https://www.youtube.com/@AlmajdChannels/live" }
+        {
+          "name": "طيور الجنة",
+          "group": "أناشيد",
+          "servers": [
+            {
+              "label": "يوتيوب مباشر",
+              "url": "https://www.youtube.com/@ToyorAlJanah/live",
+              "type": "youtube"
+            }
+          ]
+        },
+        {
+          "name": "طيور بيبي",
+          "group": "أناشيد",
+          "servers": [
+            {
+              "label": "يوتيوب مباشر",
+              "url": "https://www.youtube.com/@ToyorBaby/live",
+              "type": "youtube"
+            }
+          ]
+        },
+        {
+          "name": "كراميش",
+          "group": "أناشيد",
+          "servers": [
+            {
+              "label": "يوتيوب مباشر",
+              "url": "https://www.youtube.com/@KarameeshChannel/live",
+              "type": "youtube"
+            }
+          ]
+        },
+        {
+          "name": "وناسة أطفال",
+          "group": "أناشيد",
+          "servers": [
+            {
+              "label": "يوتيوب مباشر",
+              "url": "https://www.youtube.com/@WanasahTV/live",
+              "type": "youtube"
+            }
+          ]
+        }
       ]
     },
     {
-      "category": "🧸 قنوات الأطفال",
-      "channels": [
-        { "name": "سبيستون مباشر", "url": "https://www.youtube.com/@SpacetoonYouTube/live" },
-        { "name": "كرتون نتورك بالعربية", "url": "https://www.youtube.com/@CartoonNetworkMENA/live" },
-        { "name": "ماشا والدب بالعربي", "url": "https://www.youtube.com/@MashaBearARABIC/live" },
-        { "name": "طيور الجنة", "url": "https://www.youtube.com/@toyoraljanahtv/live" },
-        { "name": "كراميش", "url": "https://www.youtube.com/@KarameeshChannel/live" },
-        { "name": "وناسة كيدز", "url": "https://www.youtube.com/@WanasahKids/live" }
+      "category": "📰 أخبار عربية معروفة",
+      "m3u_url": "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_zz_news_ar.m3u8"
+    },
+    {
+      "category": "📖 القرآن والدينية",
+      "m3u_url": "https://iptv-org.github.io/iptv/languages/ara.m3u",
+      "filter_groups": [
+        "Religious"
       ]
     },
     {
-      "category": "⚽ قنوات رياضية",
-      "channels": [
-        { "name": "beIN SPORTS الإخبارية", "url": "https://www.youtube.com/@beINSPORTSNews/live" },
-        { "name": "قنوات الكأس الرياضية", "url": "https://www.youtube.com/@alkasschannels/live" },
-        { "name": "أبوظبي الرياضية", "url": "https://www.youtube.com/@ADSportsTV/live" },
-        { "name": "أون تايم سبورتس", "url": "https://www.youtube.com/@OnTimeSports/live" }
+      "category": "⚽ رياضية مفتوحة",
+      "m3u_url": "https://iptv-org.github.io/iptv/languages/ara.m3u",
+      "filter_groups": [
+        "Sports"
       ]
     },
     {
-      "category": "📰 قنوات الأخبار",
-      "channels": [
-        { "name": "قناة الجزيرة", "url": "https://www.youtube.com/@aljazeera/live" },
-        { "name": "الجزيرة مباشر", "url": "https://www.youtube.com/@AlJazeeraMubasher/live" },
-        { "name": "قناة العربية", "url": "https://www.youtube.com/@AlArabiya/live" },
-        { "name": "قناة الحدث", "url": "https://www.youtube.com/@AlHadath/live" },
-        { "name": "سكاي نيوز عربية", "url": "https://www.youtube.com/@skynewsarabia/live" },
-        { "name": "الشرق للأخبار", "url": "https://www.youtube.com/@AsharqNews/live" },
-        { "name": "فرانس 24 عربي", "url": "https://www.youtube.com/@FRANCE24Arabic/live" },
-        { "name": "BBC News عربي", "url": "https://www.youtube.com/@BBCNewsArabic/live" },
-        { "name": "DW عربية", "url": "https://www.youtube.com/@DWArabic/live" }
+      "category": "🎬 أفلام ومسلسلات ومنوعات",
+      "m3u_url": "https://iptv-org.github.io/iptv/languages/ara.m3u",
+      "filter_groups": [
+        "Movies",
+        "Series",
+        "Entertainment"
       ]
     },
     {
-      "category": "🔬 وثائقيات ومنوعات",
-      "channels": [
-        { "name": "الجزيرة الوثائقية", "url": "https://www.youtube.com/@AlJazeeraDocumentary/live" },
-        { "name": "بث الفضاء المباشر NASA", "url": "https://www.youtube.com/@NASA/live" },
-        { "name": "CBC سفرة للطبخ", "url": "https://www.youtube.com/@CBCSofra/live" },
-        { "name": "موسيقى هادئة للدراسة Lofi", "url": "https://www.youtube.com/@LofiGirl/live" }
+      "category": "🔬 وثائقيات وثقافة",
+      "m3u_url": "https://iptv-org.github.io/iptv/languages/ara.m3u",
+      "filter_groups": [
+        "Documentary",
+        "Culture",
+        "Education"
       ]
-    },
-    {
-      "category": "🌍 قنوات متنوعة أخرى",
-      "m3u_url": "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8"
     }
   ]
 }
