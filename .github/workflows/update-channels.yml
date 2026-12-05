@@ -1,0 +1,41 @@
+name: Update Al-Barq Elite Channels (Daily)
+
+on:
+  schedule:
+    # Runs automatically every day at 03:00 UTC (06:00 AM Yemen time)
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-channels:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout barq-packages
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Generate & Live-Verify Elite Arabic Channels
+        run: python3 scripts/generate_elite_channels.py
+
+      - name: Validate channels.json
+        run: |
+          python3 -c "import json; d=json.load(open('channels.json', encoding='utf-8')); assert len(d.get('categories', [])) == 6; total=sum(len(c.get('channels', [])) for c in d['categories']); print('Validated categories:', len(d['categories']), '| Total verified channels:', total); assert total > 0"
+
+      - name: Commit & Push Updated channels.json
+        run: |
+          git config user.name "AlBarq Bot"
+          git config user.email "bot@albarq.local"
+          if git diff --quiet channels.json; then
+            echo "No changes in channels.json today."
+          else
+            git add channels.json
+            git commit -m "🔄 تحديث تلقائي يومي لقنوات النخبة العربية"
+            git push
+          fi
