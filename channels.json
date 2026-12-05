@@ -1,95 +1,1226 @@
 {
-  "updated_at": "Pending first GitHub Actions run",
+  "updated_at": "2026-12-05 15:36 UTC",
   "matches": [],
   "categories": [
     {
       "category": "🧸 أطفال وأناشيد عربية",
-      "m3u_url": "https://iptv-org.github.io/iptv/languages/ara.m3u",
-      "filter_groups": [
-        "Kids",
-        "Animation"
-      ],
       "channels": [
         {
-          "name": "طيور الجنة",
-          "group": "أناشيد",
+          "name": "سبيستون",
+          "group": "كرتون",
           "servers": [
             {
-              "label": "يوتيوب مباشر",
-              "url": "https://www.youtube.com/@ToyorAlJanah/live",
-              "type": "youtube"
+              "label": "576p",
+              "url": "https://live-uae-next.spacetoongo.com/ST_MENA_NEXT/hls/r9p2hjipmw2kl.m3u8",
+              "type": "auto",
+              "referer": "https://spacetoon.com"
             }
-          ]
+          ],
+          "logo": "https://upload.wikimedia.org/wikipedia/en/2/2b/Spacetoon_logo.png"
         },
         {
-          "name": "طيور بيبي",
-          "group": "أناشيد",
+          "name": "قناة ماجد",
+          "group": "كرتون",
           "servers": [
             {
-              "label": "يوتيوب مباشر",
-              "url": "https://www.youtube.com/@ToyorBaby/live",
-              "type": "youtube"
+              "label": "HD 1080p",
+              "url": "https://shd-amg-fast.edgenextcdn.net/tx019/playlist.m3u8",
+              "type": "auto"
             }
-          ]
+          ],
+          "logo": "https://i.discogs.com/Fk9Bm8gTYJYeVXIJKX-EOGmYQ90sVQPtkIW5ZK4fydo/rs:fit/g:sm/q:90/h:372/w:412/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9MLTE2OTY4/MzMtMTU2ODk0NjI5/MC01Njk2LmpwZWc.jpeg"
         },
         {
-          "name": "كراميش",
-          "group": "أناشيد",
+          "name": "كرتون نتورك بالعربية",
+          "group": "كرتون",
           "servers": [
             {
-              "label": "يوتيوب مباشر",
-              "url": "https://www.youtube.com/@KarameeshChannel/live",
-              "type": "youtube"
+              "label": "البث الرئيسي",
+              "url": "http://149.100.11.252:8000/play/a056/index.m3u8",
+              "type": "auto"
             }
-          ]
+          ],
+          "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Cartoon_Network_Arabic_logo.png/960px-Cartoon_Network_Arabic_logo.png"
         },
         {
-          "name": "وناسة أطفال",
+          "name": "قناة طه",
+          "group": "كرتون",
+          "servers": [
+            {
+              "label": "576p",
+              "url": "https://stream.starmenajo.com/hls/app/live/ts:fhd.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/hdsrxvX.png"
+        },
+        {
+          "name": "أطفال ومواهب",
           "group": "أناشيد",
           "servers": [
             {
-              "label": "يوتيوب مباشر",
-              "url": "https://www.youtube.com/@WanasahTV/live",
-              "type": "youtube"
+              "label": "HD 1080p",
+              "url": "https://5aafcc5de91f1.streamlock.net/atfal1.com/atfal2/playlist.m3u8",
+              "type": "auto"
             }
-          ]
+          ],
+          "logo": "https://i.imgur.com/Y2BqP9m.png"
+        },
+        {
+          "name": "Afarin Baxcha",
+          "group": "أطفال وكرتون",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://5dcabf026b188.streamlock.net/afarinTV/livestream/playlist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.postimg.cc/4xRkBDRx/Afarin-Baxcha-200.png"
+        },
+        {
+          "name": "Koogi TV",
+          "group": "أطفال وكرتون",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://5d658d7e9f562.streamlock.net/koogi.tv/koogi.smil/playlist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/zojMTP9.png"
+        },
+        {
+          "name": "Amou Yazid TV",
+          "group": "أطفال وكرتون",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "http://mkstream.servehttp.com:1940/AmouYazid/ay1/playlist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/L8UPGPC.png"
+        },
+        {
+          "name": "BabyFirst",
+          "group": "أطفال وكرتون",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://cdn.fast.jwp.services/v1/channel/1_jB6940Ei_TvhvIHDL/manifest.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/WxLHBwu.png"
+        },
+        {
+          "name": "Nickelodeon Arabia (1080i)",
+          "group": "أطفال وكرتون",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "http://85.237.89.159:3342/ar-s/Nickelodeon/index.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/E84jnP8.png"
+        },
+        {
+          "name": "God Stands Kids Club TV Arabic",
+          "group": "أطفال وكرتون",
+          "servers": [
+            {
+              "label": "البث الرئيسي",
+              "url": "https://online.godstands.tv:5443/WebRTCApp/streams/KidsArabic.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/FxDBbpz.jpeg"
+        },
+        {
+          "name": "Sat 7 Kids",
+          "group": "أطفال وكرتون",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://svs.itworkscdn.net/sat7kidslive/sat7kids.smil/playlist_dvr.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/M0ik0i2.png"
+        },
+        {
+          "name": "Disney Channel EMEA",
+          "group": "أطفال وكرتون",
+          "servers": [
+            {
+              "label": "576p",
+              "url": "http://5.57.74.130/Disney/index.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://upload.wikimedia.org/wikipedia/commons/3/3d/2022_Disney_Channel_logo.svg"
         }
       ]
     },
     {
       "category": "📰 أخبار عربية معروفة",
-      "m3u_url": "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_zz_news_ar.m3u8"
+      "channels": [
+        {
+          "name": "الجزيرة",
+          "group": "أخبار عربية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://live-hls-web-aja.getaj.net/AJA/index.m3u8",
+              "type": "auto"
+            },
+            {
+              "label": "HD 1080p",
+              "url": "https://live-hls-apps-aja-fa.getaj.net/AJA/01.m3u8",
+              "type": "auto"
+            },
+            {
+              "label": "HD 1080p",
+              "url": "https://live-hls-web-aja2-gcp.thehlive.com/AJA2/index.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/BB93NQP.png"
+        },
+        {
+          "name": "العربية",
+          "group": "أخبار عربية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://live.alarabiya.net/alarabiapublish/alarabiya.smil/playlist.m3u8",
+              "type": "auto"
+            },
+            {
+              "label": "HD 1080p",
+              "url": "https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/index.m3u8",
+              "type": "auto"
+            },
+            {
+              "label": "سيرفر 3",
+              "url": "https://live.alarabiya.net/alarabiapublish/alhadath.smil/alarabiapublish/alhadath_1080p/chunks.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Al-Arabiya_new_logo.svg/500px-Al-Arabiya_new_logo.svg.png"
+        },
+        {
+          "name": "الجزيرة مباشر",
+          "group": "أخبار عربية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://live-hls-apps-ajm-fa.getaj.net/AJM/index.m3u8",
+              "type": "auto"
+            },
+            {
+              "label": "HD 1080p",
+              "url": "https://live-hls-apps-ajm2-fa.getaj.net/AJM2/index.m3u8",
+              "type": "auto"
+            },
+            {
+              "label": "HD 1080p",
+              "url": "https://live-hls-apps-ajm24-fa.getaj.net/AJM24/index.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/LMCcIZ2.png"
+        },
+        {
+          "name": "الحدث",
+          "group": "أخبار عربية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-hadath/2ff87ec4c2f3ede35295a20637d9f8fd/index.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/De4SEWE.png"
+        },
+        {
+          "name": "سكاي نيوز عربية",
+          "group": "أخبار عربية",
+          "servers": [
+            {
+              "label": "HD 1920p",
+              "url": "https://live-stream.skynewsarabia.com/c-vertical-channel/vertical-stream/index.m3u8",
+              "type": "auto"
+            },
+            {
+              "label": "HD 1080p",
+              "url": "https://live-stream.skynewsarabia.com/c-horizontal-channel/horizontal-stream/index.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/SvjU4h6.png"
+        },
+        {
+          "name": "الشرق للأخبار",
+          "group": "أخبار عربية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://svs.itworkscdn.net/asharqdiscoverylive/asharqd.smil/playlist_dvr.m3u8",
+              "type": "auto"
+            },
+            {
+              "label": "HD 1080p",
+              "url": "https://svs.itworkscdn.net/asharqradiovlive/asharqradiov/playlist.m3u8",
+              "type": "auto"
+            },
+            {
+              "label": "HD 1080p",
+              "url": "https://live-news.asharq.com/asharq.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/Czxi7yk.png"
+        },
+        {
+          "name": "التلفزيون العربي",
+          "group": "أخبار عربية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://live.kwikmotion.com/alaraby1live/alaraby_abr/playlist.m3u8",
+              "type": "auto"
+            },
+            {
+              "label": "HD 1080p",
+              "url": "https://live.kwikmotion.com/alaraby2live/alaraby2.smil/playlist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/Gp5mNea.png"
+        },
+        {
+          "name": "قناة المهرية",
+          "group": "أخبار يمنية",
+          "servers": [
+            {
+              "label": "576p",
+              "url": "https://starmenajo.com/hls/almahriah/index.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/GgEeTNr.png"
+        },
+        {
+          "name": "الإخبارية السعودية",
+          "group": "أخبار عربية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-al-ekhbaria/297b3ef1cd0633ad9cfba7473a686a06/index.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/WcRlHQm.png"
+        },
+        {
+          "name": "فرانس 24 عربي",
+          "group": "أخبار عالمية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://live.france24.com/hls/live/2037222-b/F24_AR_HI_HLS/master_5000.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_FRANCE_24/images/LOGO_HD/image.png"
+        },
+        {
+          "name": "DW عربية",
+          "group": "أخبار عالمية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/master.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/8MRNFb9.png"
+        },
+        {
+          "name": "قناة الغد",
+          "group": "أخبار عربية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://eazyvwqssi.erbvr.com/alghadtv/alghadtv.m3u8",
+              "type": "auto"
+            },
+            {
+              "label": "HD 1080p",
+              "url": "https://sd343444.vodu.store:3356/live/Alghadeer/index.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/ga6NXb9.png"
+        },
+        {
+          "name": "قناة المشهد",
+          "group": "أخبار عربية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://amg30483-amg30483c23-amgplt0794.playout.now3.amagi.tv/ts-ap-s1-n1/playlist/amg30483-amg30483c23-amgplt0794/playlist.m3u8?ads.appname=[APP_NAME]&ads.appstoreurl=[APP_STOREURL]&ads.appversion=[APP_VERSION]&ads.bundleid=[APP_BUNDLE]&ads.coppa=0&ads.country=[COUNTRY]&ads.deviceid=[DEVICE_ID]&ads.devicemake=[DEVICE_MAKE]&ads.devicemodel=[DEVICE_MODEL]&ads.devicetype=[DEVICE_TYPE]&ads.donotsell=[DNS]&ads.fck=[FCK]&ads.gdpr=[GDPR]&ads.gdprconsent=[GDPR_CONSENT]&ads.givn=[NONCE]&ads.ic=[IC]&ads.ifa=[IFA]&ads.ifatype=[IFA_TYPE]&ads.ip=[IP]&ads.lat=[LMT]&ads.network_name=[networkname]&ads.targetad=[TARGETAD_ALLOWED]&ads.ua=[UA]&ads.usprivacy=[US_PRIVACY]&ads.viewsize=[VIEWSIZE]",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/6G6fxs5.png"
+        },
+        {
+          "name": "الميادين",
+          "group": "أخبار عربية",
+          "servers": [
+            {
+              "label": "576p",
+              "url": "https://mdnlv.cdn.octivid.com/almdn/smil:mpegts.stream.smil/playlist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/GtQOKeW.png"
+        },
+        {
+          "name": "Sahara 24 صحراء",
+          "group": "أخبار عربية",
+          "servers": [
+            {
+              "label": "البث الرئيسي",
+              "url": "https://live.saharamedias.net:3317/live/shara24live.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/nOkf1fU.png"
+        },
+        {
+          "name": "CNN News 18",
+          "group": "أخبار عربية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://n18syndication.akamaized.net/bpk-tv/CNN_News18_NW18_MOB/output01/master.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://dtil.tmsimg.com/assets/s142747_ld_h15_aa.png?lock=720x540"
+        },
+        {
+          "name": "Kurdistan 24",
+          "group": "أخبار عربية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://hlspackager.akamaized.net/live/DB/K24/HLS/K24.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/9QWs2ms.png"
+        },
+        {
+          "name": "Medi1TV Afrique",
+          "group": "أخبار عربية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://cdn.live.easybroadcast.io/abr_corp/83_medi1tv-afrique_tm7tu45/playlist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/a20DHnj.png"
+        },
+        {
+          "name": "Rudaw TV",
+          "group": "أخبار عربية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://hlspackager.akamaized.net/live/DB/RUDAW/HLS/RUDAW.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/Zo3IWOn.png"
+        },
+        {
+          "name": "Payam TV",
+          "group": "أخبار عربية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://hlspackager.akamaized.net/live/DB/PAYAM_TV/HLS/PAYAM_TV.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/qySEibb.png"
+        }
+      ]
     },
     {
       "category": "📖 القرآن والدينية",
-      "m3u_url": "https://iptv-org.github.io/iptv/languages/ara.m3u",
-      "filter_groups": [
-        "Religious"
+      "channels": [
+        {
+          "name": "القرآن الكريم (مكة المكرمة)",
+          "group": "قرآن كريم",
+          "servers": [
+            {
+              "label": "576p",
+              "url": "https://media2.streambrothers.com:1936/8122/8122/playlist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.ibb.co/r2k71w5N/download.png"
+        },
+        {
+          "name": "قناة اقرأ",
+          "group": "قنوات دينية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://playlist.fasttvcdn.com/pl/dlkqw1ftuvuuzkcb4pxdcg/Iqraafasttv2/playlist.m3u8",
+              "type": "auto"
+            },
+            {
+              "label": "HD 1080p",
+              "url": "https://playlist.fasttvcdn.com/pl/dlkqw1ftuvuuzkcb4pxdcg/Iqraafasttv1/playlist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/nUlZvSe.png"
+        },
+        {
+          "name": "الشارقة للقرآن",
+          "group": "قرآن كريم",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://live.kwikmotion.com/smcquranlive/quranradiolive/playlist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/MxZlOvc.png"
+        },
+        {
+          "name": "قناة الإيمان",
+          "group": "قنوات دينية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://avr.host247.net/live/emantv/playlist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/QmgaPSi.png"
+        },
+        {
+          "name": "إذاعة وتلاوات القرآن",
+          "group": "قرآن كريم",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://live.kwikmotion.com/sbrksaquranradiolive/srpksaquranradio/playlist.m3u8",
+              "type": "auto"
+            },
+            {
+              "label": "HD 1080p",
+              "url": "https://ktvlive.online/stream/hls/ch1.m3u8",
+              "type": "auto"
+            },
+            {
+              "label": "HD 1080p",
+              "url": "https://qatartv.akamaized.net/hls/live/20000612/qtvquran/master.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://aloula.faulio.com/storage/mediagallery/da/6c/fullhd_7eaf7e165c4cad5b3a45eff65d2011e18be5d670.png"
+        },
+        {
+          "name": "Nour TV",
+          "group": "قنوات دينية",
+          "servers": [
+            {
+              "label": "البث الرئيسي",
+              "url": "https://cdn.bestream.io:19360/elfaro4/elfaro4.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://upload.wikimedia.org/wikipedia/en/8/8c/Nourtv_logo.jpg"
+        },
+        {
+          "name": "Peace TV Chinese",
+          "group": "قنوات دينية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://dzkyvlfyge.erbvr.com/PeaceTvChinese/index.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://github.com/fawazahmed0/tiger/raw/master/peace/chinese.jpg"
+        },
+        {
+          "name": "FarmodaTV",
+          "group": "قنوات دينية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://avr.host247.net/live/FarmodaTV/playlist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/x4KCQlH.png"
+        },
+        {
+          "name": "Amozhgary TV",
+          "group": "قنوات دينية",
+          "servers": [
+            {
+              "label": "البث الرئيسي",
+              "url": "https://app-live.org/live/3268334b/index.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/sseqFsO.png"
+        },
+        {
+          "name": "Noursat English",
+          "group": "قنوات دينية",
+          "servers": [
+            {
+              "label": "576p",
+              "url": "https://svs.itworkscdn.net/noursatenglive/noursateng.smil/playlist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/RC5Kw82.png"
+        },
+        {
+          "name": "Marjaeyat TV English",
+          "group": "قنوات دينية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://livefa.marjaeyattv.com/mtv_en/playlist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/Dvf61Jp.png"
+        },
+        {
+          "name": "Imam Hussein TV 6",
+          "group": "قنوات دينية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "http://live.imamhossaintv.com/live/ih6.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/lqhU0PY.png"
+        },
+        {
+          "name": "Imam Hussein TV 5",
+          "group": "قنوات دينية",
+          "servers": [
+            {
+              "label": "HD 720p",
+              "url": "http://live.al-zahratv.com/live/playlist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/Oq2Ve7C.png"
+        },
+        {
+          "name": "Imam Hussein TV 4",
+          "group": "قنوات دينية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "http://ur.imamhossaintv.com/live/ih4.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/0UYcylY.png"
+        },
+        {
+          "name": "Imam Hussein TV 3",
+          "group": "قنوات دينية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "http://en.imamhossaintv.com/live/ih3.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/emQRHQZ.png"
+        },
+        {
+          "name": "Imam Hussein TV 1",
+          "group": "قنوات دينية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "http://fa.imamhossaintv.com/live/ih1.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/pDdUvz7.png"
+        },
+        {
+          "name": "Nour El Shabeb",
+          "group": "قنوات دينية",
+          "servers": [
+            {
+              "label": "HD 720p",
+              "url": "https://svs.itworkscdn.net/nour3satlive/livestream/playlist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/cNr0vl1.png"
+        },
+        {
+          "name": "Nour Mariam",
+          "group": "قنوات دينية",
+          "servers": [
+            {
+              "label": "576p",
+              "url": "https://svs.itworkscdn.net/nour9satlive/livestream/playlist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/Ow5Lqh6.jpg"
+        },
+        {
+          "name": "ABNsat",
+          "group": "قنوات دينية",
+          "servers": [
+            {
+              "label": "HD 720p",
+              "url": "https://mediaserver.abnvideos.com/streams/abnsat.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/WhPlJzh.jpeg"
+        },
+        {
+          "name": "Al Horreya TV",
+          "group": "قنوات دينية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "http://media.smc-host.com:1935/alhorreya.tv/mp4:alhorreya3/playlist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/EK75DMJ.png"
+        }
       ]
     },
     {
       "category": "⚽ رياضية مفتوحة",
-      "m3u_url": "https://iptv-org.github.io/iptv/languages/ara.m3u",
-      "filter_groups": [
-        "Sports"
+      "channels": [
+        {
+          "name": "المغربية الرياضية",
+          "group": "رياضة عربية",
+          "servers": [
+            {
+              "label": "HD 720p",
+              "url": "http://149.100.11.252:8000/play/a065/index.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/XjzK3gZ.png"
+        },
+        {
+          "name": "الكويت الرياضية",
+          "group": "رياضة عربية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://kwtsplta.cdn.mangomolo.com/spl/smil:spl.stream.smil/chunklist.m3u8",
+              "type": "auto"
+            },
+            {
+              "label": "HD 1080p",
+              "url": "https://kwtspta.cdn.mangomolo.com/sp/smil:sp.stream.smil/chunklist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/R1hGX1d.png"
+        },
+        {
+          "name": "العراقية الرياضية",
+          "group": "رياضة عربية",
+          "servers": [
+            {
+              "label": "HD 720p",
+              "url": "https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/DrrlxTO.png"
+        },
+        {
+          "name": "NRT Sport",
+          "group": "رياضة عربية",
+          "servers": [
+            {
+              "label": "البث الرئيسي",
+              "url": "https://andam.uk/ytlive/nrtsport/index.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://mixmedia.tv/wp-content/uploads/2022/08/nrt-sport.png"
+        },
+        {
+          "name": "Prime (Syria)",
+          "group": "رياضة عربية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://cdn.bestream.io/prime/prime.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://prime1tv.com/wp-content/uploads/2025/12/7-1.png"
+        }
       ]
     },
     {
       "category": "🎬 أفلام ومسلسلات ومنوعات",
-      "m3u_url": "https://iptv-org.github.io/iptv/languages/ara.m3u",
-      "filter_groups": [
-        "Movies",
-        "Series",
-        "Entertainment"
+      "channels": [
+        {
+          "name": "MBC 1",
+          "group": "منوعات عربية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-1/15cf99af5de54063fdabfefe66adc075/index.m3u8",
+              "type": "auto"
+            },
+            {
+              "label": "HD 1080p",
+              "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-1-na/eec141533c90dd34722c503a296dd0d8/index.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/CiA3plN.png"
+        },
+        {
+          "name": "MBC 4",
+          "group": "مسلسلات",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-4/24f134f1cd63db9346439e96b86ca6ed/index.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/BcXASJp.png"
+        },
+        {
+          "name": "MBC دراما",
+          "group": "مسلسلات",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-drama-usa/ea2f5db904aff224b7066e59c7f585a2/index.m3u8",
+              "type": "auto"
+            },
+            {
+              "label": "HD 1080p",
+              "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-drama/2c28a458e2f3253e678b07ac7d13fe71/index.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/g5PWnqp.png"
+        },
+        {
+          "name": "MBC مصر",
+          "group": "منوعات عربية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-drama/567b703c19ede6598222de81b0e4508b/index.m3u8",
+              "type": "auto"
+            },
+            {
+              "label": "HD 1080p",
+              "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-usa/cd8d40acdab28aac0582faa3bd3983f1/index.m3u8",
+              "type": "auto"
+            },
+            {
+              "label": "HD 1080p",
+              "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-2/754931856515075b0aabf0e583495c68/index.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/KHo7Gtn.png"
+        },
+        {
+          "name": "روتانا سينما",
+          "group": "أفلام عربي",
+          "servers": [
+            {
+              "label": "540p",
+              "url": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rotana_cinema/live.livx/playlist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/pGgp38I.png"
+        },
+        {
+          "name": "روتانا كلاسيك",
+          "group": "أفلام عربي",
+          "servers": [
+            {
+              "label": "540p",
+              "url": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rotana_classic/live.livx/playlist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/pMMUvkt.png"
+        },
+        {
+          "name": "قناة رؤيا",
+          "group": "منوعات عربية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://live.kwikmotion.com/royatvpublic/royatv.smil/playlist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/WX80rty.png"
+        },
+        {
+          "name": "تلفزيون الشارقة",
+          "group": "منوعات عربية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://live.kwikmotion.com/smc1live/smc1tv.smil/playlist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/Oz2bPOt.png"
+        },
+        {
+          "name": "تلفزيون الكويت",
+          "group": "منوعات عربية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://kwtktv1ta.cdn.mangomolo.com/ktv1/smil:ktv1.stream.smil/chunklist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/kG0d8Ay.png"
+        },
+        {
+          "name": "تلفزيون عمان",
+          "group": "منوعات عربية",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://partwota.cdn.mgmlcdn.com/omcultural/smil:omcultural.stream.smil/chunklist.m3u8",
+              "type": "auto"
+            },
+            {
+              "label": "HD 1080p",
+              "url": "https://partwota.cdn.mgmlcdn.com/omlive/smil:omlive.stream.smil/chunklist.m3u8",
+              "type": "auto"
+            },
+            {
+              "label": "HD 1080p",
+              "url": "https://partneta.cdn.mgmlcdn.com/omantv/smil:omantv.stream.smil/chunklist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/rBftT9x.png"
+        },
+        {
+          "name": "MBC Persia",
+          "group": "أفلام ومسلسلات",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-persia/818ee8e4b592dc497608f066d825bfb4/index.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/4FXiyjn.png"
+        },
+        {
+          "name": "NTV UAE HD",
+          "group": "أفلام ومسلسلات",
+          "servers": [
+            {
+              "label": "HD 720p",
+              "url": "https://stream.logichost.in/NTV/live/chunklist_w833817414.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://play-lh.googleusercontent.com/YwH6c1AqIM7LFOIBx0taFOmdHeoyIhLChk8PZCEHMtdm06-fK4fmpmsTl9tMjDRHSvOtz6gFKQygccgXQgAVSTE"
+        },
+        {
+          "name": "Qudsuna TV (1080i)",
+          "group": "أفلام ومسلسلات",
+          "servers": [
+            {
+              "label": "البث الرئيسي",
+              "url": "https://qudsunatv-live.cdnnew.com/qudsunatv/qudsuna.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/rzRs0ed.png"
+        },
+        {
+          "name": "Al Saudiya",
+          "group": "أفلام ومسلسلات",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-saudi-tv/2ad66056b51fd8c1b624854623112e43/index.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/GRQTndk.png"
+        },
+        {
+          "name": "Movies Action",
+          "group": "أفلام ومسلسلات",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://shd-amg-fast.edgenextcdn.net/tx011/playlist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/NIVhISa.png"
+        },
+        {
+          "name": "Al Shallal TV",
+          "group": "أفلام ومسلسلات",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://amg01480-alshallalfze-alshallal-ono-q0hfg.amagi.tv/playlist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/otAHLRo.png"
+        },
+        {
+          "name": "Aflam",
+          "group": "أفلام ومسلسلات",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://shd-amg-fast.edgenextcdn.net/tx001/playlist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/cTLj7Yt.png"
+        },
+        {
+          "name": "Bab Al Hara",
+          "group": "أفلام ومسلسلات",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://shd-amg-fast.edgenextcdn.net/tx010/playlist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/QtlnZbq.png"
+        },
+        {
+          "name": "Al Jadeed",
+          "group": "أفلام ومسلسلات",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "http://185.9.2.18/chid_391/mono.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/CfxR8o3.png"
+        },
+        {
+          "name": "Maraya",
+          "group": "أفلام ومسلسلات",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://shd-amg-fast.edgenextcdn.net/tx008/playlist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://shahid.mbc.net/mediaObject/d089a559-4f41-4def-a786-f98fcfbf0464?height=auto&width=288&croppingPoint=&version=1&type=png"
+        }
       ]
     },
     {
       "category": "🔬 وثائقيات وثقافة",
-      "m3u_url": "https://iptv-org.github.io/iptv/languages/ara.m3u",
-      "filter_groups": [
-        "Documentary",
-        "Culture",
-        "Education"
+      "channels": [
+        {
+          "name": "الشرق الوثائقية",
+          "group": "وثائقيات",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://svs.itworkscdn.net/asharqdocumentarylive/asharqdocumentary.smil/playlist_dvr.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/v6VsFEt.png"
+        },
+        {
+          "name": "إثراء الكويتية",
+          "group": "ثقافة",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://kwtethta.cdn.mangomolo.com/eth/smil:eth.stream.smil/chunklist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/hqEbc49.png"
+        },
+        {
+          "name": "وثائقيات عربية",
+          "group": "وثائقيات",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://ch14.tv/live/ch4teendoc/playlist.m3u8",
+              "type": "auto"
+            },
+            {
+              "label": "سيرفر 2",
+              "url": "https://ktvlive.online/stream/hls/ch3.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/pHpFGeg.png"
+        },
+        {
+          "name": "KTV 2",
+          "group": "وثائقيات وثقافة",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://kwtktv2ta.cdn.mangomolo.com/ktv2/smil:ktv2.stream.smil/chunklist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/hB57mNh.png"
+        },
+        {
+          "name": "Close-Up China",
+          "group": "وثائقيات وثقافة",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://fastlive.cctvplus.com/out/v1/8b4721e0e55f41c0b6dc1f62a79f4a2d/index.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/Erol9gj.png"
+        },
+        {
+          "name": "Al Alamiya 2",
+          "group": "وثائقيات وثقافة",
+          "servers": [
+            {
+              "label": "البث الرئيسي",
+              "url": "http://82.212.74.98:8000/live/7815.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/5FrE3Nv.png"
+        },
+        {
+          "name": "Saudi Thaqafiya TV",
+          "group": "وثائقيات وثقافة",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-thaqafeyyah/28c0d2a20dbf1dc049ce15d3973f494b/index.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://shahid.mbc.net/mediaObject/55f69983-5b4b-47c7-9c25-06ed5ad860a4?height=auto&width=512&croppingPoint=&version=1&type=jpeg"
+        },
+        {
+          "name": "Master Chefs Academy TV",
+          "group": "وثائقيات وثقافة",
+          "servers": [
+            {
+              "label": "HD 720p",
+              "url": "https://platform-iuoamc.uk/iptv/mca-tv/index.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://platform-iuoamc.uk/storage/tv/branding/mca-tv-official-logo.png"
+        },
+        {
+          "name": "Dabanga TV",
+          "group": "وثائقيات وثقافة",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://hls.dabangasudan.org/hls/stream.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/BH1N6TA.png"
+        },
+        {
+          "name": "StoryChannel TV",
+          "group": "وثائقيات وثقافة",
+          "servers": [
+            {
+              "label": "HD 720p",
+              "url": "https://136044159.r.cdnsun.net/storychannel.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/ZBV6xph.png"
+        },
+        {
+          "name": "KTV Arabe",
+          "group": "وثائقيات وثقافة",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://kwtktvata.cdn.mangomolo.com/ktva/smil:tktva.stream.smil/chunklist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/jg3VAxO.png"
+        },
+        {
+          "name": "Palestine Edu",
+          "group": "وثائقيات وثقافة",
+          "servers": [
+            {
+              "label": "HD 1080p",
+              "url": "https://pbc.furrera.ps/PalestineEDU/index.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/AwVHXyC.png"
+        }
       ]
     }
   ]
