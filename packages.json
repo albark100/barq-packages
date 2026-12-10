@@ -1,5 +1,11 @@
 {
   "online_catalog_url": "https://catalog.albark.net/",
+  "app_update": {
+    "version_code": 721,
+    "version_name": "7.21",
+    "url": "https://albark.net/app",
+    "force": false
+  },
   "subtitle": "اختر الباقة التي تناسبك، والسرعة قابلة للتغيير في أي وقت",
   "pos_desc": "🏪  تباع كروت الشبكة في جميع البقالات",
   "packages": [
