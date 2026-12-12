@@ -4,7 +4,13 @@
     "version_code": 722,
     "version_name": "7.22",
     "url": "https://albark.net/app",
-    "force": false
+    "force": true,
+    "latest_version_name": "7.24",
+    "latest_version_code": 724,
+    "min_supported_version": 724,
+    "apk_url": "https://albark.net/downloads/albark-app.apk",
+    "fallback_url": "https://albark.net/app",
+    "notes": "تحسينات عامة لزيادة الاداء واستقرار التطبيق"
   },
   "subtitle": "اختر الباقة التي تناسبك، والسرعة قابلة للتغيير في أي وقت",
   "pos_desc": "🏪  تباع كروت الشبكة في جميع البقالات",
