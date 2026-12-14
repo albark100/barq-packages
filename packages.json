@@ -49,25 +49,8 @@
   ],
   "online_stream": {
     "enabled": false,
-    "enabled_app": true,
-    "enabled_web": true,
-    "sources": [
-      {
-        "id": "src_mxnezx6g_1",
-        "name": "توب",
-        "url_template": "https://topcineema.com/search/?query={query}&type=all",
-        "enabled": true,
-        "mode": "web",
-        "platforms": "both",
-        "categories": [
-          "foreign",
-          "ko",
-          "asian",
-          "ja"
-        ],
-        "media_types": "both",
-        "query_lang": "auto"
-      }
-    ]
+    "enabled_app": false,
+    "enabled_web": false,
+    "sources": []
   }
 }
