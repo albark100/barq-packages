@@ -46,5 +46,28 @@
       "data": "16 جيجا",
       "price": "3000 ر.ي"
     }
-  ]
+  ],
+  "online_stream": {
+    "enabled": true,
+    "enabled_app": true,
+    "enabled_web": true,
+    "sources": [
+      {
+        "id": "src_mxnezx6g_1",
+        "name": "توب",
+        "url_template": "https://topcineema.com/",
+        "enabled": true,
+        "mode": "web",
+        "platforms": "both",
+        "categories": [
+          "foreign",
+          "ko",
+          "asian",
+          "ja"
+        ],
+        "media_types": "both",
+        "query_lang": "auto"
+      }
+    ]
+  }
 }
