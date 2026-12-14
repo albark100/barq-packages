@@ -55,7 +55,7 @@
       {
         "id": "src_mxnezx6g_1",
         "name": "توب",
-        "url_template": "https://topcineema.com/",
+        "url_template": "https://topcineema.com/search/?query={query} &type=all",
         "enabled": true,
         "mode": "web",
         "platforms": "both",
