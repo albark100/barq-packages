@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Al-Barq Elite Channels Generator (v5.0 — Tailored Per-Category Engine + 7 Categories)
+Al-Barq Elite Channels Generator (v5.1 — Tailored Per-Category Engine + Smart Multi-Quality ABR)
 -------------------------------------------------------------------------------------
 Runs automatically via GitHub Actions every 24 hours inside `albark100/barq-packages`.
 
@@ -942,7 +942,370 @@ def classify_arab_entry(entry):
     return ("variety", normalize_key(name), name, "منوعات عربية", 310 + entry["source_bonus"], False)
 
 
-def verify_m3u8_stream(url, referer="", user_agent="", allow_retry=True):
+def inspect_hls_master(text):
+    """Inspect an #EXTM3U playlist to detect real ABR multi-quality tracks."""
+    heights = set()
+    bandwidths = set()
+    stream_inf_count = 0
+    lines = [ln.strip() for ln in (text or "").splitlines() if ln.strip()]
+
+    for idx, ln in enumerate(lines):
+        if ln.startswith("#EXT-X-STREAM-INF"):
+            has_uri = (idx + 1 < len(lines)) and not lines[idx + 1].startswith("#")
+            if has_uri:
+                stream_inf_count += 1
+            m_res = re.search(r'RESOLUTION=\d+x(\d+)', ln, re.IGNORECASE)
+            if m_res:
+                h = int(m_res.group(1))
+                if h > 0:
+                    heights.add(h)
+            m_bw = re.search(r'BANDWIDTH=(\d+)', ln, re.IGNORECASE)
+            if m_bw:
+                bw = int(m_bw.group(1))
+                if bw > 0:
+                    bandwidths.add(bw)
+
+    sorted_heights = sorted(heights)
+    if len(sorted_heights) >= 2:
+        variant_count = len(sorted_heights)
+    elif stream_inf_count >= 2:
+        variant_count = stream_inf_count
+    elif len(bandwidths) >= 2:
+        variant_count = len(bandwidths)
+    else:
+        variant_count = 1
+
+    return {
+        "is_abr": variant_count > 1,
+        "variant_count": variant_count,
+        "min_res": sorted_heights[0] if sorted_heights else 0,
+        "max_res": sorted_heights[-1] if sorted_heights else 0,
+        "heights": sorted_heights,
+    }
+
+
+def generate_abr_parent_candidates(url):
+    """Return up to 2 surgical parent ABR master URLs for locked single-bitrate HLS streams."""
+    parsed = urllib.parse.urlparse(url)
+    path = parsed.path or ""
+    if not path or ".m3u8" not in path.lower():
+        return []
+
+    base_prefix = f"{parsed.scheme}://{parsed.netloc}"
+    query = f"?{parsed.query}" if parsed.query else ""
+    candidates = []
+
+    def add(new_path, keep_query=False):
+        if new_path and new_path != path:
+            if not new_path.startswith("/"):
+                new_path = "/" + new_path
+            u = base_prefix + new_path + (query if keep_query else "")
+            if u != url and u not in candidates:
+                candidates.append(u)
+
+    # 1. Wowza / SMIL locked chunklist -> parent playlist/master in same dir
+    if re.search(r'/chunklist[^/]*\.m3u8$', path, re.IGNORECASE):
+        parent_dir = path.rsplit('/', 1)[0]
+        add(f"{parent_dir}/playlist.m3u8", keep_query=True)
+        add(f"{parent_dir}/master.m3u8", keep_query=True)
+
+    # 2. Locked master_5000.m3u8 / playlist_1080p.m3u8 / index_720.m3u8
+    if re.search(r'/(?:master|playlist|index)_\d+p?\.m3u8$', path, re.IGNORECASE):
+        parent_dir, fname = path.rsplit('/', 1)
+        stem = re.sub(r'_\d+p?\.m3u8$', '.m3u8', fname, flags=re.IGNORECASE)
+        add(f"{parent_dir}/{stem}", keep_query=True)
+        add(f"{parent_dir}/master.m3u8", keep_query=True)
+
+    # 3. Akamai/packager fixed rendition e.g. AVA_TV-avc1_2500000=...m3u8 -> AVA_TV.m3u8
+    m_avc = re.match(r'^(.*/[^/]+?)-avc1_[^/]+\.m3u8$', path, re.IGNORECASE)
+    if m_avc:
+        add(f"{m_avc.group(1)}.m3u8", keep_query=True)
+
+    # 4. Pure resolution subfolder e.g. /480p/playlist.m3u8, /hd/playlist.m3u8, /1080p-vtt/index.m3u8
+    m_res_dir = re.match(
+        r'^(.*)/(?:(?:240p|360p|480p|540p|576p|720p|1080p|fhd|hd|sd)(?:-[a-z0-9]+)?)/([^/]+\.m3u8)$',
+        path,
+        re.IGNORECASE,
+    )
+    if m_res_dir:
+        up_dir = m_res_dir.group(1)
+        add(f"{up_dir}/playlist.m3u8")
+        add(f"{up_dir}/master.m3u8")
+
+    # 5. Prefixed resolution folder with chunks.m3u8 (e.g. .../66_al24_u4yga6h_240p/chunks.m3u8)
+    m_sub_chunks = re.match(
+        r'^(.+?)/([^/]+)_(?:240p|360p|480p|576p|720p|1080p)/(chunks|chunklist|playlist|index)\.m3u8$',
+        path,
+        re.IGNORECASE,
+    )
+    if m_sub_chunks:
+        up_dir, folder_stem, fname_stem = m_sub_chunks.group(1), m_sub_chunks.group(2), m_sub_chunks.group(3)
+        if fname_stem.lower() in ("chunks", "chunklist"):
+            add(f"{up_dir}/playlist.m3u8")
+            add(f"{up_dir}/master.m3u8")
+        else:
+            # Keep channel folder stem safely (e.g. cars_720p -> cars/playlist.m3u8)
+            add(f"{up_dir}/{folder_stem}/playlist.m3u8")
+            add(f"{up_dir}/{folder_stem}/master.m3u8")
+
+    # 6. Numbered single variant e.g. /AJA/01.m3u8 -> /AJA/index.m3u8
+    if re.search(r'/0?\d\.m3u8$', path, re.IGNORECASE):
+        parent_dir = path.rsplit('/', 1)[0]
+        add(f"{parent_dir}/index.m3u8")
+        add(f"{parent_dir}/master.m3u8")
+
+    # 7. Single-quality filename suffix e.g. mv_1080p.m3u8 or ts:fhd.m3u8
+    m_f_res = re.match(r'^(.*/[^/]+?)_(?:1080p|720p|576p|480p|360p)\.m3u8$', path, re.IGNORECASE)
+    if m_f_res:
+        parent_dir = path.rsplit('/', 1)[0]
+        add(f"{m_f_res.group(1)}.m3u8")
+        add(f"{parent_dir}/playlist.m3u8")
+    elif re.search(r'/ts:fhd\.m3u8$', path, re.IGNORECASE):
+        parent_dir = path.rsplit('/', 1)[0]
+        add(f"{parent_dir}/playlist.m3u8")
+        add(f"{parent_dir}/master.m3u8")
+
+    return candidates[:2]
+
+
+def is_likely_abr_url(url):
+    u = (url or "").lower()
+    return any(tok in u for tok in (".smil/", "smil:", "master.m3u8", "_abr", "/abr/", "playlist.m3u8", "playlist_dvr.m3u8"))
+
+
+def pick_raw_candidates_diverse(raw_servers, max_check=5):
+    """Select diverse raw server candidates (ABR-like + lower-res + HD) before live checking."""
+    if len(raw_servers) <= max_check:
+        return list(raw_servers)
+
+    picked = []
+    picked_urls = set()
+
+    def _add(item):
+        if item and item["url"] not in picked_urls and len(picked) < max_check:
+            picked.append(item)
+            picked_urls.add(item["url"])
+
+    # 1. Best ABR-like candidate
+    abr_like = sorted(
+        [s for s in raw_servers if is_likely_abr_url(s["url"])],
+        key=lambda s: (-s["source_bonus"], -s["res"]),
+    )
+    if abr_like:
+        _add(abr_like[0])
+
+    # 2. Best light/low-res candidate (<= 576p) for weak internet
+    low_res = sorted(
+        [s for s in raw_servers if 0 < s["res"] <= 576],
+        key=lambda s: (-s["source_bonus"], -s["res"]),
+    )
+    if low_res:
+        _add(low_res[0])
+
+    # 3. Best 720p candidate
+    mid_res = sorted(
+        [s for s in raw_servers if 576 < s["res"] < 1080],
+        key=lambda s: (-s["source_bonus"], -s["res"]),
+    )
+    if mid_res:
+        _add(mid_res[0])
+
+    # 4. Best 1080p / highest HD candidate
+    hi_res = sorted(
+        raw_servers,
+        key=lambda s: (-s["source_bonus"], -s["res"]),
+    )
+    for s in hi_res:
+        _add(s)
+        if len(picked) >= max_check:
+            break
+
+    return picked
+
+
+def select_diverse_servers(srvs, max_count=MAX_SERVERS_PER_CHANNEL):
+    """Pick up to max_count verified servers prioritizing:
+    1) Multi-quality ABR first (enables player quality selector immediately),
+    2) Light / lower-resolution stream for weak internet (<= 576p or lower res),
+    3) Highest HD (1080p) preserved so HD is never lost.
+    """
+    dedup = {}
+    for s in srvs:
+        u = s["url"]
+        prev = dedup.get(u)
+        if not prev or (
+            s.get("is_abr", False),
+            s.get("variant_count", 1),
+            s.get("res", 0),
+            -s.get("latency", 9999),
+        ) > (
+            prev.get("is_abr", False),
+            prev.get("variant_count", 1),
+            prev.get("res", 0),
+            -prev.get("latency", 9999),
+        ):
+            dedup[u] = s
+
+    pool = list(dedup.values())
+    if not pool:
+        return []
+
+    chosen = []
+    chosen_urls = set()
+
+    def _add(item):
+        if item and item["url"] not in chosen_urls and len(chosen) < max_count:
+            chosen.append(item)
+            chosen_urls.add(item["url"])
+
+    # Slot 1: Best multi-quality ABR stream first
+    abr_pool = sorted(
+        [s for s in pool if s.get("is_abr")],
+        key=lambda s: (
+            -s.get("variant_count", 1),
+            s.get("min_res", 9999) if s.get("min_res", 0) > 0 else 9999,
+            -s.get("source_bonus", 0),
+            -s.get("res", 0),
+            s.get("latency", 9999),
+        ),
+    )
+    if abr_pool:
+        _add(abr_pool[0])
+
+    # Slot 2: Best light / lower-resolution stream for weak internet
+    top_res = chosen[0].get("res", 0) if chosen else max((s.get("res", 0) for s in pool), default=0)
+    light_pool = sorted(
+        [
+            s for s in pool
+            if s["url"] not in chosen_urls
+            and not s.get("is_abr")
+            and 0 < s.get("res", 0) <= 576
+        ],
+        key=lambda s: (-s.get("source_bonus", 0), s.get("res", 9999), s.get("latency", 9999)),
+    )
+    if not light_pool and top_res >= 1080:
+        light_pool = sorted(
+            [
+                s for s in pool
+                if s["url"] not in chosen_urls
+                and not s.get("is_abr")
+                and 0 < s.get("res", 0) < top_res
+            ],
+            key=lambda s: (-s.get("source_bonus", 0), s.get("res", 9999), s.get("latency", 9999)),
+        )
+    if light_pool:
+        _add(light_pool[0])
+
+    # Slot 3: Ensure highest HD (e.g., 1080p) is always preserved
+    has_max_hd = any(s.get("res", 0) >= 1080 for s in chosen)
+    if not has_max_hd:
+        hd_pool = sorted(
+            [s for s in pool if s["url"] not in chosen_urls and s.get("res", 0) >= 1080],
+            key=lambda s: (
+                not s.get("is_abr", False),
+                -s.get("source_bonus", 0),
+                -s.get("res", 0),
+                s.get("latency", 9999),
+            ),
+        )
+        if hd_pool:
+            _add(hd_pool[0])
+
+    # Fill any remaining slots with best overall remaining streams
+    rem_pool = sorted(
+        [s for s in pool if s["url"] not in chosen_urls],
+        key=lambda s: (
+            not s.get("is_abr", False),
+            -s.get("variant_count", 1),
+            -s.get("source_bonus", 0),
+            -s.get("res", 0),
+            s.get("latency", 9999),
+        ),
+    )
+    for s in rem_pool:
+        _add(s)
+        if len(chosen) >= max_count:
+            break
+
+    # Final display order: ABR first, then light (<= 576p) / 720p, then fixed 1080p
+    def _order_key(s):
+        if s.get("is_abr"):
+            rank = 0
+        elif 0 < s.get("res", 0) <= 576:
+            rank = 1
+        elif 576 < s.get("res", 0) < 1080:
+            rank = 2
+        elif s.get("res", 0) >= 1080:
+            rank = 3
+        else:
+            rank = 4
+        return (rank, -s.get("variant_count", 1), -s.get("source_bonus", 0), s.get("latency", 9999))
+
+    chosen.sort(key=_order_key)
+    return chosen
+
+
+def format_stream_label(s, idx=0):
+    """Build accurate, concise quality-aware Arabic button labels."""
+    is_abr = bool(s.get("is_abr"))
+    vcount = int(s.get("variant_count", 1) or 1)
+    min_r = int(s.get("min_res", 0) or 0)
+    max_r = int(s.get("res", 0) or 0)
+
+    if is_abr and vcount > 1:
+        if min_r > 0 and max_r > 0 and min_r != max_r:
+            return f"متعدد ({min_r}-{max_r}p)"
+        return f"متعدد ({vcount} جودات)"
+
+    if max_r >= 1080:
+        return f"{max_r}p ثابت"
+    if max_r >= 720:
+        return f"HD {max_r}p"
+    if max_r > 0:
+        return f"{max_r}p خفيف"
+    return "البث الرئيسي" if idx == 0 else f"سيرفر {idx + 1}"
+
+
+def deduplicate_server_labels(server_objs):
+    """Prevent identical duplicate button labels on the same channel."""
+    counts = {}
+    for srv in server_objs:
+        base = str(srv.get("label", "")).strip() or "سيرفر"
+        counts[base] = counts.get(base, 0) + 1
+
+    seen = {}
+    for srv in server_objs:
+        base = str(srv.get("label", "")).strip() or "سيرفر"
+        if counts[base] > 1:
+            n = seen.get(base, 0) + 1
+            seen[base] = n
+            if n > 1:
+                srv["label"] = f"{base} ({n})"
+    return server_objs
+
+
+def build_server_obj(s, idx=0):
+    obj = {"label": format_stream_label(s, idx), "url": s["url"], "type": "auto"}
+    if s.get("referer"):
+        obj["referer"] = s["referer"]
+    if s.get("user_agent"):
+        obj["user_agent"] = s["user_agent"]
+    return obj
+
+
+def _empty_qinfo(url):
+    return {
+        "is_abr": False,
+        "variant_count": 1,
+        "min_res": 0,
+        "max_res": 0,
+        "url": url,
+        "unlocked_from": None,
+        "orig_res": 0,
+    }
+
+
+def verify_m3u8_stream(url, referer="", user_agent="", allow_retry=True, try_unlock_abr=True):
     hdrs = {}
     if user_agent:
         hdrs["User-Agent"] = user_agent
@@ -957,21 +1320,22 @@ def verify_m3u8_stream(url, referer="", user_agent="", allow_retry=True):
                 url, timeout=STREAM_CHECK_TIMEOUT, headers=hdrs, max_bytes=65536
             )
             if status == 403:
-                return "GEO_403", 9999, 0
+                return "GEO_403", 9999, _empty_qinfo(url)
             if status < 200 or status >= 400:
-                return "FAIL", 9999, 0
+                return "FAIL", 9999, _empty_qinfo(url)
 
             is_m3u = "#EXTM3U" in text[:1024]
             is_media = any(m in ctype for m in ("mpegurl", "video/", "octet-stream", "mp2t"))
             if not is_m3u and not is_media:
-                return "FAIL", 9999, 0
+                return "FAIL", 9999, _empty_qinfo(url)
 
-            detected_res = 0
+            qinfo = _empty_qinfo(url)
             if is_m3u:
-                for m in re.finditer(r'RESOLUTION=\d+x(\d+)', text):
-                    h = int(m.group(1))
-                    if h > detected_res:
-                        detected_res = h
+                insp = inspect_hls_master(text)
+                qinfo["is_abr"] = insp["is_abr"]
+                qinfo["variant_count"] = insp["variant_count"]
+                qinfo["min_res"] = insp["min_res"]
+                qinfo["max_res"] = insp["max_res"]
 
                 if "#EXT-X-STREAM-INF" in text:
                     variant_url = None
@@ -987,26 +1351,42 @@ def verify_m3u8_stream(url, referer="", user_agent="", allow_retry=True):
                             variant_url, timeout=STREAM_CHECK_TIMEOUT, headers=hdrs, max_bytes=32768
                         )
                         if st2 == 403:
-                            return "GEO_403", 9999, 0
+                            return "GEO_403", 9999, _empty_qinfo(url)
                         if st2 < 200 or st2 >= 400:
-                            return "FAIL", 9999, 0
+                            return "FAIL", 9999, _empty_qinfo(url)
                         if "#EXTM3U" not in text2[:1024] and "mpegurl" not in ctype2:
-                            return "FAIL", 9999, 0
+                            return "FAIL", 9999, _empty_qinfo(url)
                 elif "#EXTINF" not in text and "#EXT-X-TARGETDURATION" not in text:
-                    return "FAIL", 9999, 0
+                    return "FAIL", 9999, _empty_qinfo(url)
 
             latency = int((time.monotonic() - t0) * 1000)
-            return "OK", latency, detected_res
+
+            # Smart Enhancement #1: If stream is single-bitrate, try surgical parent ABR master unlock
+            if try_unlock_abr and not qinfo["is_abr"]:
+                for parent_url in generate_abr_parent_candidates(url):
+                    st_p, lat_p, q_p = verify_m3u8_stream(
+                        parent_url,
+                        referer=referer,
+                        user_agent=user_agent,
+                        allow_retry=False,
+                        try_unlock_abr=False,
+                    )
+                    if st_p == "OK" and q_p.get("is_abr"):
+                        q_p["unlocked_from"] = url
+                        q_p["orig_res"] = qinfo["max_res"]
+                        return "OK", lat_p, q_p
+
+            return "OK", latency, qinfo
         except urllib.error.HTTPError as he:
             if he.code == 403:
-                return "GEO_403", 9999, 0
-            return "FAIL", 9999, 0
+                return "GEO_403", 9999, _empty_qinfo(url)
+            return "FAIL", 9999, _empty_qinfo(url)
         except Exception:
             if attempt + 1 < attempts:
                 time.sleep(0.35)
                 continue
-            return "FAIL", 9999, 0
-    return "FAIL", 9999, 0
+            return "FAIL", 9999, _empty_qinfo(url)
+    return "FAIL", 9999, _empty_qinfo(url)
 
 
 def verify_youtube_live_candidates(yt_urls):
@@ -1087,7 +1467,7 @@ def load_json_safe(path):
 def main():
     t_start = time.monotonic()
     print("=" * 76)
-    print(f"  Al-Barq Elite Channels Builder v5.0 (7 Categories | yt-dlp={'YES' if HAS_YTDLP else 'NO'})")
+    print(f"  Al-Barq Elite Channels Builder v5.1 (7 Categories + Smart ABR | yt-dlp={'YES' if HAS_YTDLP else 'NO'})")
     print("=" * 76)
 
     existing_cfg = load_json_safe(CHANNELS_JSON_PATH)
@@ -1176,7 +1556,7 @@ def main():
             if not bucket["logo"] and entry["logo"]:
                 bucket["logo"] = entry["logo"]
 
-        if len(bucket["raw_servers"]) < 4:
+        if len(bucket["raw_servers"]) < 12:
             bucket["raw_servers"].append({
                 "url": url,
                 "referer": entry["referer"],
@@ -1194,7 +1574,7 @@ def main():
             key=lambda x: (-x["priority"], -max((s["res"] for s in x["raw_servers"]), default=0), x["name"]),
         )[:cap_check]
         for ch in ranked:
-            for srv in ch["raw_servers"]:
+            for srv in pick_raw_candidates_diverse(ch["raw_servers"], max_check=5):
                 to_check_arab.append((ch, srv))
 
     print(f"[*] Live-checking {len(to_check_arab)} Arab M3U8 streams + {len(YOUTUBE_LIVE_SEEDS)} YouTube /live channels...")
@@ -1203,12 +1583,15 @@ def main():
     geo403_servers = {}
     yt_verified = {}
 
+    abr_unlocked_count = 0
+
     def _check_arab_stream(pair):
         ch, srv = pair
-        st, lat, det_res = verify_m3u8_stream(
-            srv["url"], srv["referer"], srv["user_agent"], allow_retry=ch["is_elite"]
+        st, lat, qinfo = verify_m3u8_stream(
+            srv["url"], srv["referer"], srv["user_agent"], allow_retry=ch["is_elite"], try_unlock_abr=True
         )
-        return ch, srv, st, lat, max(srv["res"], det_res)
+        eff_res = max(srv["res"], qinfo.get("max_res", 0))
+        return ch, srv, st, lat, eff_res, qinfo
 
     def _check_yt_task(seed):
         cat_k, ckey, disp, grp, prio, yt_urls = seed
@@ -1220,24 +1603,48 @@ def main():
         yt_futs = [ex.submit(_check_yt_task, s) for s in YOUTUBE_LIVE_SEEDS]
 
         for fut in concurrent.futures.as_completed(m3u_futs):
-            ch, srv, st, lat, eff_res = fut.result()
+            ch, srv, st, lat, eff_res, qinfo = fut.result()
             key = (ch["cat_key"], ch["ckey"])
             if st == "OK":
+                unlocked_from = qinfo.get("unlocked_from")
+                if unlocked_from:
+                    abr_unlocked_count += 1
                 verified_servers.setdefault(key, []).append({
-                    "url": srv["url"],
+                    "url": qinfo.get("url") or srv["url"],
                     "referer": srv["referer"],
                     "user_agent": srv["user_agent"],
-                    "res": eff_res,
+                    "res": qinfo.get("max_res") or eff_res,
+                    "min_res": qinfo.get("min_res", 0),
+                    "variant_count": qinfo.get("variant_count", 1),
+                    "is_abr": bool(qinfo.get("is_abr", False)),
                     "latency": lat,
                     "source_bonus": srv["source_bonus"],
                     "type": "auto",
                 })
+                # Preserve original HD stream as fallback if unlocked parent had lower max_res
+                orig_eff_res = max(srv["res"], qinfo.get("orig_res", 0))
+                if unlocked_from and orig_eff_res > (qinfo.get("max_res") or 0):
+                    verified_servers[key].append({
+                        "url": unlocked_from,
+                        "referer": srv["referer"],
+                        "user_agent": srv["user_agent"],
+                        "res": orig_eff_res,
+                        "min_res": orig_eff_res,
+                        "variant_count": 1,
+                        "is_abr": False,
+                        "latency": lat + 50,
+                        "source_bonus": srv["source_bonus"],
+                        "type": "auto",
+                    })
             elif st == "GEO_403" and ch["is_elite"]:
                 geo403_servers.setdefault(key, []).append({
                     "url": srv["url"],
                     "referer": srv["referer"],
                     "user_agent": srv["user_agent"],
                     "res": eff_res,
+                    "min_res": 0,
+                    "variant_count": 1,
+                    "is_abr": False,
                     "latency": 3000,
                     "source_bonus": srv["source_bonus"],
                     "type": "auto",
@@ -1290,16 +1697,9 @@ def main():
             if ck_cat != cat_k:
                 continue
             ch_meta = candidates[cat_k][ckey]
-            srvs_sorted = sorted(srvs, key=lambda s: (-s["source_bonus"], -s["res"], s["latency"]))
-            srv_objs = []
-            for idx, s in enumerate(srvs_sorted[:MAX_SERVERS_PER_CHANNEL]):
-                lbl = f"HD {s['res']}p" if s["res"] >= 720 else (f"{s['res']}p" if s["res"] > 0 else ("البث الرئيسي" if idx == 0 else f"سيرفر {idx + 1}"))
-                obj = {"label": lbl, "url": s["url"], "type": "auto"}
-                if s["referer"]:
-                    obj["referer"] = s["referer"]
-                if s["user_agent"]:
-                    obj["user_agent"] = s["user_agent"]
-                srv_objs.append(obj)
+            srvs_selected = select_diverse_servers(srvs, max_count=MAX_SERVERS_PER_CHANNEL)
+            srv_objs = [build_server_obj(s, idx) for idx, s in enumerate(srvs_selected)]
+            deduplicate_server_labels(srv_objs)
 
             merged_map[ckey] = {
                 "name": ch_meta["name"],
@@ -1307,13 +1707,20 @@ def main():
                 "logo": ch_meta["logo"],
                 "priority": ch_meta["priority"],
                 "tier": 1,
-                "best_latency": srvs_sorted[0]["latency"],
+                "best_latency": srvs_selected[0]["latency"],
                 "servers": srv_objs,
+                "_has_abr": any(s.get("is_abr") for s in srvs_selected),
             }
 
         for ckey, (disp, grp, prio, srvs) in smart_yt_by_cat[cat_k].items():
             if ckey in merged_map:
-                combined = merged_map[ckey]["servers"] + srvs
+                existing_srvs = merged_map[ckey]["servers"]
+                existing_urls = {s["url"] for s in existing_srvs}
+                fresh_yt = [s for s in srvs if s["url"] not in existing_urls]
+                if fresh_yt and len(existing_srvs) >= MAX_SERVERS_PER_CHANNEL and not merged_map[ckey].get("_has_abr"):
+                    combined = existing_srvs[:MAX_SERVERS_PER_CHANNEL - 1] + [fresh_yt[0]]
+                else:
+                    combined = existing_srvs + fresh_yt
                 merged_map[ckey]["servers"] = combined[:MAX_SERVERS_PER_CHANNEL]
                 merged_map[ckey]["priority"] = max(merged_map[ckey]["priority"], prio)
                 merged_map[ckey]["name"] = disp
@@ -1387,6 +1794,7 @@ def main():
             used_names.add(nk)
             if cat_k != "variety":
                 all_used_names_first_six.add(nk)
+            deduplicate_server_labels(ch["servers"])
             ch_out = {"name": ch["name"], "group": ch["group"], "servers": ch["servers"]}
             if ch["logo"]:
                 ch_out["logo"] = ch["logo"]
@@ -1398,6 +1806,8 @@ def main():
 
     # ------------------------------------------------------------------
     # PHASE B: CONTROLLED GLOBAL HD FILLER + HIGH-VOLUME VARIETY CATEGORY
+    # (Now also buckets multiple quality servers per channel + enriches
+    #  single-quality Phase A channels with ABR/light backups!)
     # ------------------------------------------------------------------
     if FILL_WITH_GLOBAL_TO_REACH_MAX:
         deficient_cats = [
@@ -1428,7 +1838,23 @@ def main():
                     if txt:
                         downloaded_global[surl] = txt
 
+            # Map existing Phase A channels that still lack multi-quality/light servers
+            phase_a_lookup = {}
+            for cat_k, ch_list in built_by_cat.items():
+                for ch_obj in ch_list:
+                    nk_a = normalize_key(ch_obj["name"])
+                    srvs_a = ch_obj.get("servers") or []
+                    has_multi_or_yt = any(
+                        s.get("type") == "youtube" or "متعدد" in (s.get("label") or "") or "خفيف" in (s.get("label") or "")
+                        for s in srvs_a
+                    )
+                    if nk_a and not has_multi_or_yt and len(srvs_a) < MAX_SERVERS_PER_CHANNEL:
+                        phase_a_lookup[(cat_k, nk_a)] = ch_obj
+
             global_tasks = []
+            enrich_tasks = []
+            enrich_seen_keys = {}
+
             for cat_k in deficient_cats:
                 max_cap = MAX_PER_CATEGORY_BY_CAT.get(cat_k, DEFAULT_MAX_PER_CATEGORY)
                 cat_max_global = MAX_GLOBAL_FILLER_BY_CAT.get(cat_k, max_cap)
@@ -1445,10 +1871,10 @@ def main():
                         e["global_sub_lbl"] = sub_lbl
                         raw_pool.append(e)
 
-                filtered_global = []
-                seen_global_nk = set(used_names_by_cat[cat_k])
+                global_buckets = {}
+                existing_nk = set(used_names_by_cat[cat_k])
                 if cat_k == "variety":
-                    seen_global_nk |= all_used_names_first_six
+                    existing_nk |= all_used_names_first_six
 
                 for e in raw_pool:
                     if e["is_geoblocked"] or e["url"] in seen_urls_global:
@@ -1461,56 +1887,183 @@ def main():
                     if cat_k == "variety" and NON_ISLAMIC_BLOCK_RE.search(e["clean_name"]):
                         continue
                     nk = normalize_key(e["clean_name"])
-                    if not nk or nk in seen_global_nk:
+                    if not nk:
                         continue
-                    seen_global_nk.add(nk)
-                    seen_urls_global.add(e["url"])
-                    filtered_global.append(e)
 
-                filtered_global.sort(key=lambda x: (-x["source_bonus"], -x["res"], x["clean_name"]))
+                    # Optional enrichment for single-quality Phase A channels (keeps exact same 50 channels!)
+                    if nk in existing_nk:
+                        if (cat_k, nk) in phase_a_lookup and len(enrich_tasks) < 40:
+                            cnt_e = enrich_seen_keys.get((cat_k, nk), 0)
+                            if cnt_e < 2 and (is_likely_abr_url(e["url"]) or (0 < e["res"] <= 720)):
+                                seen_urls_global.add(e["url"])
+                                enrich_seen_keys[(cat_k, nk)] = cnt_e + 1
+                                enrich_tasks.append((cat_k, nk, e))
+                        continue
+
+                    seen_urls_global.add(e["url"])
+                    gb = global_buckets.get(nk)
+                    if not gb:
+                        gb = {
+                            "nk": nk,
+                            "clean_name": e["clean_name"],
+                            "global_sub_lbl": e.get("global_sub_lbl") or "عالمي HD",
+                            "logo": e["logo"],
+                            "source_bonus": e["source_bonus"],
+                            "max_res": e["res"],
+                            "raw_servers": [],
+                        }
+                        global_buckets[nk] = gb
+                    else:
+                        if e["source_bonus"] > gb["source_bonus"]:
+                            gb["source_bonus"] = e["source_bonus"]
+                            gb["global_sub_lbl"] = e.get("global_sub_lbl") or gb["global_sub_lbl"]
+                        if e["res"] > gb["max_res"]:
+                            gb["max_res"] = e["res"]
+                        if not gb["logo"] and e["logo"]:
+                            gb["logo"] = e["logo"]
+
+                    if len(gb["raw_servers"]) < 6:
+                        gb["raw_servers"].append(e)
+
+                ranked_global = sorted(
+                    global_buckets.values(),
+                    key=lambda x: (-x["source_bonus"], -x["max_res"], x["clean_name"]),
+                )
                 check_cap = 260 if cat_k == "variety" else 110
                 check_limit = min(check_cap, max(need * 2, 45))
-                for e in filtered_global[:check_limit]:
-                    global_tasks.append((cat_k, e))
+                for gb in ranked_global[:check_limit]:
+                    for e in pick_raw_candidates_diverse(gb["raw_servers"], max_check=3):
+                        global_tasks.append((cat_k, gb, e))
 
-            print(f"  [*] Live-checking {len(global_tasks)} global candidate streams...")
-            global_ok = {k: [] for k in deficient_cats}
+            print(f"  [*] Live-checking {len(global_tasks)} global candidate streams (+ {len(enrich_tasks)} multi-quality backups)...")
+            global_ok = {k: {} for k in deficient_cats}
 
             def _check_global(pair):
-                ck, e = pair
-                st, lat, det_res = verify_m3u8_stream(e["url"], e["referer"], e["user_agent"], allow_retry=False)
-                return ck, e, st, lat, max(e["res"], det_res)
+                ck, gb, e = pair
+                st, lat, qinfo = verify_m3u8_stream(
+                    e["url"], e["referer"], e["user_agent"], allow_retry=False, try_unlock_abr=True
+                )
+                eff_res = max(e["res"], qinfo.get("max_res", 0))
+                return ck, gb, e, st, lat, eff_res, qinfo
 
+            def _check_enrich(triple):
+                ck, nk, e = triple
+                st, lat, qinfo = verify_m3u8_stream(
+                    e["url"], e["referer"], e["user_agent"], allow_retry=False, try_unlock_abr=True
+                )
+                eff_res = max(e["res"], qinfo.get("max_res", 0))
+                return ck, nk, e, st, lat, eff_res, qinfo
+
+            enriched_count = 0
             with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
-                for ck, e, st, lat, eff_res in ex.map(_check_global, global_tasks):
+                g_futs = [ex.submit(_check_global, p) for p in global_tasks]
+                e_futs = [ex.submit(_check_enrich, t) for t in enrich_tasks]
+
+                for fut in concurrent.futures.as_completed(g_futs):
+                    ck, gb, e, st, lat, eff_res, qinfo = fut.result()
                     if st == "OK":
-                        global_ok[ck].append((e, lat, eff_res))
+                        unlocked_from = qinfo.get("unlocked_from")
+                        if unlocked_from:
+                            abr_unlocked_count += 1
+                        bucket_ok = global_ok[ck].setdefault(gb["nk"], {"meta": gb, "servers": []})
+                        bucket_ok["servers"].append({
+                            "url": qinfo.get("url") or e["url"],
+                            "referer": e["referer"],
+                            "user_agent": e["user_agent"],
+                            "res": qinfo.get("max_res") or eff_res,
+                            "min_res": qinfo.get("min_res", 0),
+                            "variant_count": qinfo.get("variant_count", 1),
+                            "is_abr": bool(qinfo.get("is_abr", False)),
+                            "latency": lat,
+                            "source_bonus": e["source_bonus"],
+                            "type": "auto",
+                        })
+                        orig_eff_res = max(e["res"], qinfo.get("orig_res", 0))
+                        if unlocked_from and orig_eff_res > (qinfo.get("max_res") or 0):
+                            bucket_ok["servers"].append({
+                                "url": unlocked_from,
+                                "referer": e["referer"],
+                                "user_agent": e["user_agent"],
+                                "res": orig_eff_res,
+                                "min_res": orig_eff_res,
+                                "variant_count": 1,
+                                "is_abr": False,
+                                "latency": lat + 50,
+                                "source_bonus": e["source_bonus"],
+                                "type": "auto",
+                            })
+
+                for fut in concurrent.futures.as_completed(e_futs):
+                    ck, nk, e, st, lat, eff_res, qinfo = fut.result()
+                    if st != "OK":
+                        continue
+                    is_abr = bool(qinfo.get("is_abr", False))
+                    final_res = qinfo.get("max_res") or eff_res
+                    if not is_abr and not (0 < final_res <= 720):
+                        continue
+                    ch_target = phase_a_lookup.get((ck, nk))
+                    if not ch_target or len(ch_target["servers"]) >= MAX_SERVERS_PER_CHANNEL:
+                        continue
+                    new_url = qinfo.get("url") or e["url"]
+                    if any(s["url"] == new_url for s in ch_target["servers"]):
+                        continue
+                    if qinfo.get("unlocked_from"):
+                        abr_unlocked_count += 1
+                    srv_meta = {
+                        "url": new_url,
+                        "referer": e["referer"],
+                        "user_agent": e["user_agent"],
+                        "res": final_res,
+                        "min_res": qinfo.get("min_res", 0),
+                        "variant_count": qinfo.get("variant_count", 1),
+                        "is_abr": is_abr,
+                        "latency": lat,
+                        "source_bonus": e["source_bonus"],
+                    }
+                    new_obj = build_server_obj(srv_meta, len(ch_target["servers"]))
+                    if is_abr:
+                        ch_target["servers"].insert(0, new_obj)
+                    else:
+                        ch_target["servers"].append(new_obj)
+                    deduplicate_server_labels(ch_target["servers"])
+                    enriched_count += 1
+
+            if enriched_count:
+                print(f"  [+] Enriched {enriched_count} Phase A channels with multi-quality / light servers")
 
             for cat_k in deficient_cats:
                 max_cap = MAX_PER_CATEGORY_BY_CAT.get(cat_k, DEFAULT_MAX_PER_CATEGORY)
                 cat_max_global = MAX_GLOBAL_FILLER_BY_CAT.get(cat_k, max_cap)
-                ok_list = sorted(global_ok[cat_k], key=lambda t: (-t[0]["source_bonus"], -t[2], t[1]))
+
+                ok_buckets = []
+                for nk, bdata in global_ok[cat_k].items():
+                    srvs_sel = select_diverse_servers(bdata["servers"], max_count=MAX_SERVERS_PER_CHANNEL)
+                    if not srvs_sel:
+                        continue
+                    best_bonus = max(s["source_bonus"] for s in srvs_sel)
+                    best_res = max(s["res"] for s in srvs_sel)
+                    has_abr = any(s.get("is_abr") for s in srvs_sel)
+                    best_lat = srvs_sel[0]["latency"]
+                    ok_buckets.append((bdata["meta"], srvs_sel, best_bonus, best_res, has_abr, best_lat))
+
+                ok_buckets.sort(key=lambda t: (-t[2], -t[3], not t[4], t[5]))
                 added_g = 0
-                for e, lat, eff_res in ok_list:
+                for gb, srvs_sel, _, _, _, _ in ok_buckets:
                     if len(built_by_cat[cat_k]) >= max_cap or added_g >= cat_max_global:
                         break
-                    nk = normalize_key(e["clean_name"])
+                    nk = gb["nk"]
                     if nk in used_names_by_cat[cat_k]:
                         continue
                     used_names_by_cat[cat_k].add(nk)
-                    lbl = f"HD {eff_res}p" if eff_res >= 720 else (f"{eff_res}p" if eff_res > 0 else "بث مباشر")
-                    srv_obj = {"label": lbl, "url": e["url"], "type": "auto"}
-                    if e["referer"]:
-                        srv_obj["referer"] = e["referer"]
-                    if e["user_agent"]:
-                        srv_obj["user_agent"] = e["user_agent"]
+                    srv_objs = [build_server_obj(s, idx) for idx, s in enumerate(srvs_sel)]
+                    deduplicate_server_labels(srv_objs)
                     ch_out = {
-                        "name": e["clean_name"],
-                        "group": e.get("global_sub_lbl") or "عالمي HD",
-                        "servers": [srv_obj],
+                        "name": gb["clean_name"],
+                        "group": gb["global_sub_lbl"],
+                        "servers": srv_objs,
                     }
-                    if e["logo"]:
-                        ch_out["logo"] = e["logo"]
+                    if gb["logo"]:
+                        ch_out["logo"] = gb["logo"]
                     built_by_cat[cat_k].append(ch_out)
                     added_g += 1
                 print(f"  [+] Phase B added {added_g} verified live channels to {cat_k} -> total {len(built_by_cat[cat_k])}")
@@ -1554,6 +2107,16 @@ def main():
 
     elapsed = time.monotonic() - t_start
     print("-" * 76)
+    multi_q_channels = sum(
+        1
+        for cat in final_categories
+        for ch in cat.get("channels", [])
+        if any(
+            s.get("type") == "youtube" or "متعدد" in (s.get("label") or "") or "خفيف" in (s.get("label") or "")
+            for s in ch.get("servers", [])
+        ) or len(ch.get("servers", [])) > 1
+    )
+    print(f"[ABR-STATS] Unlocked ABR parents: {abr_unlocked_count} | Multi-quality / weak-net friendly channels: {multi_q_channels} / {total_channels}")
     print(f"[DONE] Saved {CHANNELS_JSON_PATH.name} with {total_channels} verified channels across {len(final_categories)} categories in {elapsed:.1f}s.")
 
 
