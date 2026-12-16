@@ -7,7 +7,7 @@
     "force": false,
     "latest_version_name": "7.25",
     "latest_version_code": 725,
-    "min_supported_version": 725,
+    "min_supported_version": 724,
     "apk_url": "https://albark.net/downloads/albark-app.apk",
     "fallback_url": "https://albark.net/app",
     "notes": "تحسينات عامة لزيادة الأداء واستقرار التطبيق",
