@@ -1,9 +1,9 @@
-name: Update Al-Barq Elite Channels (Daily)
+name: Update Al-Barq Elite Channels (Every 6 Hours)
 
 on:
   schedule:
-    # Runs automatically every day at 03:00 UTC (06:00 AM Yemen time)
-    - cron: '0 3 * * *'
+    # Runs automatically every 6 hours (00:00, 06:00, 12:00, 18:00 UTC)
+    - cron: '0 */6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -25,21 +25,21 @@ jobs:
       - name: Install yt-dlp (Smart YouTube Resolver)
         run: python3 -m pip install --quiet --upgrade yt-dlp
 
-      - name: Generate & Live-Verify All 7 Categories (v5.0)
+      - name: Generate & Live-Verify All 7 Categories (v5.2)
         run: python3 scripts/generate_elite_channels.py
 
-      - name: Validate channels.json (7 Categories)
+      - name: Validate channels.json (7 Categories + Clean Filter)
         run: |
-          python3 -c "import json; d=json.load(open('channels.json', encoding='utf-8')); cats=d.get('categories', []); assert len(cats) == 7, f'Expected 7 categories, got {len(cats)}'; [print(' -', c['category'], '->', len(c.get('channels', [])), '| Top:', [x['name'] for x in c.get('channels', [])[:4]]) for c in cats]; total=sum(len(c.get('channels', [])) for c in cats); print('Total verified channels:', total); assert total > 0"
+          python3 -c "import json, re; d=json.load(open('channels.json', encoding='utf-8')); cats=d.get('categories', []); assert len(cats) == 7, f'Expected 7 categories, got {len(cats)}'; [print(' -', c['category'], '->', len(c.get('channels', [])), '| Top:', [x['name'] for x in c.get('channels', [])[:4]]) for c in cats]; total=sum(len(c.get('channels', [])) for c in cats); print('Total verified channels:', total); assert total > 0; bad_re=re.compile(r'dg\.church|godstands\.tv|abnvideos\.com|3abn\.|sat7|nour\d+satlive|koogi\.tv', re.I); bad=[ch['name'] for c in cats for ch in c.get('channels', []) if any(bad_re.search(s.get('url','')) for s in ch.get('servers', []))]; assert not bad, f'Blocked channels leaked: {bad}'"
 
-      - name: Commit & Push Updated channels.json
+      - name: Commit & Push Updated channels.json & channel_health.json
         run: |
           git config user.name "AlBarq Bot"
           git config user.email "bot@albarq.local"
-          if git diff --quiet channels.json; then
-            echo "No changes in channels.json today."
+          if [ -z "$(git status --porcelain channels.json channel_health.json)" ]; then
+            echo "No changes in channels.json or channel_health.json."
           else
-            git add channels.json
-            git commit -m "🔄 تحديث يومي تلقائي للقنوات (v5.0 — 7 أقسام متكاملة)"
+            git add channels.json channel_health.json
+            git commit -m "🔄 تحديث تلقائي كل 6 ساعات للقنوات (v5.2 — حماية واستقرار ذكي)"
             git push
           fi
