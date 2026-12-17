@@ -1,31 +1,27 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Al-Barq Elite Channels Generator (v5.1 — Tailored Per-Category Engine + Smart Multi-Quality ABR)
--------------------------------------------------------------------------------------
-Runs automatically via GitHub Actions every 24 hours inside `albark100/barq-packages`.
+Al-Barq Elite Channels Generator (v5.2 — Smart ABR + Order Lock + Domain Outage Guard + Clean Filtering)
+---------------------------------------------------------------------------------------------------------
+Runs automatically via GitHub Actions every 6 hours inside `albark100/barq-packages`.
 
-Tailored Strategy Per Category (Right Tool for Each Category — Zero Blind Generalization):
-1. 🧸 أطفال وأناشيد عربية (Max 50):
-   - Smart YouTube Engine (Live first, else top 3 long continuous compilations 20-180m, oEmbed verified)
-     for 20 iconic Arabic Kids/Nasheed channels + Arabic M3U8 + Global HD cap (15).
-2. 📰 أخبار عربية معروفة (Max 50 — LIVE ONLY):
-   - Arabic M3U8 (Free-TV + iptv-org) + Live YouTube (/live + yt-dlp LIVE-ONLY search fallback,
-     strictly rejects recorded videos!) + Global HD News M3U8 top-up.
-3. 📖 القرآن والدينية (Max 50 — 100% Islamic Only):
-   - Arabic Islamic M3U8 + Makkah/Madinah/Islamic Live YouTube + Smart Continuous Quran Engine
-     (Live or long 30m+ recitations for famous reciters, oEmbed verified) + Strictly Islamic Phase B.
-4. ⚽ رياضية مفتوحة (Max 50 — LIVE ONLY):
-   - Arabic Sports M3U8 + Live-Only open sports YouTube + Global HD Sports M3U8 top-up.
-5. 🎬 أفلام ومسلسلات ومنوعات (Max 50 — LIVE M3U8 ONLY):
-   - Arabic Movies/Series/Entertainment M3U8 + Global HD Movies/Series/Entertainment M3U8 top-up.
-6. 🔬 وثائقيات وثقافة (Max 50):
-   - Arabic Documentary M3U8 + Smart YouTube Documentary Engine (Live first, else full Arabic
-     documentaries >= 25m, oEmbed verified) for 10 Arabic doc hubs + Global HD Doc top-up (cap 25).
-7. 🌍 قنوات متنوعة كثيرة (Max 150 — High-Volume Live M3U8):
-   - Remaining verified live Arabic channels (general, cooking, lifestyle, music, regional) first,
-     plus Free-TV Global HD Elite & diverse iptv-org live categories (cooking, travel, comedy,
-     music, classic, general) organized into clean sub-groups.
+Key Upgrades in v5.2 (100% compatible with Al-Barq Android App v7.25+):
+1. Strict Church / Christian / Missionary Purge (Name + Domain filter) across Kids, Religious & Variety.
+2. Fixed 5 Misclassified News Streams (Al-Arabiya vs DW, Sky News Horizontal vs Vertical, Asharq News vs
+   Discovery, Alaraby TV vs Alaraby 2, Alghad vs Alghadeer).
+3. Zero-Duplicate Smart YouTube Engine: Global video_id reservation across channels + Anti-Spam +
+   Title/Uploader relevance scoring + @handle/live resilient backup server.
+4. Safe Deep HLS Verification: Rejects unsupported DRM (SAMPLE-AES / Widevine / PlayReady), performs a
+   lightweight Range-free first-segment probe, and strips broken SSAI macro params ([APP_NAME] etc.).
+5. Resilience for Single-Host / omxx.net Channels:
+   - Mandatory Host Diversity across the 3 server slots (official/ABR hosts first, distinct backup hosts).
+   - Unlocks Phase A3 (YouTube Live) & Phase B (Multi-Quality / Alternate-Host Backup Enrichment) across
+     ALL 7 categories — even full 50/50 or 150/150 categories.
+   - Supports `extra_servers` in `custom_channels.json` to inject backup servers directly into any channel.
+6. Channel Health Memory (`channel_health.json`) + Domain Outage Guard + Order Lock:
+   - Prevents sudden mass deletion if a major host (e.g. edge01.cdn.omxx.net) hiccups during a run.
+   - 2-run (12-hour) per-channel grace window before dropping temporarily failing channels.
+   - Order Lock preserves exact existing channel order from `channels.json` so channels never jump around.
 """
 
 import concurrent.futures
@@ -66,13 +62,21 @@ MAX_GLOBAL_FILLER_BY_CAT = {
 MAX_SERVERS_PER_CHANNEL = 3
 M3U_FETCH_TIMEOUT = 18
 STREAM_CHECK_TIMEOUT = 7
+SEGMENT_PROBE_TIMEOUT = 5
 YOUTUBE_CHECK_TIMEOUT = 11
 OEMBED_TIMEOUT = 7
 MAX_WORKERS = 40
 
+# Resilience & Health Memory Configuration
+GRACE_MAX_FAILS = 2               # Survive 2 failed 6-hour runs (12h); drop on 3rd consecutive failure
+DOMAIN_OUTAGE_MIN_CHANNELS = 5    # Trigger domain outage guard for hosts with >= 5 previously healthy channels
+DOMAIN_OUTAGE_FAIL_RATIO = 0.60   # If >= 60% of a host's channels fail simultaneously, treat as temp outage
+ENABLE_ORDER_LOCK = True          # Preserve previous channels.json relative ordering per category
+
 ROOT_DIR = Path(__file__).resolve().parent.parent
 CHANNELS_JSON_PATH = ROOT_DIR / "channels.json"
 CUSTOM_JSON_PATH = ROOT_DIR / "custom_channels.json"
+HEALTH_JSON_PATH = ROOT_DIR / "channel_health.json"
 HAS_YTDLP = shutil.which("yt-dlp") is not None
 
 BROWSER_UA = (
@@ -89,6 +93,7 @@ CATEGORIES_META = [
     ("documentary", "🔬 وثائقيات وثقافة"),
     ("variety", "🌍 قنوات متنوعة كثيرة"),
 ]
+DISPLAY_TO_CAT_KEY = {disp: ck for ck, disp in CATEGORIES_META}
 
 # Phase A: Arabic & Arab-country M3U sources
 ARAB_M3U_SOURCES = [
@@ -160,9 +165,68 @@ ISLAMIC_ONLY_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Comprehensive Church / Christian / Missionary filter (Name + Domain)
+# Note: Carefully avoids matching Algerian `El Hayat TV` while blocking `Al Hayat TV`.
 NON_ISLAMIC_BLOCK_RE = re.compile(
-    r"sat-?7|aghapy|\bctv\b|mesat|noursat|tele\s*lumiere|charity\s*tv|mariam\s*tv|coptic|jesus|christ|church|"
-    r"al\s*karma|alkarma|alfady|al\s*hayat\s*tv|vatican|ewtn|tbn|god\s*tv|gospel|bible|catholic|orthodox",
+    r"sat-?\s*7|aghapy|\bctv\b|mesat|noursat|nour\s*el\s*shabeb|nour\s*mariam|nour\s*al\s*sharq|\bnour\s*tv\b|"
+    r"tele\s*lumiere|charity\s*tv|mariam\s*tv|coptic|jesus|christ|church|god\s*stands|koogi\s*tv|"
+    r"al\s*karma|alkarma|alfady|al\s*hayat\s*tv|vatican|ewtn|\btbn\b|god\s*tv|gospel|bible|catholic|orthodox|"
+    r"\b3abn\b|\babnsat\b|\babn\s*africa\b|hope\s*channel|\bsbn\s*tv\b|sonlife|daystar|angel\s*tv|"
+    r"ishtar\s*tv|\bdg\s*:\s*(?:tv|radio)\b|3\.16\s*channel|miracle\s*tv|el\s*shaddai",
+    re.IGNORECASE,
+)
+
+NON_ISLAMIC_DOMAIN_RE = re.compile(
+    r"dg\.church|godstands\.tv|abnvideos\.com|3abn\.|sardius\.media|sat7|nour\d+satlive|"
+    r"elfaro4|koogi\.tv|ishtartv\.com|316hls\.|angelafrica|angeltv|tbn\.org|ewtn\.com",
+    re.IGNORECASE,
+)
+
+# High-trust official/CDN hosts prioritized over single-bitrate non-official aggregators
+OFFICIAL_CDN_HINTS = (
+    "edgenextcdn.net",
+    "akamaized.net",
+    "getaj.net",
+    "alarabiya.net",
+    "skynewsarabia.com",
+    "asharq.com",
+    "kwikmotion.com",
+    "spacetoongo.com",
+    "france24.com",
+    "mangomolo.com",
+    "mgmlcdn.com",
+    "ercdn.net",
+    "itworkscdn.net",
+    "fasttvcdn.com",
+    "hibridcdn.net",
+    "vidgyor.com",
+    "youtube.com",
+)
+
+# Exclude mismatched URLs from specific elite channel keys
+URL_EXCLUDE_BY_CKEY = {
+    "alarabiya": ("dwamdstream", "dwstream", "dw.com"),
+    "asharq_news": ("asharqdiscovery", "asharqdoc", "asharqdocumentary"),
+    "alaraby_tv": ("alaraby2",),
+    "alghad": ("alghadeer",),
+}
+
+# Anti-spam filter for YouTube Smart Search
+YT_SPAM_RE = re.compile(
+    r"ببجي|pubg|ماين\s*كرافت|minecraft|فري\s*فاير|free\s*fire|روبلوكس|roblox|"
+    r"ردة\s*فعل|reaction|مقلب|مقالب|prank|تحدي\s*الاكل|#shorts|\bshorts\b|تيك\s*توك|tiktok",
+    re.IGNORECASE,
+)
+
+# Unsupported DRM markers in HLS playlists
+UNSUPPORTED_DRM_RE = re.compile(
+    r"METHOD=SAMPLE-AES|widevine|playready|fairplay|com\.apple\.streamingkeydelivery|urn:uuid:edef8ba9",
+    re.IGNORECASE,
+)
+
+# Expired token query parameters (distinguish real geo-block from dead token on HTTP 403)
+TEMP_TOKEN_PARAM_RE = re.compile(
+    r"(?:^|[?&])(?:token|expires|exp|hdnea|wmsauthsign|signature|sig|auth_key|st|e)=",
     re.IGNORECASE,
 )
 
@@ -369,7 +433,7 @@ LIVE_ONLY_YT_SEARCH_FALLBACKS = [
     ("news", "almashhad", "قناة المشهد", "أخبار عربية", 840, ["قناة المشهد بث مباشر"]),
     ("news", "alqahera_news", "القاهرة الإخبارية", "أخبار عربية", 815, ["القاهرة الاخبارية بث مباشر"]),
     ("sports", "bein_news", "beIN Sports الإخبارية", "رياضة عربية", 1000, ["beIN SPORTS الاخبارية بث مباشر"]),
-    ("sports", "alkass_1", "الكأس الرياضية", "رياضة عربية", 970, ["قنوات الكاس الرياضية بث مباشر"]),
+    ("sports", "alkass_1", "الكأس 1 الرياضية", "رياضة عربية", 970, ["قنوات الكاس الرياضية بث مباشر"]),
 ]
 
 ELITE_ROSTER = {
@@ -398,11 +462,11 @@ ELITE_ROSTER = {
     "news": [
         ("aljazeera", "الجزيرة", "أخبار عربية", 1000, r"(?:al\s*jazeera(?:\s*arabic)?|الجزيرة)(?!.*(?:doc|mubasher|english|balkans|وثائق|مباشر))"),
         ("aljazeera_mubasher", "الجزيرة مباشر", "أخبار عربية", 980, r"jazeera\s*mubasher|الجزيرة\s*مباشر"),
-        ("alarabiya", "العربية", "أخبار عربية", 975, r"(?:al\s*arabiya|العربية)(?!.*(?:hadath|business|fm|الحدث))"),
+        ("alarabiya", "العربية", "أخبار عربية", 975, r"^(?!.*\bdw\b)(?!.*دويتشه)(?:.*(?:al\s*arabiya|العربية))(?!.*(?:hadath|business|fm|الحدث))"),
         ("alhadath", "الحدث", "أخبار عربية", 970, r"al\s*hadath|الحدث"),
         ("sky_news_arabia", "سكاي نيوز عربية", "أخبار عربية", 960, r"sky\s*news\s*arab|سكاي\s*نيوز"),
-        ("asharq_news", "الشرق للأخبار", "أخبار عربية", 950, r"asharq(?:\s*news)?(?!.*doc)|الشرق\s*للأخبار"),
-        ("alaraby_tv", "التلفزيون العربي", "أخبار عربية", 940, r"(?:al\s*araby(?:\s*tv)?|التلفزيون\s*العربي)(?!\s*2)"),
+        ("asharq_news", "الشرق للأخبار", "أخبار عربية", 950, r"asharq(?:\s*news)?(?!.*(?:doc|discovery|وثائق|ديسكفري))|الشرق\s*للأخبار"),
+        ("alaraby_tv", "التلفزيون العربي", "أخبار عربية", 940, r"(?:al\s*araby(?:\s*tv)?|التلفزيون\s*العربي)(?!.*(?:\b2\b|٢))"),
         ("yemen_shabab", "يمن شباب", "أخبار يمنية", 935, r"yemen\s*shabab|يمن\s*شباب"),
         ("belqees", "قناة بلقيس", "أخبار يمنية", 930, r"belqees|بلقيس"),
         ("almahriah", "قناة المهرية", "أخبار يمنية", 925, r"mahriah|المهرية|المهريه"),
@@ -411,10 +475,10 @@ ELITE_ROSTER = {
         ("alikhbariya", "الإخبارية السعودية", "أخبار عربية", 910, r"ekhbariya|ikhbariya|الإخبارية|الاخبارية"),
         ("bbc_arabic", "BBC عربي", "أخبار عالمية", 900, r"bbc.*arab|بي\s*بي\s*سي"),
         ("france24_ar", "فرانس 24 عربي", "أخبار عالمية", 890, r"france\s*24.*arab|فرانس\s*24"),
-        ("dw_arabic", "DW عربية", "أخبار عالمية", 880, r"\bdw\b.*arab|دويتشه"),
+        ("dw_arabic", "DW عربية", "أخبار عالمية", 880, r"\bdw\b.*(?:arab|عربي|العربي)|دويتشه"),
         ("trt_arabi", "TRT عربي", "أخبار عالمية", 870, r"trt\s*arab|تي\s*آر\s*تي\s*عربي"),
         ("rt_arabic", "RT عربي", "أخبار عالمية", 860, r"\brt\b.*arab|روسيا\s*اليوم"),
-        ("alghad", "قناة الغد", "أخبار عربية", 850, r"al\s*ghad|قناة\s*الغد"),
+        ("alghad", "قناة الغد", "أخبار عربية", 850, r"\bal\s*ghad\b(?!eer)|قناة\s*الغد(?!ير)"),
         ("almashhad", "قناة المشهد", "أخبار عربية", 840, r"al\s*mashhad|المشهد"),
         ("almamlaka", "قناة المملكة", "أخبار عربية", 830, r"al\s*mamlaka|المملكة"),
         ("extra_news", "إكسترا نيوز", "أخبار عربية", 820, r"extra\s*news|إكسترا\s*نيوز"),
@@ -574,7 +638,7 @@ YOUTUBE_LIVE_SEEDS = [
     ("religious", "huda_tv", "قناة الهدى", "قنوات دينية", 820, ["https://www.youtube.com/@HudaTV/live"]),
     ("religious", "alnada", "قناة الندى", "قنوات دينية", 870, ["https://www.youtube.com/@AlnadaTV/live"]),
     ("sports", "bein_news", "beIN Sports الإخبارية", "رياضة عربية", 1000, ["https://www.youtube.com/@beINSPORTS/live"]),
-    ("sports", "alkass_1", "الكأس الرياضية", "رياضة عربية", 970, ["https://www.youtube.com/@AlkassTV/live"]),
+    ("sports", "alkass_1", "الكأس 1 الرياضية", "رياضة عربية", 970, ["https://www.youtube.com/@AlkassTV/live"]),
     ("documentary", "aljazeera_doc", "الجزيرة الوثائقية", "وثائقيات", 1000, ["https://www.youtube.com/@AlJazeeraDocumentary/live"]),
     ("documentary", "asharq_doc", "الشرق الوثائقية", "وثائقيات", 980, ["https://www.youtube.com/@AsharqDocumentary/live"]),
     ("documentary", "alaraby_2", "العربي 2 (ثقافة ووثائقي)", "ثقافة", 960, ["https://www.youtube.com/@Alaraby2TV/live"]),
@@ -601,7 +665,7 @@ OEMBED_BASE = "https://www.youtube.com/oembed"
 YT_SEARCH_BASE = "https://www.youtube.com/results"
 
 
-def http_get_text(url, timeout=10, headers=None, max_bytes=262144):
+def http_get_raw(url, timeout=10, headers=None, max_bytes=262144):
     hdrs = {"User-Agent": BROWSER_UA, "Accept": "*/*"}
     if headers:
         hdrs.update({k: v for k, v in headers.items() if v})
@@ -611,21 +675,98 @@ def http_get_text(url, timeout=10, headers=None, max_bytes=262144):
         final_url = resp.geturl()
         ctype = (resp.headers.get("Content-Type") or "").lower()
         data = resp.read(max_bytes)
-        text = data.decode("utf-8", errors="ignore")
-        return status, final_url, ctype, text
+        return status, final_url, ctype, data
+
+
+def http_get_text(url, timeout=10, headers=None, max_bytes=262144):
+    status, final_url, ctype, data = http_get_raw(
+        url, timeout=timeout, headers=headers, max_bytes=max_bytes
+    )
+    text = data.decode("utf-8", errors="ignore")
+    return status, final_url, ctype, text
+
+
+def extract_host(url):
+    try:
+        return (urllib.parse.urlparse(url or "").netloc or "").lower().strip()
+    except Exception:
+        return ""
+
+
+def is_official_cdn_host(url):
+    h = extract_host(url)
+    return any(tok in h for tok in OFFICIAL_CDN_HINTS)
+
+
+def is_blocked_non_islamic(name, url=""):
+    if NON_ISLAMIC_BLOCK_RE.search(name or ""):
+        return True
+    if url and NON_ISLAMIC_DOMAIN_RE.search(url):
+        return True
+    return False
+
+
+def is_channel_obj_blocked(ch_obj):
+    if not isinstance(ch_obj, dict):
+        return False
+    name = str(ch_obj.get("name", ""))
+    if is_blocked_non_islamic(name):
+        return True
+    for s in (ch_obj.get("servers") or []):
+        if is_blocked_non_islamic("", str(s.get("url", ""))):
+            return True
+    return False
+
+
+def clean_ssai_url(url):
+    """Strip broken literal SSAI ad-macro query parameters (e.g. [APP_NAME], [DEVICE_ID])."""
+    if not url or "?" not in url:
+        return url
+    has_macros = ("[" in url and "]" in url) or ("GitHubAction" in url)
+    if not has_macros:
+        return url
+    try:
+        parsed = urllib.parse.urlparse(url)
+        pairs = urllib.parse.parse_qsl(parsed.query, keep_blank_values=True)
+        kept = []
+        for k, v in pairs:
+            kl = k.lower()
+            if kl.startswith("ads.") and (
+                ("[" in v and "]" in v)
+                or v == ""
+                or "githubaction" in v.lower()
+                or "pythonscript" in v.lower()
+            ):
+                continue
+            kept.append((k, v))
+        new_query = urllib.parse.urlencode(kept, doseq=True)
+        cleaned = urllib.parse.urlunparse((
+            parsed.scheme, parsed.netloc, parsed.path, parsed.params, new_query, parsed.fragment
+        ))
+        return cleaned
+    except Exception:
+        return url
 
 
 def clean_channel_name(raw_name):
     s = BRACKET_RE.sub("", raw_name or "")
     s = RES_RE.sub("", s)
     s = re.sub(r'\s+', ' ', s).strip()
-    return s or raw_name.strip()
+    return s or (raw_name or "").strip()
 
 
 def normalize_key(name):
     s = clean_channel_name(name).lower()
     s = re.sub(r'[^\u0600-\u06FFa-z0-9]+', '', s)
     return s
+
+
+def norm_ar_match(text):
+    s = str(text or "").lower()
+    s = re.sub(r'[\u064B-\u065F\u0670\u0640]', '', s)
+    s = s.replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا').replace('ة', 'ه').replace('ى', 'ي')
+    s = re.sub(r'[^\u0600-\u06FFa-z0-9\s]+', ' ', s)
+    return re.sub(r'\s+', ' ', s).strip()
 
 
 def parse_duration_text(txt):
@@ -683,6 +824,8 @@ def _collect_video_renderers(node, out_list):
             vid = str(vr.get("videoId", "")).strip()
             title_runs = (vr.get("title") or {}).get("runs") or []
             title = "".join(str(r.get("text", "")) for r in title_runs) or str((vr.get("title") or {}).get("simpleText", ""))
+            owner_runs = (vr.get("ownerText") or vr.get("longBylineText") or {}).get("runs") or []
+            uploader = "".join(str(r.get("text", "")) for r in owner_runs)
             len_txt = str((vr.get("lengthText") or {}).get("simpleText", ""))
             dur_sec = parse_duration_text(len_txt)
 
@@ -700,6 +843,7 @@ def _collect_video_renderers(node, out_list):
             out_list.append({
                 "id": vid,
                 "title": title,
+                "uploader": uploader,
                 "duration": dur_sec,
                 "is_live": is_live,
             })
@@ -747,9 +891,11 @@ def search_youtube_videos(query, limit=8):
                 is_live = (live_st == "is_live") or bool(d.get("is_live"))
                 dur = d.get("duration")
                 dur_sec = int(dur) if isinstance(dur, (int, float)) and dur > 0 else 0
+                uploader = str(d.get("channel") or d.get("uploader") or "")
                 results.append({
                     "id": vid,
                     "title": str(d.get("title", "") or ""),
+                    "uploader": uploader,
                     "duration": dur_sec,
                     "is_live": is_live,
                 })
@@ -777,7 +923,36 @@ def search_youtube_videos(query, limit=8):
     return []
 
 
-def resolve_smart_youtube_channel(cat_k, ckey, disp, sub_grp, prio, live_only, min_dur_sec, queries):
+_YT_STOP_WORDS = {
+    "قناه", "قناة", "للاطفال", "اطفال", "بالعربي", "بالعربيه", "عربي", "عربيه",
+    "تلاوات", "وثائقيات", "وثائقي", "ثقافه", "ووثائقي", "المتواصله", "كلاسيك",
+    "التعليمي", "الرياضيه", "الاخباريه", "مباشر", "بث", "tv", "channel", "arabic",
+}
+
+
+def _extract_relevance_tokens(disp):
+    norm = norm_ar_match(disp)
+    toks = [t for t in norm.split() if len(t) >= 2 and t not in _YT_STOP_WORDS]
+    return toks[:5]
+
+
+def _score_yt_relevance(disp, title, uploader):
+    toks = _extract_relevance_tokens(disp)
+    if not toks:
+        return 0
+    blob = f"{norm_ar_match(title)} {norm_ar_match(uploader)}"
+    up_norm = norm_ar_match(uploader)
+    hits = sum(1 for t in toks if t in blob)
+    up_hits = sum(1 for t in toks if t in up_norm)
+    if hits == 0:
+        return -450
+    ratio = hits / len(toks)
+    bonus = int(ratio * 260) + (180 if up_hits > 0 else 0)
+    return bonus
+
+
+def fetch_smart_youtube_candidates(cat_k, ckey, disp, sub_grp, prio, live_only, min_dur_sec, queries):
+    """Fetch & rank candidate YouTube videos for a channel (without final global dedup yet)."""
     pool_by_id = {}
 
     for q_idx, q in enumerate(queries):
@@ -786,6 +961,11 @@ def resolve_smart_youtube_channel(cat_k, ckey, disp, sub_grp, prio, live_only, m
             vid = h["id"]
             if not vid:
                 continue
+            title = h.get("title", "")
+            uploader = h.get("uploader", "")
+            if YT_SPAM_RE.search(title):
+                continue
+
             dur = h["duration"]
             is_live = h["is_live"]
 
@@ -805,45 +985,61 @@ def resolve_smart_youtube_channel(cat_k, ckey, disp, sub_grp, prio, live_only, m
             else:
                 score = 300
 
+            score += _score_yt_relevance(disp, title, uploader)
             score -= q_idx * 15
             prev = pool_by_id.get(vid)
             if not prev or score > prev["score"]:
                 pool_by_id[vid] = {
                     "id": vid,
-                    "title": h["title"],
+                    "title": title,
+                    "uploader": uploader,
                     "duration": dur,
                     "is_live": is_live,
                     "score": score,
                 }
 
         strong = [x for x in pool_by_id.values() if x["score"] >= 1200]
-        if (live_only and len(strong) >= 2) or (not live_only and len(strong) >= 5):
+        if (live_only and len(strong) >= 2) or (not live_only and len(strong) >= 6):
             break
 
-    ranked = sorted(pool_by_id.values(), key=lambda x: -x["score"])
-    verified_servers = []
-    pack_num = 1
-    max_srvs = 1 if live_only else MAX_SERVERS_PER_CHANNEL
+    ranked = sorted(pool_by_id.values(), key=lambda x: -x["score"])[:14]
+    return cat_k, ckey, disp, sub_grp, prio, live_only, ranked
 
-    for cand in ranked[:10]:
-        if len(verified_servers) >= max_srvs:
-            break
-        if not check_youtube_oembed_embeddable(cand["id"]):
-            continue
-        if cand["is_live"]:
-            lbl = "يوتيوب مباشر" if live_only else "بث مباشر"
-        else:
-            mins = cand["duration"] // 60
-            prefix = "وثائقي" if cat_k == "documentary" else ("تلاوة" if cat_k == "religious" else "باقة")
-            lbl = f"{prefix} {pack_num} ({mins} د)" if mins >= 10 else f"{prefix} {pack_num}"
-            pack_num += 1
-        verified_servers.append({
-            "label": lbl,
-            "url": f"https://www.youtube.com/watch?v={cand['id']}",
-            "type": "youtube",
-        })
 
-    return cat_k, ckey, disp, sub_grp, prio, verified_servers
+def assign_unique_smart_youtube_servers(candidate_rows, global_used_yt_ids):
+    """Assign oEmbed-verified YouTube videos in priority order with zero cross-channel duplicates."""
+    ordered = sorted(candidate_rows, key=lambda r: (-r[4], r[0], r[1]))
+    results = []
+
+    for cat_k, ckey, disp, sub_grp, prio, live_only, ranked in ordered:
+        verified_servers = []
+        pack_num = 1
+        max_srvs = 1 if live_only else MAX_SERVERS_PER_CHANNEL
+
+        for cand in ranked:
+            if len(verified_servers) >= max_srvs:
+                break
+            vid = cand["id"]
+            if vid in global_used_yt_ids:
+                continue
+            if not check_youtube_oembed_embeddable(vid):
+                continue
+            global_used_yt_ids.add(vid)
+            if cand["is_live"]:
+                lbl = "يوتيوب مباشر" if live_only else "بث مباشر"
+            else:
+                mins = cand["duration"] // 60
+                prefix = "وثائقي" if cat_k == "documentary" else ("تلاوة" if cat_k == "religious" else "باقة")
+                lbl = f"{prefix} {pack_num} ({mins} د)" if mins >= 10 else f"{prefix} {pack_num}"
+                pack_num += 1
+            verified_servers.append({
+                "label": lbl,
+                "url": f"https://www.youtube.com/watch?v={vid}",
+                "type": "youtube",
+            })
+
+        results.append((cat_k, ckey, disp, sub_grp, prio, verified_servers))
+    return results
 
 
 def parse_m3u(raw_text, source_bonus=0, forced_category=None):
@@ -899,13 +1095,22 @@ def parse_m3u(raw_text, source_bonus=0, forced_category=None):
 
 def classify_arab_entry(entry):
     name = entry["clean_name"]
+    url = entry.get("url", "")
+    url_low = url.lower()
     raw_grp = (entry["raw_group"] or "").lower()
     forced = entry["forced_category"]
+
+    # Purge Christian / Church / Missionary channels globally before classification
+    if is_blocked_non_islamic(name, url):
+        return None
 
     search_cats = [forced] if forced else [k for k, _ in CATEGORIES_META]
     for cat_k in search_cats:
         for (ck, disp, grp, prio, pat) in COMPILED_ROSTER.get(cat_k, []):
             if pat.search(name):
+                excl = URL_EXCLUDE_BY_CKEY.get(ck)
+                if excl and any(tok in url_low for tok in excl):
+                    continue
                 return (cat_k, ck, disp, grp, prio + entry["source_bonus"], True)
 
     if entry.get("is_geoblocked"):
@@ -923,8 +1128,6 @@ def classify_arab_entry(entry):
     if has_any(["kids", "animation", "cartoon", "أطفال", "اطفال", "كرتون", "أناشيد"]):
         return ("kids", normalize_key(name), name, "أطفال وكرتون", 320 + entry["source_bonus"], False)
     if has_any(["religious", "islamic", "quran", "ديني", "إسلامي", "قرآن"]):
-        if NON_ISLAMIC_BLOCK_RE.search(name):
-            return None
         return ("religious", normalize_key(name), name, "قنوات دينية", 320 + entry["source_bonus"], False)
     if has_any(["sport", "رياض"]):
         return ("sports", normalize_key(name), name, "رياضة عربية", 320 + entry["source_bonus"], False)
@@ -937,28 +1140,35 @@ def classify_arab_entry(entry):
     if has_any(["entertainment", "منوعات"]):
         return ("movies", normalize_key(name), name, "منوعات عربية", 285 + entry["source_bonus"], False)
 
-    if NON_ISLAMIC_BLOCK_RE.search(name):
-        return None
     return ("variety", normalize_key(name), name, "منوعات عربية", 310 + entry["source_bonus"], False)
 
 
-def inspect_hls_master(text):
-    """Inspect an #EXTM3U playlist to detect real ABR multi-quality tracks."""
+def inspect_hls_master(text, url=""):
+    """Inspect an #EXTM3U playlist to detect ABR multi-quality tracks, vertical streams, and DRM."""
     heights = set()
     bandwidths = set()
     stream_inf_count = 0
+    portrait_tracks = 0
+    landscape_tracks = 0
     lines = [ln.strip() for ln in (text or "").splitlines() if ln.strip()]
+
+    has_drm = bool(UNSUPPORTED_DRM_RE.search(text or ""))
 
     for idx, ln in enumerate(lines):
         if ln.startswith("#EXT-X-STREAM-INF"):
             has_uri = (idx + 1 < len(lines)) and not lines[idx + 1].startswith("#")
             if has_uri:
                 stream_inf_count += 1
-            m_res = re.search(r'RESOLUTION=\d+x(\d+)', ln, re.IGNORECASE)
+            m_res = re.search(r'RESOLUTION=(\d+)x(\d+)', ln, re.IGNORECASE)
             if m_res:
-                h = int(m_res.group(1))
+                w = int(m_res.group(1))
+                h = int(m_res.group(2))
                 if h > 0:
                     heights.add(h)
+                if h > w:
+                    portrait_tracks += 1
+                elif w > h:
+                    landscape_tracks += 1
             m_bw = re.search(r'BANDWIDTH=(\d+)', ln, re.IGNORECASE)
             if m_bw:
                 bw = int(m_bw.group(1))
@@ -975,13 +1185,61 @@ def inspect_hls_master(text):
     else:
         variant_count = 1
 
+    url_low = (url or "").lower()
+    is_vertical = (
+        "vertical-stream" in url_low
+        or "c-vertical-channel" in url_low
+        or (portrait_tracks > 0 and landscape_tracks == 0)
+    )
+
     return {
         "is_abr": variant_count > 1,
         "variant_count": variant_count,
         "min_res": sorted_heights[0] if sorted_heights else 0,
         "max_res": sorted_heights[-1] if sorted_heights else 0,
         "heights": sorted_heights,
+        "is_vertical": is_vertical,
+        "has_drm": has_drm,
     }
+
+
+def _extract_first_media_segment_url(playlist_text, base_url):
+    lines = [ln.strip() for ln in (playlist_text or "").splitlines() if ln.strip()]
+    expect_seg = False
+    for ln in lines:
+        if ln.startswith("#EXTINF"):
+            expect_seg = True
+            continue
+        if expect_seg and not ln.startswith("#"):
+            return urllib.parse.urljoin(base_url, ln)
+    return None
+
+
+def probe_media_segment_safe(seg_url, headers):
+    """Lightweight Range-free probe of the first segment (rejects only hard 403/404/410 or HTML error pages)."""
+    if not seg_url:
+        return "OK"
+    try:
+        st, _, ctype, data = http_get_raw(
+            seg_url, timeout=SEGMENT_PROBE_TIMEOUT, headers=headers, max_bytes=2048
+        )
+        if st == 403:
+            return "GEO_403"
+        if st in (404, 410) or st >= 500 or st < 200:
+            return "FAIL"
+        head = data[:256].lstrip().lower()
+        if "text/html" in ctype or head.startswith((b"<!doctype html", b"<html")):
+            return "FAIL"
+        return "OK" if len(data) > 0 else "FAIL"
+    except urllib.error.HTTPError as he:
+        if he.code == 403:
+            return "GEO_403"
+        if he.code in (404, 410):
+            return "FAIL"
+        return "OK"  # Non-fatal transient status on probe
+    except Exception:
+        # Don't falsely kill working slow servers (like omxx.net) on brief segment timeout
+        return "OK"
 
 
 def generate_abr_parent_candidates(url):
@@ -1003,25 +1261,21 @@ def generate_abr_parent_candidates(url):
             if u != url and u not in candidates:
                 candidates.append(u)
 
-    # 1. Wowza / SMIL locked chunklist -> parent playlist/master in same dir
     if re.search(r'/chunklist[^/]*\.m3u8$', path, re.IGNORECASE):
         parent_dir = path.rsplit('/', 1)[0]
         add(f"{parent_dir}/playlist.m3u8", keep_query=True)
         add(f"{parent_dir}/master.m3u8", keep_query=True)
 
-    # 2. Locked master_5000.m3u8 / playlist_1080p.m3u8 / index_720.m3u8
     if re.search(r'/(?:master|playlist|index)_\d+p?\.m3u8$', path, re.IGNORECASE):
         parent_dir, fname = path.rsplit('/', 1)
         stem = re.sub(r'_\d+p?\.m3u8$', '.m3u8', fname, flags=re.IGNORECASE)
         add(f"{parent_dir}/{stem}", keep_query=True)
         add(f"{parent_dir}/master.m3u8", keep_query=True)
 
-    # 3. Akamai/packager fixed rendition e.g. AVA_TV-avc1_2500000=...m3u8 -> AVA_TV.m3u8
     m_avc = re.match(r'^(.*/[^/]+?)-avc1_[^/]+\.m3u8$', path, re.IGNORECASE)
     if m_avc:
         add(f"{m_avc.group(1)}.m3u8", keep_query=True)
 
-    # 4. Pure resolution subfolder e.g. /480p/playlist.m3u8, /hd/playlist.m3u8, /1080p-vtt/index.m3u8
     m_res_dir = re.match(
         r'^(.*)/(?:(?:240p|360p|480p|540p|576p|720p|1080p|fhd|hd|sd)(?:-[a-z0-9]+)?)/([^/]+\.m3u8)$',
         path,
@@ -1032,7 +1286,6 @@ def generate_abr_parent_candidates(url):
         add(f"{up_dir}/playlist.m3u8")
         add(f"{up_dir}/master.m3u8")
 
-    # 5. Prefixed resolution folder with chunks.m3u8 (e.g. .../66_al24_u4yga6h_240p/chunks.m3u8)
     m_sub_chunks = re.match(
         r'^(.+?)/([^/]+)_(?:240p|360p|480p|576p|720p|1080p)/(chunks|chunklist|playlist|index)\.m3u8$',
         path,
@@ -1044,17 +1297,14 @@ def generate_abr_parent_candidates(url):
             add(f"{up_dir}/playlist.m3u8")
             add(f"{up_dir}/master.m3u8")
         else:
-            # Keep channel folder stem safely (e.g. cars_720p -> cars/playlist.m3u8)
             add(f"{up_dir}/{folder_stem}/playlist.m3u8")
             add(f"{up_dir}/{folder_stem}/master.m3u8")
 
-    # 6. Numbered single variant e.g. /AJA/01.m3u8 -> /AJA/index.m3u8
     if re.search(r'/0?\d\.m3u8$', path, re.IGNORECASE):
         parent_dir = path.rsplit('/', 1)[0]
         add(f"{parent_dir}/index.m3u8")
         add(f"{parent_dir}/master.m3u8")
 
-    # 7. Single-quality filename suffix e.g. mv_1080p.m3u8 or ts:fhd.m3u8
     m_f_res = re.match(r'^(.*/[^/]+?)_(?:1080p|720p|576p|480p|360p)\.m3u8$', path, re.IGNORECASE)
     if m_f_res:
         parent_dir = path.rsplit('/', 1)[0]
@@ -1073,50 +1323,57 @@ def is_likely_abr_url(url):
     return any(tok in u for tok in (".smil/", "smil:", "master.m3u8", "_abr", "/abr/", "playlist.m3u8", "playlist_dvr.m3u8"))
 
 
-def pick_raw_candidates_diverse(raw_servers, max_check=5):
-    """Select diverse raw server candidates (ABR-like + lower-res + HD) before live checking."""
+def pick_raw_candidates_diverse(raw_servers, max_check=6):
+    """Select diverse raw server candidates (distinct hosts + ABR-like + lower-res + HD) before checking."""
     if len(raw_servers) <= max_check:
         return list(raw_servers)
 
     picked = []
     picked_urls = set()
+    picked_hosts = set()
 
-    def _add(item):
-        if item and item["url"] not in picked_urls and len(picked) < max_check:
-            picked.append(item)
-            picked_urls.add(item["url"])
+    def _add(item, require_new_host=False):
+        if not item or item["url"] in picked_urls or len(picked) >= max_check:
+            return False
+        h = extract_host(item["url"])
+        if require_new_host and h and h in picked_hosts:
+            return False
+        picked.append(item)
+        picked_urls.add(item["url"])
+        if h:
+            picked_hosts.add(h)
+        return True
 
-    # 1. Best ABR-like candidate
+    # 1. Best official/ABR-like candidate
     abr_like = sorted(
-        [s for s in raw_servers if is_likely_abr_url(s["url"])],
-        key=lambda s: (-s["source_bonus"], -s["res"]),
+        [s for s in raw_servers if is_likely_abr_url(s["url"]) or is_official_cdn_host(s["url"])],
+        key=lambda s: (not is_official_cdn_host(s["url"]), -s["source_bonus"], -s["res"]),
     )
     if abr_like:
         _add(abr_like[0])
 
-    # 2. Best light/low-res candidate (<= 576p) for weak internet
+    # 2. Best light/low-res candidate (<= 576p) from a distinct host first
     low_res = sorted(
         [s for s in raw_servers if 0 < s["res"] <= 576],
-        key=lambda s: (-s["source_bonus"], -s["res"]),
+        key=lambda s: (not is_official_cdn_host(s["url"]), -s["source_bonus"], -s["res"]),
     )
-    if low_res:
-        _add(low_res[0])
+    for s in low_res:
+        if _add(s, require_new_host=True):
+            break
 
-    # 3. Best 720p candidate
-    mid_res = sorted(
-        [s for s in raw_servers if 576 < s["res"] < 1080],
-        key=lambda s: (-s["source_bonus"], -s["res"]),
-    )
-    if mid_res:
-        _add(mid_res[0])
-
-    # 4. Best 1080p / highest HD candidate
-    hi_res = sorted(
+    # 3. Distinct-host sweep so alternate servers are ALWAYS tested before repeating one host
+    by_quality = sorted(
         raw_servers,
-        key=lambda s: (-s["source_bonus"], -s["res"]),
+        key=lambda s: (not is_official_cdn_host(s["url"]), not is_likely_abr_url(s["url"]), -s["source_bonus"], -s["res"]),
     )
-    for s in hi_res:
-        _add(s)
+    for s in by_quality:
+        _add(s, require_new_host=True)
+        if len(picked) >= max_check:
+            break
+
+    # 4. Fill remaining slots if fewer distinct hosts exist
+    for s in by_quality:
+        _add(s, require_new_host=False)
         if len(picked) >= max_check:
             break
 
@@ -1125,43 +1382,68 @@ def pick_raw_candidates_diverse(raw_servers, max_check=5):
 
 def select_diverse_servers(srvs, max_count=MAX_SERVERS_PER_CHANNEL):
     """Pick up to max_count verified servers prioritizing:
-    1) Multi-quality ABR first (enables player quality selector immediately),
-    2) Light / lower-resolution stream for weak internet (<= 576p or lower res),
-    3) Highest HD (1080p) preserved so HD is never lost.
+    1) Horizontal (non-vertical) Multi-quality ABR first,
+    2) Distinct hostnames (so server 2 & 3 are real backups if host 1 is overloaded),
+    3) Light / lower-resolution stream for weak internet (<= 576p or lower res),
+    4) Highest HD (1080p) preserved so HD is never lost.
     """
     dedup = {}
     for s in srvs:
         u = s["url"]
         prev = dedup.get(u)
-        if not prev or (
+        score_cur = (
+            not s.get("is_vertical", False),
             s.get("is_abr", False),
+            is_official_cdn_host(u),
             s.get("variant_count", 1),
             s.get("res", 0),
             -s.get("latency", 9999),
-        ) > (
-            prev.get("is_abr", False),
-            prev.get("variant_count", 1),
-            prev.get("res", 0),
-            -prev.get("latency", 9999),
-        ):
+        )
+        if not prev:
             dedup[u] = s
+        else:
+            pu = prev["url"]
+            score_prev = (
+                not prev.get("is_vertical", False),
+                prev.get("is_abr", False),
+                is_official_cdn_host(pu),
+                prev.get("variant_count", 1),
+                prev.get("res", 0),
+                -prev.get("latency", 9999),
+            )
+            if score_cur > score_prev:
+                dedup[u] = s
 
     pool = list(dedup.values())
     if not pool:
         return []
 
+    # If at least one non-vertical stream exists, exclude vertical streams from primary selection
+    has_horizontal = any(not s.get("is_vertical", False) for s in pool)
+    if has_horizontal:
+        pool = [s for s in pool if not s.get("is_vertical", False)]
+
     chosen = []
     chosen_urls = set()
+    chosen_hosts = set()
 
-    def _add(item):
-        if item and item["url"] not in chosen_urls and len(chosen) < max_count:
-            chosen.append(item)
-            chosen_urls.add(item["url"])
+    def _add(item, prefer_new_host=False):
+        if not item or item["url"] in chosen_urls or len(chosen) >= max_count:
+            return False
+        h = extract_host(item["url"])
+        if prefer_new_host and h and h in chosen_hosts:
+            return False
+        chosen.append(item)
+        chosen_urls.add(item["url"])
+        if h:
+            chosen_hosts.add(h)
+        return True
 
-    # Slot 1: Best multi-quality ABR stream first
+    # Slot 1: Best multi-quality ABR stream first (prefer official CDNs & wider quality range)
     abr_pool = sorted(
         [s for s in pool if s.get("is_abr")],
         key=lambda s: (
+            not is_official_cdn_host(s["url"]),
             -s.get("variant_count", 1),
             s.get("min_res", 9999) if s.get("min_res", 0) > 0 else 9999,
             -s.get("source_bonus", 0),
@@ -1172,50 +1454,48 @@ def select_diverse_servers(srvs, max_count=MAX_SERVERS_PER_CHANNEL):
     if abr_pool:
         _add(abr_pool[0])
 
-    # Slot 2: Best light / lower-resolution stream for weak internet
-    top_res = chosen[0].get("res", 0) if chosen else max((s.get("res", 0) for s in pool), default=0)
-    light_pool = sorted(
-        [
-            s for s in pool
-            if s["url"] not in chosen_urls
-            and not s.get("is_abr")
-            and 0 < s.get("res", 0) <= 576
-        ],
-        key=lambda s: (-s.get("source_bonus", 0), s.get("res", 9999), s.get("latency", 9999)),
+    # Slot 2: Best distinct-host backup (prefer ABR or light/<=720p stream for weak internet)
+    backup_pool = sorted(
+        [s for s in pool if s["url"] not in chosen_urls],
+        key=lambda s: (
+            not s.get("is_abr", False),
+            not is_official_cdn_host(s["url"]),
+            0 if (0 < s.get("res", 0) <= 720) else 1,
+            -s.get("source_bonus", 0),
+            s.get("latency", 9999),
+        ),
     )
-    if not light_pool and top_res >= 1080:
-        light_pool = sorted(
-            [
-                s for s in pool
-                if s["url"] not in chosen_urls
-                and not s.get("is_abr")
-                and 0 < s.get("res", 0) < top_res
-            ],
-            key=lambda s: (-s.get("source_bonus", 0), s.get("res", 9999), s.get("latency", 9999)),
-        )
-    if light_pool:
-        _add(light_pool[0])
+    for s in backup_pool:
+        if _add(s, prefer_new_host=True):
+            break
 
-    # Slot 3: Ensure highest HD (e.g., 1080p) is always preserved
+    # Slot 3: Ensure highest HD (e.g., 1080p) is preserved (distinct host first, then any host)
     has_max_hd = any(s.get("res", 0) >= 1080 for s in chosen)
     if not has_max_hd:
         hd_pool = sorted(
             [s for s in pool if s["url"] not in chosen_urls and s.get("res", 0) >= 1080],
             key=lambda s: (
                 not s.get("is_abr", False),
+                not is_official_cdn_host(s["url"]),
                 -s.get("source_bonus", 0),
                 -s.get("res", 0),
                 s.get("latency", 9999),
             ),
         )
-        if hd_pool:
-            _add(hd_pool[0])
+        added_hd = False
+        for s in hd_pool:
+            if _add(s, prefer_new_host=True):
+                added_hd = True
+                break
+        if not added_hd and hd_pool:
+            _add(hd_pool[0], prefer_new_host=False)
 
-    # Fill any remaining slots with best overall remaining streams
+    # Fill any remaining slots: distinct hosts first, then same host only if distinct hosts exhausted
     rem_pool = sorted(
         [s for s in pool if s["url"] not in chosen_urls],
         key=lambda s: (
             not s.get("is_abr", False),
+            not is_official_cdn_host(s["url"]),
             -s.get("variant_count", 1),
             -s.get("source_bonus", 0),
             -s.get("res", 0),
@@ -1223,13 +1503,20 @@ def select_diverse_servers(srvs, max_count=MAX_SERVERS_PER_CHANNEL):
         ),
     )
     for s in rem_pool:
-        _add(s)
+        _add(s, prefer_new_host=True)
         if len(chosen) >= max_count:
             break
+    if len(chosen) < max_count:
+        for s in rem_pool:
+            _add(s, prefer_new_host=False)
+            if len(chosen) >= max_count:
+                break
 
-    # Final display order: ABR first, then light (<= 576p) / 720p, then fixed 1080p
+    # Final display order: Horizontal ABR first, then light (<= 576p) / 720p, then fixed 1080p
     def _order_key(s):
-        if s.get("is_abr"):
+        if s.get("is_vertical"):
+            rank = 9
+        elif s.get("is_abr"):
             rank = 0
         elif 0 < s.get("res", 0) <= 576:
             rank = 1
@@ -1239,7 +1526,13 @@ def select_diverse_servers(srvs, max_count=MAX_SERVERS_PER_CHANNEL):
             rank = 3
         else:
             rank = 4
-        return (rank, -s.get("variant_count", 1), -s.get("source_bonus", 0), s.get("latency", 9999))
+        return (
+            rank,
+            not is_official_cdn_host(s["url"]),
+            -s.get("variant_count", 1),
+            -s.get("source_bonus", 0),
+            s.get("latency", 9999),
+        )
 
     chosen.sort(key=_order_key)
     return chosen
@@ -1299,6 +1592,7 @@ def _empty_qinfo(url):
         "variant_count": 1,
         "min_res": 0,
         "max_res": 0,
+        "is_vertical": False,
         "url": url,
         "unlocked_from": None,
         "orig_res": 0,
@@ -1306,6 +1600,19 @@ def _empty_qinfo(url):
 
 
 def verify_m3u8_stream(url, referer="", user_agent="", allow_retry=True, try_unlock_abr=True):
+    # Clean broken literal SSAI macro URLs first; fall back to raw URL if cleaned fails
+    cleaned_url = clean_ssai_url(url)
+    if cleaned_url != url:
+        st_c, lat_c, q_c = verify_m3u8_stream(
+            cleaned_url,
+            referer=referer,
+            user_agent=user_agent,
+            allow_retry=False,
+            try_unlock_abr=try_unlock_abr,
+        )
+        if st_c == "OK":
+            return st_c, lat_c, q_c
+
     hdrs = {}
     if user_agent:
         hdrs["User-Agent"] = user_agent
@@ -1331,11 +1638,17 @@ def verify_m3u8_stream(url, referer="", user_agent="", allow_retry=True, try_unl
 
             qinfo = _empty_qinfo(url)
             if is_m3u:
-                insp = inspect_hls_master(text)
+                insp = inspect_hls_master(text, url=final_url or url)
+                if insp["has_drm"]:
+                    return "DRM", 9999, _empty_qinfo(url)
                 qinfo["is_abr"] = insp["is_abr"]
                 qinfo["variant_count"] = insp["variant_count"]
                 qinfo["min_res"] = insp["min_res"]
                 qinfo["max_res"] = insp["max_res"]
+                qinfo["is_vertical"] = insp["is_vertical"]
+
+                media_playlist_text = text
+                media_playlist_url = final_url
 
                 if "#EXT-X-STREAM-INF" in text:
                     variant_url = None
@@ -1347,7 +1660,7 @@ def verify_m3u8_stream(url, referer="", user_agent="", allow_retry=True, try_unl
                                 variant_url = urllib.parse.urljoin(final_url, nxt)
                                 break
                     if variant_url:
-                        st2, _, ctype2, text2 = http_get_text(
+                        st2, final_url2, ctype2, text2 = http_get_text(
                             variant_url, timeout=STREAM_CHECK_TIMEOUT, headers=hdrs, max_bytes=32768
                         )
                         if st2 == 403:
@@ -1356,8 +1669,19 @@ def verify_m3u8_stream(url, referer="", user_agent="", allow_retry=True, try_unl
                             return "FAIL", 9999, _empty_qinfo(url)
                         if "#EXTM3U" not in text2[:1024] and "mpegurl" not in ctype2:
                             return "FAIL", 9999, _empty_qinfo(url)
+                        if UNSUPPORTED_DRM_RE.search(text2):
+                            return "DRM", 9999, _empty_qinfo(url)
+                        media_playlist_text = text2
+                        media_playlist_url = final_url2
                 elif "#EXTINF" not in text and "#EXT-X-TARGETDURATION" not in text:
                     return "FAIL", 9999, _empty_qinfo(url)
+
+                # Safe lightweight probe of first media segment
+                first_seg = _extract_first_media_segment_url(media_playlist_text, media_playlist_url)
+                if first_seg:
+                    seg_st = probe_media_segment_safe(first_seg, hdrs)
+                    if seg_st != "OK":
+                        return seg_st, 9999, _empty_qinfo(url)
 
             latency = int((time.monotonic() - t0) * 1000)
 
@@ -1371,7 +1695,7 @@ def verify_m3u8_stream(url, referer="", user_agent="", allow_retry=True, try_unl
                         allow_retry=False,
                         try_unlock_abr=False,
                     )
-                    if st_p == "OK" and q_p.get("is_abr"):
+                    if st_p == "OK" and q_p.get("is_abr") and not q_p.get("is_vertical"):
                         q_p["unlocked_from"] = url
                         q_p["orig_res"] = qinfo["max_res"]
                         return "OK", lat_p, q_p
@@ -1390,6 +1714,7 @@ def verify_m3u8_stream(url, referer="", user_agent="", allow_retry=True, try_unl
 
 
 def verify_youtube_live_candidates(yt_urls):
+    """Verify @handle/live URLs and return (status, primary_url, handle_backup_url)."""
     saw_bot_block = False
     hdrs = {
         "User-Agent": BROWSER_UA,
@@ -1441,9 +1766,9 @@ def verify_youtube_live_candidates(yt_urls):
                         vid = m_url.group(1)
 
             if vid and check_youtube_oembed_embeddable(vid):
-                return "LIVE", f"https://www.youtube.com/watch?v={vid}"
+                return "LIVE", f"https://www.youtube.com/watch?v={vid}", yt_url
             if not vid:
-                return "LIVE", yt_url
+                return "LIVE", yt_url, None
         except urllib.error.HTTPError as he:
             if he.code in (429, 403):
                 saw_bot_block = True
@@ -1451,8 +1776,8 @@ def verify_youtube_live_candidates(yt_urls):
             saw_bot_block = True
 
     if saw_bot_block and yt_urls:
-        return "BLOCKED_FALLBACK", yt_urls[0]
-    return "OFFLINE", None
+        return "BLOCKED_FALLBACK", yt_urls[0], None
+    return "OFFLINE", None, None
 
 
 def load_json_safe(path):
@@ -1464,35 +1789,274 @@ def load_json_safe(path):
     return {}
 
 
+def apply_extra_servers_from_custom(built_by_cat, extra_servers_cfg):
+    """Inject manual backup/primary servers from custom_channels.json without duplicating or moving channels."""
+    if not isinstance(extra_servers_cfg, dict) or not extra_servers_cfg:
+        return 0
+
+    lookup = {}
+    for raw_k, srv_list in extra_servers_cfg.items():
+        if not isinstance(srv_list, list) or not srv_list:
+            continue
+        nk = normalize_key(raw_k)
+        if nk:
+            lookup[nk] = srv_list
+        lookup[str(raw_k).strip().lower()] = srv_list
+
+    injected = 0
+    for cat_k, ch_list in built_by_cat.items():
+        for ch_obj in ch_list:
+            nk = normalize_key(ch_obj.get("name", ""))
+            raw_low = str(ch_obj.get("name", "")).strip().lower()
+            extras = lookup.get(nk) or lookup.get(raw_low)
+            if not extras:
+                continue
+            cur_srvs = list(ch_obj.get("servers") or [])
+            existing_urls = {str(s.get("url", "")).strip() for s in cur_srvs}
+            for ex_s in extras:
+                if not isinstance(ex_s, dict):
+                    continue
+                ex_url = str(ex_s.get("url", "")).strip()
+                if not ex_url or ex_url in existing_urls:
+                    continue
+                srv_clean = {
+                    "label": str(ex_s.get("label", "سيرفر إضافي")).strip() or "سيرفر إضافي",
+                    "url": ex_url,
+                    "type": str(ex_s.get("type", "auto")).strip() or "auto",
+                }
+                if ex_s.get("referer"):
+                    srv_clean["referer"] = str(ex_s["referer"]).strip()
+                if ex_s.get("user_agent"):
+                    srv_clean["user_agent"] = str(ex_s["user_agent"]).strip()
+                pos = str(ex_s.get("position", "last")).strip().lower()
+                if pos == "first":
+                    cur_srvs.insert(0, srv_clean)
+                else:
+                    cur_srvs.append(srv_clean)
+                existing_urls.add(ex_url)
+                injected += 1
+            deduplicate_server_labels(cur_srvs)
+            ch_obj["servers"] = cur_srvs[:max(MAX_SERVERS_PER_CHANNEL, 4)]
+    return injected
+
+
+def apply_resilience_and_order_lock(built_by_cat, existing_cfg, health_cfg, pinned_by_cat):
+    """Apply Domain Outage Guard, Per-Channel Grace Window (12h), and Order Lock.
+    Returns (final_built_by_cat, updated_health_cfg, stats_dict).
+    """
+    now_utc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    prev_health_channels = (health_cfg.get("channels") or {}) if isinstance(health_cfg, dict) else {}
+
+    # 1. Extract previous non-blocked channels & their exact positions per category
+    prev_cats_channels = {k: [] for k, _ in CATEGORIES_META}
+    prev_order_by_cat = {k: {} for k, _ in CATEGORIES_META}
+    prev_host_channels = {}
+
+    for prev_cat in (existing_cfg.get("categories") or []):
+        if not isinstance(prev_cat, dict):
+            continue
+        cat_disp = str(prev_cat.get("category", ""))
+        cat_k = DISPLAY_TO_CAT_KEY.get(cat_disp)
+        if not cat_k:
+            continue
+        pos = 0
+        for ch in (prev_cat.get("channels") or []):
+            if not isinstance(ch, dict) or not ch.get("name"):
+                continue
+            if is_channel_obj_blocked(ch):
+                continue
+            nk = normalize_key(ch["name"])
+            if not nk or nk in prev_order_by_cat[cat_k]:
+                continue
+            prev_order_by_cat[cat_k][nk] = pos
+            prev_cats_channels[cat_k].append(ch)
+            pos += 1
+            first_url = ((ch.get("servers") or [{}])[0]).get("url", "")
+            h = extract_host(first_url)
+            if h and "youtube.com" not in h:
+                prev_host_channels.setdefault(h, []).append((cat_k, nk))
+
+    # 2. Detect live channels by (cat_k, nk) and check for sudden mass domain outage
+    live_nks_by_cat = {
+        cat_k: {normalize_key(ch["name"]) for ch in chs if ch.get("name")}
+        for cat_k, chs in built_by_cat.items()
+    }
+
+    outage_hosts = set()
+    for h, prev_list in prev_host_channels.items():
+        if len(prev_list) < DOMAIN_OUTAGE_MIN_CHANNELS:
+            continue
+        survived = sum(1 for (ck, nk) in prev_list if nk in live_nks_by_cat.get(ck, set()))
+        fail_ratio = 1.0 - (survived / len(prev_list))
+        if fail_ratio >= DOMAIN_OUTAGE_FAIL_RATIO:
+            outage_hosts.add(h)
+            print(
+                f"  [OUTAGE-GUARD] Host '{h}' dropped {len(prev_list) - survived}/{len(prev_list)} "
+                f"channels ({fail_ratio * 100:.0f}%) -> preserving previous snapshot for this host!"
+            )
+
+    # 3. Restore protected channels (Domain Outage Guard + Per-Channel 2-Run Grace Window)
+    #    and enforce Order Lock so existing channels stay in their exact previous positions.
+    final_by_cat = {}
+    new_health_channels = {}
+    stats = {
+        "outage_restored": 0,
+        "grace_restored": 0,
+        "order_locked_cats": 0,
+        "outage_hosts": sorted(outage_hosts),
+    }
+
+    for cat_k, cat_display in CATEGORIES_META:
+        max_cap = MAX_PER_CATEGORY_BY_CAT.get(cat_k, DEFAULT_MAX_PER_CATEGORY)
+        pinned_nks = {
+            normalize_key(str(c.get("name", "")))
+            for c in (pinned_by_cat.get(cat_k) or pinned_by_cat.get(cat_display) or [])
+            if isinstance(c, dict) and c.get("name")
+        }
+
+        cur_by_nk = {}
+        cur_order = []
+        for ch in built_by_cat.get(cat_k, []):
+            if is_channel_obj_blocked(ch):
+                continue
+            nk = normalize_key(ch["name"])
+            if not nk or nk in cur_by_nk:
+                continue
+            cur_by_nk[nk] = ch
+            cur_order.append(nk)
+
+        # Record live verified channels in health state (reset consecutive_fails to 0)
+        for nk, ch in cur_by_nk.items():
+            hkey = f"{cat_k}:{nk}"
+            prev_rec = prev_health_channels.get(hkey) or {}
+            new_health_channels[hkey] = {
+                "last_ok": now_utc,
+                "consecutive_fails": 0,
+                "streak": int(prev_rec.get("streak", 0) or 0) + 1,
+                "host": extract_host(((ch.get("servers") or [{}])[0]).get("url", "")),
+            }
+
+        # Check previously healthy non-blocked channels that went missing in this run
+        restored_by_nk = {}
+        for prev_ch in prev_cats_channels[cat_k]:
+            nk = normalize_key(prev_ch["name"])
+            if nk in cur_by_nk:
+                continue
+            hkey = f"{cat_k}:{nk}"
+            prev_rec = prev_health_channels.get(hkey) or {}
+            prev_fails = int(prev_rec.get("consecutive_fails", 0) or 0)
+            first_url = ((prev_ch.get("servers") or [{}])[0]).get("url", "")
+            host = extract_host(first_url)
+
+            if host and host in outage_hosts:
+                restored_by_nk[nk] = prev_ch
+                stats["outage_restored"] += 1
+                new_health_channels[hkey] = {
+                    "last_ok": prev_rec.get("last_ok") or now_utc,
+                    "consecutive_fails": prev_fails,  # Frozen during mass host outage
+                    "streak": int(prev_rec.get("streak", 1) or 1),
+                    "host": host,
+                    "guard": "domain_outage",
+                }
+            elif prev_fails < GRACE_MAX_FAILS:
+                restored_by_nk[nk] = prev_ch
+                stats["grace_restored"] += 1
+                new_health_channels[hkey] = {
+                    "last_ok": prev_rec.get("last_ok") or now_utc,
+                    "consecutive_fails": prev_fails + 1,
+                    "streak": 0,
+                    "host": host,
+                    "guard": "grace",
+                }
+            else:
+                # 3rd consecutive failure -> officially dropped
+                pass
+
+        combined_by_nk = {}
+        combined_by_nk.update(cur_by_nk)
+        combined_by_nk.update(restored_by_nk)
+
+        if ENABLE_ORDER_LOCK and prev_order_by_cat[cat_k]:
+            stats["order_locked_cats"] += 1
+            ordered_final = []
+            seen_final = set()
+
+            # 3a. Pinned channels always stay at the very top
+            for nk in cur_order:
+                if nk in pinned_nks and nk in combined_by_nk and nk not in seen_final:
+                    ordered_final.append(combined_by_nk[nk])
+                    seen_final.add(nk)
+
+            # 3b. Previously existing channels keep their exact previous relative order
+            for prev_ch in prev_cats_channels[cat_k]:
+                nk = normalize_key(prev_ch["name"])
+                if nk in combined_by_nk and nk not in seen_final:
+                    ordered_final.append(combined_by_nk[nk])
+                    seen_final.add(nk)
+
+            # 3c. Newly added replacement channels fill any open slots at the end in natural priority order
+            for nk in cur_order:
+                if len(ordered_final) >= max_cap:
+                    break
+                if nk in combined_by_nk and nk not in seen_final:
+                    ordered_final.append(combined_by_nk[nk])
+                    seen_final.add(nk)
+
+            final_by_cat[cat_k] = ordered_final[:max_cap]
+        else:
+            ordered_final = [combined_by_nk[nk] for nk in cur_order if nk in combined_by_nk]
+            for nk, ch in restored_by_nk.items():
+                if len(ordered_final) >= max_cap:
+                    break
+                ordered_final.append(ch)
+            final_by_cat[cat_k] = ordered_final[:max_cap]
+
+    updated_health = {
+        "schema": 1,
+        "updated_at": now_utc,
+        "outage_hosts": stats["outage_hosts"],
+        "channels": new_health_channels,
+    }
+    return final_by_cat, updated_health, stats
+
+
 def main():
     t_start = time.monotonic()
     print("=" * 76)
-    print(f"  Al-Barq Elite Channels Builder v5.1 (7 Categories + Smart ABR | yt-dlp={'YES' if HAS_YTDLP else 'NO'})")
+    print(f"  Al-Barq Elite Channels Builder v5.2 (Smart ABR + Order Lock + Guard | yt-dlp={'YES' if HAS_YTDLP else 'NO'})")
     print("=" * 76)
 
     existing_cfg = load_json_safe(CHANNELS_JSON_PATH)
     custom_cfg = load_json_safe(CUSTOM_JSON_PATH)
+    health_cfg = load_json_safe(HEALTH_JSON_PATH)
 
     matches = custom_cfg.get("matches") or existing_cfg.get("matches") or []
     pinned_by_cat = custom_cfg.get("pinned_channels") or {}
+    extra_servers_cfg = custom_cfg.get("extra_servers") or {}
+
+    global_used_yt_ids = set()
 
     # ------------------------------------------------------------------
     # PHASE A1: TAILORED SMART YOUTUBE ENGINE (Kids + Quran + Docs ONLY!)
+    #           Zero cross-channel duplicates + anti-spam + relevance
     # ------------------------------------------------------------------
     print(f"[*] Phase A1: Resolving {len(SMART_YOUTUBE_CATALOG)} tailored Arabic channels (Kids / Quran / Docs)...")
     smart_yt_by_cat = {k: {} for k, _ in CATEGORIES_META}
+    a1_candidates = []
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
         futs = [
-            ex.submit(resolve_smart_youtube_channel, cat_k, ckey, disp, grp, prio, live_only, min_dur, qs)
+            ex.submit(fetch_smart_youtube_candidates, cat_k, ckey, disp, grp, prio, live_only, min_dur, qs)
             for (cat_k, ckey, disp, grp, prio, live_only, min_dur, qs) in SMART_YOUTUBE_CATALOG
         ]
         for fut in concurrent.futures.as_completed(futs):
-            cat_k, ckey, disp, grp, prio, srvs = fut.result()
-            if srvs:
-                smart_yt_by_cat[cat_k][ckey] = (disp, grp, prio, srvs)
-                lbls = " | ".join(s["label"] for s in srvs)
-                print(f"  [SMART-{cat_k.upper()}] {disp}: {len(srvs)} [{lbls}]")
+            a1_candidates.append(fut.result())
+
+    for cat_k, ckey, disp, grp, prio, srvs in assign_unique_smart_youtube_servers(a1_candidates, global_used_yt_ids):
+        if srvs:
+            smart_yt_by_cat[cat_k][ckey] = (disp, grp, prio, srvs)
+            lbls = " | ".join(s["label"] for s in srvs)
+            print(f"  [SMART-{cat_k.upper()}] {disp}: {len(srvs)} [{lbls}]")
 
     # ------------------------------------------------------------------
     # PHASE A2: ARABIC M3U SOURCES + DIRECT /LIVE YOUTUBE CHECKS
@@ -1556,7 +2120,7 @@ def main():
             if not bucket["logo"] and entry["logo"]:
                 bucket["logo"] = entry["logo"]
 
-        if len(bucket["raw_servers"]) < 12:
+        if len(bucket["raw_servers"]) < 14:
             bucket["raw_servers"].append({
                 "url": url,
                 "referer": entry["referer"],
@@ -1568,13 +2132,13 @@ def main():
 
     to_check_arab = []
     for cat_k, _ in CATEGORIES_META:
-        cap_check = 180 if cat_k == "variety" else 140
+        cap_check = 190 if cat_k == "variety" else 150
         ranked = sorted(
             candidates[cat_k].values(),
             key=lambda x: (-x["priority"], -max((s["res"] for s in x["raw_servers"]), default=0), x["name"]),
         )[:cap_check]
         for ch in ranked:
-            for srv in pick_raw_candidates_diverse(ch["raw_servers"], max_check=5):
+            for srv in pick_raw_candidates_diverse(ch["raw_servers"], max_check=6):
                 to_check_arab.append((ch, srv))
 
     print(f"[*] Live-checking {len(to_check_arab)} Arab M3U8 streams + {len(YOUTUBE_LIVE_SEEDS)} YouTube /live channels...")
@@ -1584,6 +2148,7 @@ def main():
     yt_verified = {}
 
     abr_unlocked_count = 0
+    drm_rejected_count = 0
 
     def _check_arab_stream(pair):
         ch, srv = pair
@@ -1595,8 +2160,8 @@ def main():
 
     def _check_yt_task(seed):
         cat_k, ckey, disp, grp, prio, yt_urls = seed
-        st, resolved_url = verify_youtube_live_candidates(yt_urls)
-        return cat_k, ckey, disp, grp, prio, st, resolved_url
+        st, resolved_url, handle_url = verify_youtube_live_candidates(yt_urls)
+        return cat_k, ckey, disp, grp, prio, st, resolved_url, handle_url
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
         m3u_futs = [ex.submit(_check_arab_stream, p) for p in to_check_arab]
@@ -1605,7 +2170,9 @@ def main():
         for fut in concurrent.futures.as_completed(m3u_futs):
             ch, srv, st, lat, eff_res, qinfo = fut.result()
             key = (ch["cat_key"], ch["ckey"])
-            if st == "OK":
+            if st == "DRM":
+                drm_rejected_count += 1
+            elif st == "OK":
                 unlocked_from = qinfo.get("unlocked_from")
                 if unlocked_from:
                     abr_unlocked_count += 1
@@ -1617,11 +2184,11 @@ def main():
                     "min_res": qinfo.get("min_res", 0),
                     "variant_count": qinfo.get("variant_count", 1),
                     "is_abr": bool(qinfo.get("is_abr", False)),
+                    "is_vertical": bool(qinfo.get("is_vertical", False)),
                     "latency": lat,
                     "source_bonus": srv["source_bonus"],
                     "type": "auto",
                 })
-                # Preserve original HD stream as fallback if unlocked parent had lower max_res
                 orig_eff_res = max(srv["res"], qinfo.get("orig_res", 0))
                 if unlocked_from and orig_eff_res > (qinfo.get("max_res") or 0):
                     verified_servers[key].append({
@@ -1632,48 +2199,68 @@ def main():
                         "min_res": orig_eff_res,
                         "variant_count": 1,
                         "is_abr": False,
+                        "is_vertical": False,
                         "latency": lat + 50,
                         "source_bonus": srv["source_bonus"],
                         "type": "auto",
                     })
             elif st == "GEO_403" and ch["is_elite"]:
-                geo403_servers.setdefault(key, []).append({
-                    "url": srv["url"],
-                    "referer": srv["referer"],
-                    "user_agent": srv["user_agent"],
-                    "res": eff_res,
-                    "min_res": 0,
-                    "variant_count": 1,
-                    "is_abr": False,
-                    "latency": 3000,
-                    "source_bonus": srv["source_bonus"],
-                    "type": "auto",
-                })
+                # Ignore expired temporary-token URLs on 403
+                if not TEMP_TOKEN_PARAM_RE.search(srv["url"]):
+                    geo403_servers.setdefault(key, []).append({
+                        "url": srv["url"],
+                        "referer": srv["referer"],
+                        "user_agent": srv["user_agent"],
+                        "res": eff_res,
+                        "min_res": 0,
+                        "variant_count": 1,
+                        "is_abr": False,
+                        "is_vertical": False,
+                        "latency": 3000,
+                        "source_bonus": srv["source_bonus"],
+                        "type": "auto",
+                    })
 
         for fut in concurrent.futures.as_completed(yt_futs):
-            cat_k, ckey, disp, grp, prio, st, resolved_url = fut.result()
+            cat_k, ckey, disp, grp, prio, st, resolved_url, handle_url = fut.result()
             if st in ("LIVE", "BLOCKED_FALLBACK") and resolved_url:
-                yt_verified[(cat_k, ckey)] = (disp, grp, prio, resolved_url, st)
+                yt_verified[(cat_k, ckey)] = (disp, grp, prio, resolved_url, handle_url, st)
+                m_vid = re.search(r'[?&]v=([A-Za-z0-9_-]{11})', resolved_url)
+                if m_vid:
+                    global_used_yt_ids.add(m_vid.group(1))
 
     # ------------------------------------------------------------------
-    # PHASE A3: LIVE-ONLY SMART YOUTUBE FALLBACK FOR MISSING NEWS & SPORTS
+    # PHASE A3: LIVE-ONLY SMART YOUTUBE FALLBACK FOR MISSING OR FIXED-ONLY NEWS & SPORTS
+    #           (Ensures beIN Sports News & Alkass 1 get adaptive YouTube Live backups!)
     # ------------------------------------------------------------------
+    def _needs_yt_live_backup(cat_k, ckey):
+        if (cat_k, ckey) in yt_verified:
+            return False
+        srvs = verified_servers.get((cat_k, ckey)) or []
+        if not srvs:
+            return True
+        has_abr = any(s.get("is_abr") for s in srvs)
+        return not has_abr
+
     missing_live_only = [
         item for item in LIVE_ONLY_YT_SEARCH_FALLBACKS
-        if (item[0], item[1]) not in verified_servers and (item[0], item[1]) not in yt_verified
+        if _needs_yt_live_backup(item[0], item[1])
     ]
     if missing_live_only:
-        print(f"[*] Phase A3: LIVE-ONLY YouTube search for {len(missing_live_only)} missing News/Sports channels...")
+        print(f"[*] Phase A3: LIVE-ONLY YouTube search for {len(missing_live_only)} News/Sports channels needing live/ABR backup...")
+        a3_candidates = []
         with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
             futs = [
-                ex.submit(resolve_smart_youtube_channel, cat_k, ckey, disp, grp, prio, True, 0, qs)
+                ex.submit(fetch_smart_youtube_candidates, cat_k, ckey, disp, grp, prio, True, 0, qs)
                 for (cat_k, ckey, disp, grp, prio, qs) in missing_live_only
             ]
             for fut in concurrent.futures.as_completed(futs):
-                cat_k, ckey, disp, grp, prio, srvs = fut.result()
-                if srvs:
-                    smart_yt_by_cat[cat_k][ckey] = (disp, grp, prio, srvs)
-                    print(f"  [LIVE-ONLY OK] {disp}: {srvs[0]['url']}")
+                a3_candidates.append(fut.result())
+
+        for cat_k, ckey, disp, grp, prio, srvs in assign_unique_smart_youtube_servers(a3_candidates, global_used_yt_ids):
+            if srvs:
+                smart_yt_by_cat[cat_k][ckey] = (disp, grp, prio, srvs)
+                print(f"  [LIVE-ONLY OK] {disp}: {srvs[0]['url']}")
 
     built_by_cat = {}
     used_names_by_cat = {}
@@ -1736,17 +2323,24 @@ def main():
                     "servers": srvs[:MAX_SERVERS_PER_CHANNEL],
                 }
 
-        for (ck_cat, ckey), (disp, grp, prio, yt_url, yt_state) in yt_verified.items():
+        for (ck_cat, ckey), (disp, grp, prio, yt_url, handle_url, yt_state) in yt_verified.items():
             if ck_cat != cat_k:
                 continue
-            yt_srv = {"label": "يوتيوب مباشر", "url": yt_url, "type": "youtube"}
+            yt_srvs_to_add = [{"label": "يوتيوب مباشر", "url": yt_url, "type": "youtube"}]
+            if handle_url and handle_url != yt_url:
+                yt_srvs_to_add.append({"label": "بث القناة الحي", "url": handle_url, "type": "youtube"})
+
             if ckey in merged_map:
                 existing_urls = {s["url"] for s in merged_map[ckey]["servers"]}
-                if yt_url not in existing_urls:
+                for y_srv in yt_srvs_to_add:
+                    if y_srv["url"] in existing_urls:
+                        continue
                     if len(merged_map[ckey]["servers"]) < MAX_SERVERS_PER_CHANNEL:
-                        merged_map[ckey]["servers"].append(yt_srv)
-                    else:
-                        merged_map[ckey]["servers"][-1] = yt_srv
+                        merged_map[ckey]["servers"].append(y_srv)
+                        existing_urls.add(y_srv["url"])
+                    elif y_srv["label"] == "يوتيوب مباشر" and not any(s.get("type") == "youtube" for s in merged_map[ckey]["servers"]):
+                        merged_map[ckey]["servers"][-1] = y_srv
+                        existing_urls.add(y_srv["url"])
             else:
                 merged_map[ckey] = {
                     "name": disp,
@@ -1755,7 +2349,7 @@ def main():
                     "priority": prio,
                     "tier": 1 if yt_state == "LIVE" else 2,
                     "best_latency": 500,
-                    "servers": [yt_srv],
+                    "servers": yt_srvs_to_add[:MAX_SERVERS_PER_CHANNEL],
                 }
 
         for (ck_cat, ckey), srvs in geo403_servers.items():
@@ -1805,9 +2399,8 @@ def main():
         print(f"  [ARAB READY] {cat_display}: {len(built)} / {max_cap}")
 
     # ------------------------------------------------------------------
-    # PHASE B: CONTROLLED GLOBAL HD FILLER + HIGH-VOLUME VARIETY CATEGORY
-    # (Now also buckets multiple quality servers per channel + enriches
-    #  single-quality Phase A channels with ABR/light backups!)
+    # PHASE B: CONTROLLED GLOBAL HD FILLER + ALL-CATEGORY BACKUP ENRICHMENT
+    #          Enriches single-host / non-ABR channels (incl. omxx.net) across ALL 7 categories!
     # ------------------------------------------------------------------
     if FILL_WITH_GLOBAL_TO_REACH_MAX:
         deficient_cats = [
@@ -1815,11 +2408,39 @@ def main():
             if len(built_by_cat[cat_k]) < MAX_PER_CATEGORY_BY_CAT.get(cat_k, DEFAULT_MAX_PER_CATEGORY)
             and GLOBAL_CATEGORY_SOURCES.get(cat_k)
         ]
-        if deficient_cats:
-            print(f"[*] Phase B: Fetching & verifying Global HD feeds for {len(deficient_cats)} categories...")
+
+        # Build lookup across ALL 7 categories for Phase A channels that still need an ABR/alternate-host backup
+        phase_a_lookup = {}
+        cats_needing_enrich = set()
+        for cat_k, ch_list in built_by_cat.items():
+            if not GLOBAL_CATEGORY_SOURCES.get(cat_k):
+                continue
+            for ch_obj in ch_list:
+                nk_a = normalize_key(ch_obj["name"])
+                srvs_a = ch_obj.get("servers") or []
+                hosts_a = {extract_host(s.get("url", "")) for s in srvs_a if s.get("url")}
+                has_multi_or_yt = any(
+                    s.get("type") == "youtube" or "متعدد" in (s.get("label") or "") or "خفيف" in (s.get("label") or "")
+                    for s in srvs_a
+                )
+                needs_backup = (not has_multi_or_yt) or (len(hosts_a) <= 1 and len(srvs_a) < MAX_SERVERS_PER_CHANNEL)
+                if nk_a and needs_backup and len(srvs_a) < MAX_SERVERS_PER_CHANNEL:
+                    phase_a_lookup[(cat_k, nk_a)] = ch_obj
+                    cats_needing_enrich.add(cat_k)
+
+        active_phase_b_cats = [
+            cat_k for cat_k, _ in CATEGORIES_META
+            if (cat_k in deficient_cats or cat_k in cats_needing_enrich) and GLOBAL_CATEGORY_SOURCES.get(cat_k)
+        ]
+
+        if active_phase_b_cats:
+            print(
+                f"[*] Phase B: Fetching Global feeds for {len(active_phase_b_cats)} categories "
+                f"({len(deficient_cats)} need filler | {len(phase_a_lookup)} channels eligible for backup enrichment)..."
+            )
             downloaded_global = {}
             all_global_urls = {}
-            for cat_k in deficient_cats:
+            for cat_k in active_phase_b_cats:
                 for sname, surl, _, _ in GLOBAL_CATEGORY_SOURCES[cat_k]:
                     all_global_urls[surl] = sname
 
@@ -1838,29 +2459,14 @@ def main():
                     if txt:
                         downloaded_global[surl] = txt
 
-            # Map existing Phase A channels that still lack multi-quality/light servers
-            phase_a_lookup = {}
-            for cat_k, ch_list in built_by_cat.items():
-                for ch_obj in ch_list:
-                    nk_a = normalize_key(ch_obj["name"])
-                    srvs_a = ch_obj.get("servers") or []
-                    has_multi_or_yt = any(
-                        s.get("type") == "youtube" or "متعدد" in (s.get("label") or "") or "خفيف" in (s.get("label") or "")
-                        for s in srvs_a
-                    )
-                    if nk_a and not has_multi_or_yt and len(srvs_a) < MAX_SERVERS_PER_CHANNEL:
-                        phase_a_lookup[(cat_k, nk_a)] = ch_obj
-
             global_tasks = []
             enrich_tasks = []
             enrich_seen_keys = {}
 
-            for cat_k in deficient_cats:
+            for cat_k in active_phase_b_cats:
                 max_cap = MAX_PER_CATEGORY_BY_CAT.get(cat_k, DEFAULT_MAX_PER_CATEGORY)
                 cat_max_global = MAX_GLOBAL_FILLER_BY_CAT.get(cat_k, max_cap)
-                need = min(max_cap - len(built_by_cat[cat_k]), cat_max_global)
-                if need <= 0:
-                    continue
+                need = min(max_cap - len(built_by_cat[cat_k]), cat_max_global) if cat_k in deficient_cats else 0
 
                 raw_pool = []
                 for sname, surl, bonus, sub_lbl in GLOBAL_CATEGORY_SOURCES[cat_k]:
@@ -1879,25 +2485,32 @@ def main():
                 for e in raw_pool:
                     if e["is_geoblocked"] or e["url"] in seen_urls_global:
                         continue
-                    if cat_k == "religious":
-                        if NON_ISLAMIC_BLOCK_RE.search(e["clean_name"]) or not ISLAMIC_ONLY_RE.search(e["clean_name"]):
-                            continue
+                    if is_blocked_non_islamic(e["clean_name"], e["url"]):
+                        continue
+                    if cat_k == "religious" and not ISLAMIC_ONLY_RE.search(e["clean_name"]):
+                        continue
                     if cat_k == "news" and e["source_bonus"] >= 60 and "news" not in (e["raw_group"] or "").lower() and "news" not in e["clean_name"].lower():
                         continue
-                    if cat_k == "variety" and NON_ISLAMIC_BLOCK_RE.search(e["clean_name"]):
-                        continue
+
                     nk = normalize_key(e["clean_name"])
                     if not nk:
                         continue
 
-                    # Optional enrichment for single-quality Phase A channels (keeps exact same 50 channels!)
+                    # Enrich existing Phase A channels with alternate-host / ABR / lighter backup servers
                     if nk in existing_nk:
-                        if (cat_k, nk) in phase_a_lookup and len(enrich_tasks) < 40:
+                        ch_target = phase_a_lookup.get((cat_k, nk))
+                        if ch_target and len(enrich_tasks) < 90:
+                            existing_hosts = {extract_host(s.get("url", "")) for s in ch_target.get("servers") or []}
+                            cand_host = extract_host(e["url"])
+                            is_new_host = bool(cand_host and cand_host not in existing_hosts)
                             cnt_e = enrich_seen_keys.get((cat_k, nk), 0)
-                            if cnt_e < 2 and (is_likely_abr_url(e["url"]) or (0 < e["res"] <= 720)):
+                            if cnt_e < 2 and (is_new_host or is_likely_abr_url(e["url"]) or (0 < e["res"] <= 720)):
                                 seen_urls_global.add(e["url"])
                                 enrich_seen_keys[(cat_k, nk)] = cnt_e + 1
                                 enrich_tasks.append((cat_k, nk, e))
+                        continue
+
+                    if need <= 0:
                         continue
 
                     seen_urls_global.add(e["url"])
@@ -1925,17 +2538,18 @@ def main():
                     if len(gb["raw_servers"]) < 6:
                         gb["raw_servers"].append(e)
 
-                ranked_global = sorted(
-                    global_buckets.values(),
-                    key=lambda x: (-x["source_bonus"], -x["max_res"], x["clean_name"]),
-                )
-                check_cap = 260 if cat_k == "variety" else 110
-                check_limit = min(check_cap, max(need * 2, 45))
-                for gb in ranked_global[:check_limit]:
-                    for e in pick_raw_candidates_diverse(gb["raw_servers"], max_check=3):
-                        global_tasks.append((cat_k, gb, e))
+                if need > 0:
+                    ranked_global = sorted(
+                        global_buckets.values(),
+                        key=lambda x: (-x["source_bonus"], -x["max_res"], x["clean_name"]),
+                    )
+                    check_cap = 260 if cat_k == "variety" else 110
+                    check_limit = min(check_cap, max(need * 2, 45))
+                    for gb in ranked_global[:check_limit]:
+                        for e in pick_raw_candidates_diverse(gb["raw_servers"], max_check=3):
+                            global_tasks.append((cat_k, gb, e))
 
-            print(f"  [*] Live-checking {len(global_tasks)} global candidate streams (+ {len(enrich_tasks)} multi-quality backups)...")
+            print(f"  [*] Live-checking {len(global_tasks)} global candidate streams (+ {len(enrich_tasks)} multi-quality/host backups)...")
             global_ok = {k: {} for k in deficient_cats}
 
             def _check_global(pair):
@@ -1961,7 +2575,9 @@ def main():
 
                 for fut in concurrent.futures.as_completed(g_futs):
                     ck, gb, e, st, lat, eff_res, qinfo = fut.result()
-                    if st == "OK":
+                    if st == "DRM":
+                        drm_rejected_count += 1
+                    elif st == "OK":
                         unlocked_from = qinfo.get("unlocked_from")
                         if unlocked_from:
                             abr_unlocked_count += 1
@@ -1974,6 +2590,7 @@ def main():
                             "min_res": qinfo.get("min_res", 0),
                             "variant_count": qinfo.get("variant_count", 1),
                             "is_abr": bool(qinfo.get("is_abr", False)),
+                            "is_vertical": bool(qinfo.get("is_vertical", False)),
                             "latency": lat,
                             "source_bonus": e["source_bonus"],
                             "type": "auto",
@@ -1988,6 +2605,7 @@ def main():
                                 "min_res": orig_eff_res,
                                 "variant_count": 1,
                                 "is_abr": False,
+                                "is_vertical": False,
                                 "latency": lat + 50,
                                 "source_bonus": e["source_bonus"],
                                 "type": "auto",
@@ -1999,13 +2617,15 @@ def main():
                         continue
                     is_abr = bool(qinfo.get("is_abr", False))
                     final_res = qinfo.get("max_res") or eff_res
-                    if not is_abr and not (0 < final_res <= 720):
-                        continue
                     ch_target = phase_a_lookup.get((ck, nk))
                     if not ch_target or len(ch_target["servers"]) >= MAX_SERVERS_PER_CHANNEL:
                         continue
                     new_url = qinfo.get("url") or e["url"]
                     if any(s["url"] == new_url for s in ch_target["servers"]):
+                        continue
+                    existing_hosts = {extract_host(s.get("url", "")) for s in ch_target["servers"]}
+                    is_new_host = bool(extract_host(new_url) and extract_host(new_url) not in existing_hosts)
+                    if not is_abr and not is_new_host and not (0 < final_res <= 720):
                         continue
                     if qinfo.get("unlocked_from"):
                         abr_unlocked_count += 1
@@ -2029,7 +2649,7 @@ def main():
                     enriched_count += 1
 
             if enriched_count:
-                print(f"  [+] Enriched {enriched_count} Phase A channels with multi-quality / light servers")
+                print(f"  [+] Enriched {enriched_count} Phase A channels with multi-quality / alternate-host backups")
 
             for cat_k in deficient_cats:
                 max_cap = MAX_PER_CATEGORY_BY_CAT.get(cat_k, DEFAULT_MAX_PER_CATEGORY)
@@ -2068,6 +2688,17 @@ def main():
                     added_g += 1
                 print(f"  [+] Phase B added {added_g} verified live channels to {cat_k} -> total {len(built_by_cat[cat_k])}")
 
+    # ------------------------------------------------------------------
+    # PHASE C: DOMAIN OUTAGE GUARD + GRACE WINDOW + ORDER LOCK + EXTRA SERVERS
+    # ------------------------------------------------------------------
+    built_by_cat, updated_health, res_stats = apply_resilience_and_order_lock(
+        built_by_cat, existing_cfg, health_cfg, pinned_by_cat
+    )
+
+    injected_extra = apply_extra_servers_from_custom(built_by_cat, extra_servers_cfg)
+    if injected_extra:
+        print(f"  [+] Injected {injected_extra} custom backup server(s) from custom_channels.json")
+
     prev_cats_by_name = {
         c.get("category", ""): c for c in (existing_cfg.get("categories") or []) if isinstance(c, dict)
     }
@@ -2079,9 +2710,13 @@ def main():
         chs = built_by_cat[cat_k]
         if not chs and cat_display in prev_cats_by_name:
             prev_cat = prev_cats_by_name[cat_display]
-            print(f"  [!] {cat_display}: 0 channels -> keeping previous snapshot!")
-            final_categories.append(prev_cat)
-            total_channels += len(prev_cat.get("channels") or [])
+            clean_prev = [c for c in (prev_cat.get("channels") or []) if not is_channel_obj_blocked(c)]
+            print(f"  [!] {cat_display}: 0 channels -> keeping previous snapshot ({len(clean_prev)})!")
+            final_categories.append({
+                "category": cat_display,
+                "channels": clean_prev,
+            })
+            total_channels += len(clean_prev)
         else:
             print(f"  [FINAL] {cat_display}: {len(chs)} verified channels")
             final_categories.append({
@@ -2104,6 +2739,10 @@ def main():
         json.dumps(output, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
+    HEALTH_JSON_PATH.write_text(
+        json.dumps(updated_health, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
 
     elapsed = time.monotonic() - t_start
     print("-" * 76)
@@ -2116,8 +2755,13 @@ def main():
             for s in ch.get("servers", [])
         ) or len(ch.get("servers", [])) > 1
     )
-    print(f"[ABR-STATS] Unlocked ABR parents: {abr_unlocked_count} | Multi-quality / weak-net friendly channels: {multi_q_channels} / {total_channels}")
-    print(f"[DONE] Saved {CHANNELS_JSON_PATH.name} with {total_channels} verified channels across {len(final_categories)} categories in {elapsed:.1f}s.")
+    print(
+        f"[v5.2 STATS] ABR Unlocked: {abr_unlocked_count} | DRM Rejected: {drm_rejected_count} | "
+        f"Outage Guard Saved: {res_stats['outage_restored']} | Grace Saved: {res_stats['grace_restored']} | "
+        f"Order-Locked Cats: {res_stats['order_locked_cats']}/7"
+    )
+    print(f"[ABR-STATS] Multi-quality / weak-net friendly channels: {multi_q_channels} / {total_channels}")
+    print(f"[DONE] Saved {CHANNELS_JSON_PATH.name} + {HEALTH_JSON_PATH.name} ({total_channels} channels across {len(final_categories)} categories) in {elapsed:.1f}s.")
 
 
 if __name__ == "__main__":
