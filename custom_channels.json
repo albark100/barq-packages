@@ -1,5 +1,15 @@
 {
-  "_note": "ضع هنا المباريات اليومية أو أي قنوات خاصة تريد تثبيتها دائماً في أعلى أي قسم — لن يحذفها التحديث اليومي أبداً.",
+  "_note": "ضع هنا المباريات اليومية أو القنوات المثبتة أو سيرفرات إضافية لأي قناة (extra_servers) — لن يحذفها التحديث التلقائي أبداً.",
+  "_extra_servers_example": {
+    "beIN Sports 1": [
+      {
+        "label": "سيرفر بديل 480p",
+        "url": "https://example.com/live/bein1_480p.m3u8",
+        "type": "auto",
+        "position": "last"
+      }
+    ]
+  },
   "matches": [],
   "pinned_channels": {
     "kids": [],
@@ -7,6 +17,8 @@
     "religious": [],
     "sports": [],
     "movies": [],
-    "documentary": []
-  }
+    "documentary": [],
+    "variety": []
+  },
+  "extra_servers": {}
 }
