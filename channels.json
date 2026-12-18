@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18 06:32 UTC",
+  "updated_at": "2026-12-18 12:30 UTC",
   "matches": [],
   "categories": [
     {
@@ -20,8 +20,8 @@
               "type": "youtube"
             },
             {
-              "label": "باقة 2 (92 د)",
-              "url": "https://www.youtube.com/watch?v=VdgdDQjMl1w",
+              "label": "باقة 2 (48 د)",
+              "url": "https://www.youtube.com/watch?v=ZK3TzgcgTHQ",
               "type": "youtube"
             }
           ]
@@ -32,17 +32,17 @@
           "servers": [
             {
               "label": "باقة 1 (48 د)",
-              "url": "https://www.youtube.com/watch?v=ZK3TzgcgTHQ",
+              "url": "https://www.youtube.com/watch?v=EmSa43Juh64",
               "type": "youtube"
             },
             {
-              "label": "باقة 2 (117 د)",
-              "url": "https://www.youtube.com/watch?v=BxY3OqwR6m0",
+              "label": "بث مباشر",
+              "url": "https://www.youtube.com/watch?v=JQ7mRtfj02I",
               "type": "youtube"
             },
             {
-              "label": "باقة 3 (67 د)",
-              "url": "https://www.youtube.com/watch?v=-I1HKh7ylqI",
+              "label": "بث مباشر (2)",
+              "url": "https://www.youtube.com/watch?v=Kjki7UzZquk",
               "type": "youtube"
             }
           ]
@@ -58,8 +58,8 @@
               "referer": "https://spacetoon.com"
             },
             {
-              "label": "باقة 1 (685 د)",
-              "url": "https://www.youtube.com/watch?v=FlHDvc-Julg",
+              "label": "باقة 1 (710 د)",
+              "url": "https://www.youtube.com/watch?v=HQvHy3fcmS0",
               "type": "youtube"
             },
             {
@@ -75,18 +75,18 @@
           "group": "أناشيد",
           "servers": [
             {
-              "label": "باقة 1 (90 د)",
-              "url": "https://www.youtube.com/watch?v=Rc3Gxf837vQ",
-              "type": "youtube"
-            },
-            {
-              "label": "باقة 2 (60 د)",
+              "label": "باقة 1 (60 د)",
               "url": "https://www.youtube.com/watch?v=DpdTSKDTXvk",
               "type": "youtube"
             },
             {
-              "label": "باقة 3 (64 د)",
-              "url": "https://www.youtube.com/watch?v=JSA5bZ_tQV4",
+              "label": "باقة 2 (303 د)",
+              "url": "https://www.youtube.com/watch?v=FrRQFdeZ8Us",
+              "type": "youtube"
+            },
+            {
+              "label": "باقة 3 (16 د)",
+              "url": "https://www.youtube.com/watch?v=Z4_EvlHakTk",
               "type": "youtube"
             }
           ]
@@ -209,8 +209,8 @@
               "type": "youtube"
             },
             {
-              "label": "باقة 3 (65 د)",
-              "url": "https://www.youtube.com/watch?v=0q8cJc4rOTA",
+              "label": "باقة 3 (64 د)",
+              "url": "https://www.youtube.com/watch?v=APPWIw3uKE0",
               "type": "youtube"
             }
           ]
@@ -220,18 +220,18 @@
           "group": "أناشيد",
           "servers": [
             {
-              "label": "باقة 1 (29 د)",
+              "label": "باقة 1 (30 د)",
+              "url": "https://www.youtube.com/watch?v=6PYFMr-adB8",
+              "type": "youtube"
+            },
+            {
+              "label": "باقة 2 (29 د)",
               "url": "https://www.youtube.com/watch?v=cwlWE3G_LjQ",
               "type": "youtube"
             },
             {
-              "label": "باقة 2 (19 د)",
-              "url": "https://www.youtube.com/watch?v=cFOkHRlpZ2Q",
-              "type": "youtube"
-            },
-            {
-              "label": "باقة 3 (159 د)",
-              "url": "https://www.youtube.com/watch?v=lj3t7dCP8UM",
+              "label": "باقة 3 (83 د)",
+              "url": "https://www.youtube.com/watch?v=Pm6jmkV2AWs",
               "type": "youtube"
             }
           ]
@@ -246,13 +246,13 @@
               "type": "youtube"
             },
             {
-              "label": "باقة 2 (72 د)",
-              "url": "https://www.youtube.com/watch?v=l90IBX0wqOE",
+              "label": "باقة 2 (189 د)",
+              "url": "https://www.youtube.com/watch?v=3kdXs4z13zU",
               "type": "youtube"
             },
             {
-              "label": "باقة 3 (61 د)",
-              "url": "https://www.youtube.com/watch?v=gZu2WffYBmo",
+              "label": "باقة 3 (122 د)",
+              "url": "https://www.youtube.com/watch?v=_ooKHovDab4",
               "type": "youtube"
             }
           ]
@@ -267,13 +267,13 @@
               "type": "youtube"
             },
             {
-              "label": "باقة 1 (441 د)",
-              "url": "https://www.youtube.com/watch?v=4SaxGjZlVKk",
+              "label": "باقة 1 (349 د)",
+              "url": "https://www.youtube.com/watch?v=lNCylFQXeog",
               "type": "youtube"
             },
             {
-              "label": "باقة 2 (714 د)",
-              "url": "https://www.youtube.com/watch?v=A4EkfUWOT4Y",
+              "label": "باقة 2 (142 د)",
+              "url": "https://www.youtube.com/watch?v=xXZS77Dm_w4",
               "type": "youtube"
             }
           ]
@@ -288,13 +288,13 @@
               "type": "youtube"
             },
             {
-              "label": "باقة 2 (70 د)",
-              "url": "https://www.youtube.com/watch?v=RhYAZsNYrW4",
+              "label": "باقة 2 (72 د)",
+              "url": "https://www.youtube.com/watch?v=zcx8fDG2DjM",
               "type": "youtube"
             },
             {
-              "label": "باقة 3 (68 د)",
-              "url": "https://www.youtube.com/watch?v=FurzMF0L6QI",
+              "label": "باقة 3 (70 د)",
+              "url": "https://www.youtube.com/watch?v=RhYAZsNYrW4",
               "type": "youtube"
             }
           ]
@@ -337,6 +337,11 @@
           "group": "كرتون",
           "servers": [
             {
+              "label": "بث مباشر",
+              "url": "https://www.youtube.com/watch?v=S_6wjcgw1mk",
+              "type": "youtube"
+            },
+            {
               "label": "باقة 1 (206 د)",
               "url": "https://www.youtube.com/watch?v=himl3TJ3Hiw",
               "type": "youtube"
@@ -344,11 +349,6 @@
             {
               "label": "باقة 2 (672 د)",
               "url": "https://www.youtube.com/watch?v=uwczLG2mFzg",
-              "type": "youtube"
-            },
-            {
-              "label": "باقة 3 (693 د)",
-              "url": "https://www.youtube.com/watch?v=wRycptgEH7s",
               "type": "youtube"
             }
           ]
@@ -380,18 +380,18 @@
           "group": "كرتون",
           "servers": [
             {
-              "label": "باقة 1 (121 د)",
+              "label": "باقة 1 (126 د)",
+              "url": "https://www.youtube.com/watch?v=WT0rfHMsTEY",
+              "type": "youtube"
+            },
+            {
+              "label": "باقة 2 (125 د)",
+              "url": "https://www.youtube.com/watch?v=4cCn7EyN6DA",
+              "type": "youtube"
+            },
+            {
+              "label": "باقة 3 (121 د)",
               "url": "https://www.youtube.com/watch?v=lVZsKA_phWA",
-              "type": "youtube"
-            },
-            {
-              "label": "باقة 2 (60 د)",
-              "url": "https://www.youtube.com/watch?v=S_1jnYp4HbU",
-              "type": "youtube"
-            },
-            {
-              "label": "باقة 3 (59 د)",
-              "url": "https://www.youtube.com/watch?v=gw359uP_vhQ",
               "type": "youtube"
             }
           ]
@@ -401,18 +401,18 @@
           "group": "كرتون",
           "servers": [
             {
-              "label": "باقة 1 (21 د)",
+              "label": "باقة 1 (91 د)",
+              "url": "https://www.youtube.com/watch?v=vSyTnn__yE8",
+              "type": "youtube"
+            },
+            {
+              "label": "باقة 2 (21 د)",
               "url": "https://www.youtube.com/watch?v=jEcS7xBIFQ4",
               "type": "youtube"
             },
             {
-              "label": "باقة 2 (17 د)",
+              "label": "باقة 3 (17 د)",
               "url": "https://www.youtube.com/watch?v=Hbm65r3woo0",
-              "type": "youtube"
-            },
-            {
-              "label": "باقة 3 (301 د)",
-              "url": "https://www.youtube.com/watch?v=o-ndxVOgD-Q",
               "type": "youtube"
             }
           ]
@@ -432,8 +432,8 @@
               "type": "youtube"
             },
             {
-              "label": "باقة 2 (70 د)",
-              "url": "https://www.youtube.com/watch?v=4YsCHW8B90g",
+              "label": "باقة 2 (89 د)",
+              "url": "https://www.youtube.com/watch?v=QX7zEtMMGIk",
               "type": "youtube"
             }
           ],
@@ -444,18 +444,18 @@
           "group": "كرتون",
           "servers": [
             {
-              "label": "باقة 1 (61 د)",
-              "url": "https://www.youtube.com/watch?v=e9naUf635DY",
-              "type": "youtube"
-            },
-            {
-              "label": "باقة 2 (63 د)",
+              "label": "باقة 1 (63 د)",
               "url": "https://www.youtube.com/watch?v=2T9gJRfEkcA",
               "type": "youtube"
             },
             {
-              "label": "باقة 3 (20 د)",
-              "url": "https://www.youtube.com/watch?v=_0YbpNc-vOA",
+              "label": "باقة 2 (61 د)",
+              "url": "https://www.youtube.com/watch?v=e9naUf635DY",
+              "type": "youtube"
+            },
+            {
+              "label": "باقة 3 (60 د)",
+              "url": "https://www.youtube.com/watch?v=cmctc0hzBS8",
               "type": "youtube"
             }
           ]
@@ -851,12 +851,12 @@
           "servers": [
             {
               "label": "متعدد (240-1080p)",
-              "url": "https://live-hls-apps-ajm2-fa.getaj.net/AJM2/index.m3u8",
+              "url": "https://live-hls-apps-ajm24-fa.getaj.net/AJM24/index.m3u8",
               "type": "auto"
             },
             {
               "label": "متعدد (240-1080p) (2)",
-              "url": "https://live-hls-apps-ajm24-fa.getaj.net/AJM24/index.m3u8",
+              "url": "https://live-hls-apps-ajm2-fa.getaj.net/AJM2/index.m3u8",
               "type": "auto"
             },
             {
@@ -1076,7 +1076,7 @@
           "group": "أخبار عربية",
           "servers": [
             {
-              "label": "576p خفيف",
+              "label": "متعدد (240-540p)",
               "url": "https://mdnlv.cdn.octivid.com/almdn/smil:mpegts.stream.smil/playlist.m3u8",
               "type": "auto"
             }
@@ -1262,18 +1262,6 @@
           "logo": "https://i.imgur.com/8m8gy0n.png"
         },
         {
-          "name": "ABC News Live",
-          "group": "أخبار عربية",
-          "servers": [
-            {
-              "label": "متعدد (5 جودات)",
-              "url": "https://jmp2.uk/plu-6508be683a0d700008c534e4.m3u8",
-              "type": "auto"
-            }
-          ],
-          "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png"
-        },
-        {
           "name": "Kurdsat News",
           "group": "أخبار عربية",
           "servers": [
@@ -1418,18 +1406,6 @@
           "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/TRT_World.svg/960px-TRT_World.svg.png"
         },
         {
-          "name": "Rudaw TV",
-          "group": "أخبار عربية",
-          "servers": [
-            {
-              "label": "متعدد (576-1080p)",
-              "url": "https://hlspackager.akamaized.net/live/DB/RUDAW/HLS/RUDAW.m3u8",
-              "type": "auto"
-            }
-          ],
-          "logo": "https://i.imgur.com/Zo3IWOn.png"
-        },
-        {
           "name": "News of the World Arabic",
           "group": "أخبار عربية",
           "servers": [
@@ -1442,42 +1418,6 @@
           "logo": "https://i.imgur.com/MfyRQCs.png"
         },
         {
-          "name": "Arirang UN",
-          "group": "أخبار عربية",
-          "servers": [
-            {
-              "label": "متعدد (360-1080p)",
-              "url": "https://amdlive-ch02-ctnd-com.akamaized.net/arirang_2ch/smil:arirang_2ch.smil/playlist.m3u8",
-              "type": "auto"
-            }
-          ],
-          "logo": "https://i.imgur.com/Jdy3WNm.png"
-        },
-        {
-          "name": "Medi1TV Arabic",
-          "group": "أخبار عربية",
-          "servers": [
-            {
-              "label": "متعدد (240-1080p)",
-              "url": "https://cdn.live.easybroadcast.io/abr_corp/83_medi1tv-arabic_g90v4ec/playlist.m3u8",
-              "type": "auto"
-            }
-          ],
-          "logo": "https://i.imgur.com/3YsZPY6.jpeg"
-        },
-        {
-          "name": "Medi1TV Maghreb",
-          "group": "أخبار عربية",
-          "servers": [
-            {
-              "label": "متعدد (240-1080p)",
-              "url": "https://cdn.live.easybroadcast.io/abr_corp/83_medi1tv-maghreb_jnbspmg/playlist.m3u8",
-              "type": "auto"
-            }
-          ],
-          "logo": "https://i.imgur.com/F5OFQsp.jpeg"
-        },
-        {
           "name": "إكسترا نيوز",
           "group": "أخبار عربية",
           "servers": [
@@ -1488,6 +1428,66 @@
             }
           ],
           "logo": "https://i.imgur.com/9HREF7o.png"
+        },
+        {
+          "name": "قناة بلقيس",
+          "group": "أخبار يمنية",
+          "servers": [
+            {
+              "label": "يوتيوب مباشر",
+              "url": "https://www.youtube.com/watch?v=au8t81S0tag",
+              "type": "youtube"
+            }
+          ]
+        },
+        {
+          "name": "Red TV Lebanon",
+          "group": "أخبار عربية",
+          "servers": [
+            {
+              "label": "متعدد (240-1080p)",
+              "url": "https://live.kwikmotion.com/redtvlive/redtv.smil/playlist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/bWwY885.png"
+        },
+        {
+          "name": "Euronews Italian",
+          "group": "أخبار عربية",
+          "servers": [
+            {
+              "label": "متعدد (240-720p)",
+              "url": "https://acb6ca89.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmxheHhUVi1ldV9FdXJvbmV3c0l0YWxpYW5vX0hMUw/playlist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/8t9mdg9.png"
+        },
+        {
+          "name": "Euronews French",
+          "group": "أخبار عربية",
+          "servers": [
+            {
+              "label": "متعدد (240-720p)",
+              "url": "https://2f6c5bf4.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmxheHhUVi1ldV9FdXJvbmV3c0ZyYW5jYWlzX0hMUw/playlist.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/8t9mdg9.png"
+        },
+        {
+          "name": "Anwar TV2",
+          "group": "أخبار عربية",
+          "servers": [
+            {
+              "label": "1080p ثابت",
+              "url": "https://cloud.odysee.live/content/f92670235a1ce2bce4cf77671cc4dcc2188baa1d/master.m3u8",
+              "type": "auto",
+              "referer": "https://odysee.com/"
+            }
+          ],
+          "logo": "https://i.imgur.com/yHZXPcn.png"
         }
       ]
     },
@@ -1505,12 +1505,12 @@
             },
             {
               "label": "بث مباشر",
-              "url": "https://www.youtube.com/watch?v=9DfKN16If6E",
+              "url": "https://www.youtube.com/watch?v=4NVr1TqAAP0",
               "type": "youtube"
             },
             {
               "label": "بث مباشر (2)",
-              "url": "https://www.youtube.com/watch?v=IsJTAdC3-Jw",
+              "url": "https://www.youtube.com/watch?v=9DfKN16If6E",
               "type": "youtube"
             }
           ],
@@ -1521,22 +1521,21 @@
           "group": "قرآن كريم",
           "servers": [
             {
-              "label": "متعدد (360-1080p)",
-              "url": "https://m3u8-byte.alwaysdata.net/live/6.m3u8",
-              "type": "auto"
-            },
-            {
               "label": "بث مباشر",
-              "url": "https://www.youtube.com/watch?v=N49rpEA5DiQ",
+              "url": "https://www.youtube.com/watch?v=lsOqkXH9reI",
               "type": "youtube"
             },
             {
               "label": "بث مباشر (2)",
+              "url": "https://www.youtube.com/watch?v=-UVmAbDKPvs",
+              "type": "youtube"
+            },
+            {
+              "label": "بث مباشر (3)",
               "url": "https://www.youtube.com/watch?v=y2gaAYqPJEc",
               "type": "youtube"
             }
-          ],
-          "logo": "https://aloula.faulio.com/storage/mediagallery/33/92/fullhd_879e557011826f507a045b4e0b4c3b57ba93edae.png"
+          ]
         },
         {
           "name": "تلاوات مشاري العفاسي",
@@ -1548,13 +1547,13 @@
               "type": "youtube"
             },
             {
-              "label": "تلاوة 1 (639 د)",
-              "url": "https://www.youtube.com/watch?v=C3v5ScU6ufM",
+              "label": "تلاوة 1 (179 د)",
+              "url": "https://www.youtube.com/watch?v=PYzKxXZV3Ew",
               "type": "youtube"
             },
             {
               "label": "تلاوة 2 (639 د)",
-              "url": "https://www.youtube.com/watch?v=43e1RYSZQ04",
+              "url": "https://www.youtube.com/watch?v=C3v5ScU6ufM",
               "type": "youtube"
             }
           ]
@@ -1574,8 +1573,8 @@
               "type": "youtube"
             },
             {
-              "label": "تلاوة 3 (37 د)",
-              "url": "https://www.youtube.com/watch?v=ueXPLcgT948",
+              "label": "تلاوة 3 (1356 د)",
+              "url": "https://www.youtube.com/watch?v=0SILdb7gS-8",
               "type": "youtube"
             }
           ]
@@ -1585,8 +1584,8 @@
           "group": "تلاوات متواصلة",
           "servers": [
             {
-              "label": "تلاوة 1 (595 د)",
-              "url": "https://www.youtube.com/watch?v=jtYUXmt7d44",
+              "label": "تلاوة 1 (715 د)",
+              "url": "https://www.youtube.com/watch?v=w6oVv06qlNU",
               "type": "youtube"
             },
             {
@@ -1595,8 +1594,8 @@
               "type": "youtube"
             },
             {
-              "label": "تلاوة 3 (715 د)",
-              "url": "https://www.youtube.com/watch?v=w6oVv06qlNU",
+              "label": "تلاوة 3 (714 د)",
+              "url": "https://www.youtube.com/watch?v=Tn5fbNeEmSY",
               "type": "youtube"
             }
           ]
@@ -1611,8 +1610,8 @@
               "type": "youtube"
             },
             {
-              "label": "تلاوة 1 (599 د)",
-              "url": "https://www.youtube.com/watch?v=HJEZFRiozsg",
+              "label": "تلاوة 1 (512 د)",
+              "url": "https://www.youtube.com/watch?v=KBl9f2MLIdU",
               "type": "youtube"
             },
             {
@@ -1628,17 +1627,17 @@
           "servers": [
             {
               "label": "بث مباشر",
+              "url": "https://www.youtube.com/watch?v=sOT_zwtdQdw",
+              "type": "youtube"
+            },
+            {
+              "label": "بث مباشر (2)",
               "url": "https://www.youtube.com/watch?v=jR3cneHjwkc",
               "type": "youtube"
             },
             {
-              "label": "تلاوة 1 (63 د)",
-              "url": "https://www.youtube.com/watch?v=B9E58Y0Cc-4",
-              "type": "youtube"
-            },
-            {
-              "label": "تلاوة 2 (714 د)",
-              "url": "https://www.youtube.com/watch?v=OKRa0FxHL9Q",
+              "label": "تلاوة 1 (580 د)",
+              "url": "https://www.youtube.com/watch?v=GQFQwg7KjVo",
               "type": "youtube"
             }
           ]
@@ -1665,17 +1664,17 @@
           "group": "تلاوات متواصلة",
           "servers": [
             {
-              "label": "تلاوة 1 (260 د)",
-              "url": "https://www.youtube.com/watch?v=tDp3ck_SrbE",
-              "type": "youtube"
-            },
-            {
-              "label": "تلاوة 2 (43 د)",
-              "url": "https://www.youtube.com/watch?v=u5eUZsNtjsU",
+              "label": "تلاوة 1 (235 د)",
+              "url": "https://www.youtube.com/watch?v=VUFFDNBxnrQ",
               "type": "youtube"
             },
             {
               "label": "بث مباشر",
+              "url": "https://www.youtube.com/watch?v=9lH-EOMYQsA",
+              "type": "youtube"
+            },
+            {
+              "label": "بث مباشر (2)",
               "url": "https://www.youtube.com/watch?v=gCVWIF56FuM",
               "type": "youtube"
             }
@@ -1691,13 +1690,13 @@
               "type": "youtube"
             },
             {
-              "label": "تلاوة 2 (377 د)",
-              "url": "https://www.youtube.com/watch?v=4OEYiG8BDn8",
+              "label": "تلاوة 2 (125 د)",
+              "url": "https://www.youtube.com/watch?v=Nd4E7Yd2odw",
               "type": "youtube"
             },
             {
-              "label": "تلاوة 3 (135 د)",
-              "url": "https://www.youtube.com/watch?v=LtS_r9tIRJw",
+              "label": "تلاوة 3 (789 د)",
+              "url": "https://www.youtube.com/watch?v=p2-fzkeqCjw",
               "type": "youtube"
             }
           ]
@@ -1771,8 +1770,8 @@
               "type": "youtube"
             },
             {
-              "label": "تلاوة 3 (121 د)",
-              "url": "https://www.youtube.com/watch?v=-iw0mwhSgCA",
+              "label": "تلاوة 3 (715 د)",
+              "url": "https://www.youtube.com/watch?v=oicortXgw3Y",
               "type": "youtube"
             }
           ]
@@ -1806,11 +1805,6 @@
           "servers": [
             {
               "label": "متعدد (360-1080p)",
-              "url": "https://dzkyvlfyge.erbvr.com/PeaceTvEnglish/index.m3u8",
-              "type": "auto"
-            },
-            {
-              "label": "متعدد (360-1080p) (2)",
               "url": "https://dzkyvlfyge.erbvr.com/PeaceTvChinese/index.m3u8",
               "type": "auto"
             }
@@ -2250,7 +2244,7 @@
           "servers": [
             {
               "label": "HD 720p",
-              "url": "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_xtra_5_hd/index.m3u8",
+              "url": "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_xtra_6_hd/index.m3u8",
               "type": "auto"
             },
             {
@@ -2349,12 +2343,12 @@
           "servers": [
             {
               "label": "متعدد (240-1080p)",
-              "url": "https://kwtspta.cdn.mangomolo.com/sp/smil:sp.stream.smil/chunklist.m3u8",
+              "url": "https://kwtsplta.cdn.mangomolo.com/spl/smil:spl.stream.smil/chunklist.m3u8",
               "type": "auto"
             },
             {
               "label": "متعدد (240-1080p) (2)",
-              "url": "https://kwtsplta.cdn.mangomolo.com/spl/smil:spl.stream.smil/master.m3u8",
+              "url": "https://kwtspta.cdn.mangomolo.com/sp/smil:sp.stream.smil/chunklist.m3u8",
               "type": "auto"
             }
           ],
@@ -2927,17 +2921,17 @@
           "servers": [
             {
               "label": "متعدد (288-1080p)",
-              "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr/956eac069c78a35d47245db6cdbb1575/index.m3u8",
-              "type": "auto"
-            },
-            {
-              "label": "متعدد (288-1080p) (2)",
               "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-2/754931856515075b0aabf0e583495c68/index.m3u8",
               "type": "auto"
             },
             {
-              "label": "متعدد (288-1080p) (3)",
+              "label": "متعدد (288-1080p) (2)",
               "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-drama/567b703c19ede6598222de81b0e4508b/index.m3u8",
+              "type": "auto"
+            },
+            {
+              "label": "متعدد (288-1080p) (3)",
+              "url": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr/956eac069c78a35d47245db6cdbb1575/index.m3u8",
               "type": "auto"
             }
           ],
@@ -3038,12 +3032,12 @@
           "servers": [
             {
               "label": "متعدد (240-1080p)",
-              "url": "https://partwota.cdn.mgmlcdn.com/omlive/smil:omlive.stream.smil/chunklist.m3u8",
+              "url": "https://partwota.cdn.mgmlcdn.com/omcultural/smil:omcultural.stream.smil/chunklist.m3u8",
               "type": "auto"
             },
             {
               "label": "متعدد (240-1080p) (2)",
-              "url": "https://partwota.cdn.mgmlcdn.com/omcultural/smil:omcultural.stream.smil/chunklist.m3u8",
+              "url": "https://partwota.cdn.mgmlcdn.com/omlive/smil:omlive.stream.smil/chunklist.m3u8",
               "type": "auto"
             },
             {
@@ -3458,53 +3452,17 @@
           "logo": "https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/kitay/picon.png"
         },
         {
-          "name": "Jordan Drama",
-          "group": "أفلام ومسلسلات",
-          "servers": [
-            {
-              "label": "متعدد (360-720p)",
-              "url": "https://playlist.fasttvcdn.com/pl/cc0blorawy1ibohhrupraa/Drama/playlist.m3u8",
-              "type": "auto"
-            }
-          ],
-          "logo": "https://i.imgur.com/gvIAEsJ.png"
-        },
-        {
-          "name": "ANTENNA Disaster Movies",
-          "group": "أفلام ومسلسلات",
-          "servers": [
-            {
-              "label": "البث الرئيسي",
-              "url": "https://live.antenna-tv.com/katastrofy/index.m3u8",
-              "type": "auto"
-            }
-          ],
-          "logo": "https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/katastrofy/picon.png"
-        },
-        {
-          "name": "ANTENNA New Releases",
-          "group": "أفلام ومسلسلات",
-          "servers": [
-            {
-              "label": "البث الرئيسي",
-              "url": "https://live.antenna-tv.com/novinki/index.m3u8",
-              "type": "auto"
-            }
-          ],
-          "logo": "https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/novinki/picon.png"
-        },
-        {
           "name": "CBC دراما / عامة",
           "group": "مسلسلات",
           "servers": [
             {
               "label": "HD 720p",
-              "url": "http://edge01.cdn.omxx.net/live/ar/eg/cbc/cbc_sofra/index.m3u8",
+              "url": "http://edge01.cdn.omxx.net/live/ar/eg/cbc/cbc_drama/index.m3u8",
               "type": "auto"
             },
             {
               "label": "HD 720p (2)",
-              "url": "http://edge01.cdn.omxx.net/live/ar/eg/cbc/cbc_drama/index.m3u8",
+              "url": "http://edge01.cdn.omxx.net/live/ar/eg/cbc/cbc_sofra/index.m3u8",
               "type": "auto"
             },
             {
@@ -3514,6 +3472,42 @@
             }
           ],
           "logo": "https://i.imgur.com/8apNaLP.png"
+        },
+        {
+          "name": "ANTENNA 80s Movies",
+          "group": "أفلام ومسلسلات",
+          "servers": [
+            {
+              "label": "البث الرئيسي",
+              "url": "https://live.antenna-tv.com/80s/index.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/80s/picon.png"
+        },
+        {
+          "name": "ANTENNA History Movies",
+          "group": "أفلام ومسلسلات",
+          "servers": [
+            {
+              "label": "البث الرئيسي",
+              "url": "https://live.antenna-tv.com/istoriya/index.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/istoriya/picon.png"
+        },
+        {
+          "name": "ANTENNA German Cinema",
+          "group": "أفلام ومسلسلات",
+          "servers": [
+            {
+              "label": "البث الرئيسي",
+              "url": "https://live.antenna-tv.com/nemeckoe/index.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/nemeckoe/picon.png"
         }
       ]
     },
@@ -3535,8 +3529,8 @@
               "type": "youtube"
             },
             {
-              "label": "بث مباشر (3)",
-              "url": "https://www.youtube.com/watch?v=N8xxOD0nT1Y",
+              "label": "وثائقي 1 (82 د)",
+              "url": "https://www.youtube.com/watch?v=lWcSRzyByms",
               "type": "youtube"
             }
           ]
@@ -3568,18 +3562,18 @@
           "group": "وثائقيات",
           "servers": [
             {
-              "label": "وثائقي 1 (44 د)",
-              "url": "https://www.youtube.com/watch?v=b2A62ZCYHgU",
+              "label": "وثائقي 1 (45 د)",
+              "url": "https://www.youtube.com/watch?v=M3A0CgpHvPg",
               "type": "youtube"
             },
             {
               "label": "وثائقي 2 (44 د)",
-              "url": "https://www.youtube.com/watch?v=kgIu2rRADDQ",
+              "url": "https://www.youtube.com/watch?v=449ZceENVt0",
               "type": "youtube"
             },
             {
               "label": "وثائقي 3 (44 د)",
-              "url": "https://www.youtube.com/watch?v=5tirDY7XW8U",
+              "url": "https://www.youtube.com/watch?v=qdnhFqq2rCY",
               "type": "youtube"
             }
           ]
@@ -3589,18 +3583,18 @@
           "group": "وثائقيات",
           "servers": [
             {
-              "label": "وثائقي 1 (85 د)",
-              "url": "https://www.youtube.com/watch?v=h3ibgrYIhMk",
+              "label": "بث مباشر",
+              "url": "https://www.youtube.com/watch?v=AGkp2AL8e7o",
               "type": "youtube"
             },
             {
-              "label": "وثائقي 2 (51 د)",
-              "url": "https://www.youtube.com/watch?v=RgfIk4HZZcU",
+              "label": "وثائقي 1 (51 د)",
+              "url": "https://www.youtube.com/watch?v=0kks4uoE_3g",
               "type": "youtube"
             },
             {
-              "label": "وثائقي 3 (45 د)",
-              "url": "https://www.youtube.com/watch?v=PgWbGshclUw",
+              "label": "وثائقي 2 (43 د)",
+              "url": "https://www.youtube.com/watch?v=HV9O8YNR-oE",
               "type": "youtube"
             }
           ]
@@ -3620,8 +3614,8 @@
               "type": "youtube"
             },
             {
-              "label": "وثائقي 2 (63 د)",
-              "url": "https://www.youtube.com/watch?v=1gWVCoYAcVs",
+              "label": "وثائقي 2 (72 د)",
+              "url": "https://www.youtube.com/watch?v=ldBgcsfJnU0",
               "type": "youtube"
             }
           ]
@@ -3652,18 +3646,18 @@
           "group": "وثائقيات",
           "servers": [
             {
-              "label": "وثائقي 1 (98 د)",
-              "url": "https://www.youtube.com/watch?v=zhGfv8yfsh0",
+              "label": "وثائقي 1 (67 د)",
+              "url": "https://www.youtube.com/watch?v=DnLTWjRV0UE",
               "type": "youtube"
             },
             {
-              "label": "وثائقي 2 (70 د)",
-              "url": "https://www.youtube.com/watch?v=pmpHOdhswnM",
+              "label": "وثائقي 2 (72 د)",
+              "url": "https://www.youtube.com/watch?v=d8KiBtHkDA0",
               "type": "youtube"
             },
             {
-              "label": "وثائقي 3 (104 د)",
-              "url": "https://www.youtube.com/watch?v=70rSgEAmy74",
+              "label": "وثائقي 3 (65 د)",
+              "url": "https://www.youtube.com/watch?v=OC4E72XIfo8",
               "type": "youtube"
             }
           ]
@@ -3678,13 +3672,13 @@
               "type": "youtube"
             },
             {
-              "label": "وثائقي 2 (26 د)",
-              "url": "https://www.youtube.com/watch?v=Yf8tyCl7a7Y",
+              "label": "وثائقي 2 (210 د)",
+              "url": "https://www.youtube.com/watch?v=vUJBwYZrtrg",
               "type": "youtube"
             },
             {
-              "label": "وثائقي 3 (210 د)",
-              "url": "https://www.youtube.com/watch?v=vUJBwYZrtrg",
+              "label": "وثائقي 3 (138 د)",
+              "url": "https://www.youtube.com/watch?v=Vb5PVblUtgY",
               "type": "youtube"
             }
           ]
@@ -3699,13 +3693,13 @@
               "type": "youtube"
             },
             {
-              "label": "وثائقي 2 (117 د)",
-              "url": "https://www.youtube.com/watch?v=HAkNMbNhY2A",
+              "label": "وثائقي 2 (123 د)",
+              "url": "https://www.youtube.com/watch?v=6KorNO4dp68",
               "type": "youtube"
             },
             {
-              "label": "وثائقي 3 (97 د)",
-              "url": "https://www.youtube.com/watch?v=Ku-3ZVz4kBU",
+              "label": "وثائقي 3 (122 د)",
+              "url": "https://www.youtube.com/watch?v=2Sk814RR__k",
               "type": "youtube"
             }
           ]
@@ -3725,8 +3719,8 @@
               "type": "youtube"
             },
             {
-              "label": "وثائقي 3 (46 د)",
-              "url": "https://www.youtube.com/watch?v=tz5GNMx4YS4",
+              "label": "وثائقي 3 (88 د)",
+              "url": "https://www.youtube.com/watch?v=4EL8omM4ED0",
               "type": "youtube"
             }
           ]
@@ -3926,7 +3920,7 @@
           "group": "وثائقيات وثقافة",
           "servers": [
             {
-              "label": "HD 720p",
+              "label": "1080p ثابت",
               "url": "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_nat_geographic_hd/index.m3u8",
               "type": "auto"
             }
@@ -4504,18 +4498,6 @@
           "logo": "https://radiobozsike.com/img/icons/android-chrome-512x512.png"
         },
         {
-          "name": "Althania",
-          "group": "منوعات عربية",
-          "servers": [
-            {
-              "label": "متعدد (240-1080p)",
-              "url": "https://live.kwikmotion.com/syriatv02live/syriatv02.smil/playlist.m3u8",
-              "type": "auto"
-            }
-          ],
-          "logo": "https://www.althania.tv/themes/custom/althania/assets/images/stv-logo.svg"
-        },
-        {
           "name": "TVGE Internacional",
           "group": "منوعات عربية",
           "servers": [
@@ -4616,7 +4598,7 @@
           "group": "منوعات عربية",
           "servers": [
             {
-              "label": "360p خفيف",
+              "label": "1080p ثابت",
               "url": "http://178.33.224.197:1935/euroindiemusic/euroindiemusic/playlist.m3u8",
               "type": "auto"
             }
@@ -4735,7 +4717,7 @@
           "group": "منوعات عربية",
           "servers": [
             {
-              "label": "HD 720p",
+              "label": "1080p ثابت",
               "url": "http://edge01.cdn.omxx.net/live/ar/ae/osn/tfc/index.m3u8",
               "type": "auto"
             }
@@ -5847,18 +5829,6 @@
           "logo": "https://i.imgur.com/Z7woTe5.png"
         },
         {
-          "name": "El Watania 1 (1080i)",
-          "group": "منوعات عربية",
-          "servers": [
-            {
-              "label": "HD 720p",
-              "url": "https://sw1.tanitweb.net/TunisiaTV/_definst_/watania1/chunklist.m3u8",
-              "type": "auto"
-            }
-          ],
-          "logo": "https://i.imgur.com/gNr2V14.png"
-        },
-        {
           "name": "ANTENNA Hollywood Classics",
           "group": "منوعات عربية",
           "servers": [
@@ -6064,6 +6034,30 @@
             }
           ],
           "logo": "https://www.mtv.com.lb/images/header/mfm-logo.svg"
+        },
+        {
+          "name": "Al-Bawadi TV",
+          "group": "منوعات عربية",
+          "servers": [
+            {
+              "label": "HD 720p",
+              "url": "http://edge01.cdn.omxx.net/live/ar/kw/xx/albawadi/index.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/i3FRml2.png"
+        },
+        {
+          "name": "Alshahed TV",
+          "group": "منوعات عربية",
+          "servers": [
+            {
+              "label": "1080p ثابت",
+              "url": "http://edge01.cdn.omxx.net/live/ar/kw/xx/alshahed/index.m3u8",
+              "type": "auto"
+            }
+          ],
+          "logo": "https://i.imgur.com/aiK384O.png"
         }
       ]
     }
