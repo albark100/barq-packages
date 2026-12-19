@@ -20,7 +20,7 @@ Key Upgrades in v5.2 (100% compatible with Al-Barq Android App v7.25+):
    - Supports `extra_servers` in `custom_channels.json` to inject backup servers directly into any channel.
 6. Channel Health Memory (`channel_health.json`) + Domain Outage Guard + Order Lock:
    - Prevents sudden mass deletion if a major host (e.g. edge01.cdn.omxx.net) hiccups during a run.
-   - 2-run (12-hour) per-channel grace window before dropping temporarily failing channels.
+   - 1-run (6-hour) per-channel grace window before dropping temporarily failing channels.
    - Order Lock preserves exact existing channel order from `channels.json` so channels never jump around.
 """
 
@@ -68,7 +68,7 @@ OEMBED_TIMEOUT = 7
 MAX_WORKERS = 40
 
 # Resilience & Health Memory Configuration
-GRACE_MAX_FAILS = 2               # Survive 2 failed 6-hour runs (12h); drop on 3rd consecutive failure
+GRACE_MAX_FAILS = 1               # Survive 1 failed 6-hour run (6h); drop on 2nd consecutive failure
 DOMAIN_OUTAGE_MIN_CHANNELS = 5    # Trigger domain outage guard for hosts with >= 5 previously healthy channels
 DOMAIN_OUTAGE_FAIL_RATIO = 0.60   # If >= 60% of a host's channels fail simultaneously, treat as temp outage
 ENABLE_ORDER_LOCK = True          # Preserve previous channels.json relative ordering per category
@@ -513,6 +513,9 @@ ELITE_ROSTER = {
     "sports": [
         ("bein_news", "beIN Sports الإخبارية", "رياضة عربية", 1000, r"bein.*news|بي\s*ان.*الإخبارية"),
         ("bein_xtra", "beIN Sports المفتوحة", "رياضة عربية", 990, r"bein.*(?:fta|open|xtra)|بي\s*ان.*المفتوحة"),
+        ("thmanyah_1", "ثمانية 1 (الدوري السعودي)", "دوري روشن", 985, r"thman(?:yah|ya|iya)\s*1\b|ثمانية\s*1|ثمانيه\s*1"),
+        ("thmanyah_2", "ثمانية 2 (الدوري السعودي)", "دوري روشن", 980, r"thman(?:yah|ya|iya)\s*2\b|ثمانية\s*2|ثمانيه\s*2"),
+        ("thmanyah_3", "ثمانية 3 (الدوري السعودي)", "دوري روشن", 975, r"thman(?:yah|ya|iya)\s*3\b|ثمانية\s*3|ثمانيه\s*3"),
         ("alkass_1", "الكأس 1 الرياضية", "رياضة عربية", 970, r"(?:al\s*kass|الكأس|الكاس)\s*(?:one|1)\b"),
         ("alkass_2", "الكأس 2 الرياضية", "رياضة عربية", 960, r"(?:al\s*kass|الكأس|الكاس)\s*(?:two|2)\b"),
         ("alkass_3", "الكأس 3 الرياضية", "رياضة عربية", 950, r"(?:al\s*kass|الكأس|الكاس)\s*(?:three|3)\b"),
@@ -1841,7 +1844,7 @@ def apply_extra_servers_from_custom(built_by_cat, extra_servers_cfg):
 
 
 def apply_resilience_and_order_lock(built_by_cat, existing_cfg, health_cfg, pinned_by_cat):
-    """Apply Domain Outage Guard, Per-Channel Grace Window (12h), and Order Lock.
+    """Apply Domain Outage Guard, Per-Channel Grace Window (6h), and Order Lock.
     Returns (final_built_by_cat, updated_health_cfg, stats_dict).
     """
     now_utc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
@@ -1969,7 +1972,7 @@ def apply_resilience_and_order_lock(built_by_cat, existing_cfg, health_cfg, pinn
                     "guard": "grace",
                 }
             else:
-                # 3rd consecutive failure -> officially dropped
+                # 2nd consecutive failure -> officially dropped
                 pass
 
         combined_by_nk = {}
