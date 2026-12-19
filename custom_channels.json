@@ -15,7 +15,19 @@
     "kids": [],
     "news": [],
     "religious": [],
-    "sports": [],
+    "sports": [
+      {
+        "name": "دوري روشن (منصة ثمانية الرسمية)",
+        "group": "دوري روشن",
+        "servers": [
+          {
+            "label": "البث الرسمي (ثمانية)",
+            "url": "https://app.thmanyah.com/",
+            "type": "web"
+          }
+        ]
+      }
+    ],
     "movies": [],
     "documentary": [],
     "variety": []
