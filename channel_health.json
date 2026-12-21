@@ -1,316 +1,309 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-21 06:54 UTC",
+  "updated_at": "2026-12-21 12:41 UTC",
   "outage_hosts": [
     "edge01.cdn.omxx.net"
   ],
   "channels": {
     "kids:طيورالجنة": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "kids:طيوربيبي": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "kids:سبيستون": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "live-uae-next.spacetoongo.com"
     },
     "kids:كراميش": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "kids:قناةماجد": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "shd-amg-fast.edgenextcdn.net"
     },
     "kids:وناسةأطفال": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "kids:كرتوننتوركبالعربية": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "149.100.11.252:8000"
     },
     "kids:mbc3": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "shd-gcp-live.edgenextcdn.net"
     },
     "kids:كوكيكيدز": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "kids:قناةمرحللأطفال": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "kids:قناةسمسم": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "kids:أسرتناللأطفال": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "kids:بيبيباصبالعربي": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "kids:آدمومشمشللأطفال": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "kids:ملاكيالصغيربالعربي": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "kids:ماشاوالدببالعربي": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "kids:قناةطهللأطفال": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "stream.starmenajo.com"
     },
     "kids:توموجيريكلاسيك": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "kids:سراجالتعليميللأطفال": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "kids:أطفالومواهب": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "5aafcc5de91f1.streamlock.net"
     },
     "kids:قناةهدهدللأطفال": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
-    "kids:amouyazidtv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "kids:cartooncartoons": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "mkstream.servehttp.com:1940"
+      "streak": 21,
+      "host": "cartooncartoons.thatsoretro.com"
     },
     "kids:zoomoo": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "zoomoo-samsungau.amagi.tv"
     },
-    "kids:nickjrarabia": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "kids:amouyazidtv": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
+      "host": "mkstream.servehttp.com:1940"
+    },
+    "kids:afarinbaxcha": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 1,
+      "host": "5dcabf026b188.streamlock.net"
+    },
+    "kids:blippifriends": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 3,
+      "host": "edge02.cdn.omxx.net"
+    },
+    "kids:nicktoonsarabia1080i": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
       "host": "85.237.89.159:3342"
     },
     "kids:nickelodeonarabia1080i": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "85.237.89.159:3342"
     },
-    "kids:nicktoonsarabia1080i": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "kids:nickjrarabia": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "85.237.89.159:3342"
-    },
-    "kids:blippifriends": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 2,
-      "host": "edge02.cdn.omxx.net"
-    },
-    "kids:cartooncartoons": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "cartooncartoons.thatsoretro.com"
     },
     "kids:ducktvhd": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "dash3.antik.sk"
     },
     "kids:antennacartoons": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "live.antenna-tv.com"
-    },
-    "kids:ducktv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 13,
-      "host": "jmp2.uk"
-    },
-    "kids:nickelodeonjunior": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "r.eu.cdn-redge.media"
-    },
-    "kids:animationvideophotowebtv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 6,
-      "host": "direct.animationvideophoto.fr"
     },
     "kids:upinipinchannel": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "ta-sg1.vidinfra.com"
     },
-    "kids:antennaanime": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "kids:animationvideophotowebtv": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "live.antenna-tv.com"
+      "streak": 7,
+      "host": "direct.animationvideophoto.fr"
+    },
+    "kids:nickelodeonjunior": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "r.eu.cdn-redge.media"
+    },
+    "kids:ducktv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 14,
+      "host": "jmp2.uk"
+    },
+    "kids:disneychannelemea": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 1,
+      "host": "5.57.74.130"
     },
     "kids:antennakids": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
+      "host": "live.antenna-tv.com"
+    },
+    "kids:antennaanime": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
       "host": "live.antenna-tv.com"
     },
     "kids:babyfirst": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "cdn.fast.jwp.services"
     },
     "kids:براعم": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "edge01.cdn.omxx.net"
     },
-    "kids:adultswimprimal": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "kids:retrocrush": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 13,
-      "host": "adultswim-vodlive.cdn.turner.com"
+      "streak": 21,
+      "host": "linear-899.frequency.stream"
     },
     "kids:naruto": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "d21vn5eki5qsdi.cloudfront.net"
     },
     "kids:yugioh": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "amg01796-amg01796c19-rakuten-gb-7486.playouts.now.amagi.tv"
     },
-    "kids:retrocrush": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "kids:adultswimprimal": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "linear-899.frequency.stream"
-    },
-    "kids:yugiohenespanol": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 16,
-      "host": "amg01796-amg01796c18-rakuten-es-7491.playouts.now.amagi.tv"
+      "streak": 14,
+      "host": "adultswim-vodlive.cdn.turner.com"
     },
     "kids:gong": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "amg01596-gongnetworks-gong-ono-vh5f2.amagi.tv"
     },
-    "kids:dreamworkschannellatinamericabrazil": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "kids:yugiohenespanol": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
+      "streak": 17,
+      "host": "amg01796-amg01796c18-rakuten-es-7491.playouts.now.amagi.tv"
+    },
+    "kids:dreamworkschannellatinamericabrazil": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
       "host": "cdn-6.nxplay.com.br"
     },
-    "kids:maxanime": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "cdnlive.klicgo.net"
-    },
-    "kids:esportsmaxtv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "cdnlive.klicgo.net"
-    },
     "kids:tl": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
+      "streak": 4,
       "host": "cdn.40mediagroup.com"
     },
-    "kids:botflixtv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "kids:esportsmaxtv": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 1,
-      "host": "hls.botflix.tv"
+      "streak": 4,
+      "host": "cdnlive.klicgo.net"
     },
-    "kids:crunchyroll": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "kids:maxanime": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 1,
-      "host": "jmp2.uk"
-    },
-    "kids:afarinbaxcha": {
-      "last_ok": "2026-12-21 00:38 UTC",
-      "consecutive_fails": 1,
-      "streak": 0,
-      "host": "5dcabf026b188.streamlock.net",
-      "guard": "grace"
+      "streak": 4,
+      "host": "cdnlive.klicgo.net"
     },
     "kids:cartoonitomena": {
       "last_ok": "2026-12-20 12:25 UTC",
@@ -347,312 +340,305 @@
       "host": "edge01.cdn.omxx.net",
       "guard": "domain_outage"
     },
-    "kids:disneychannelemea": {
-      "last_ok": "2026-12-21 00:38 UTC",
-      "consecutive_fails": 1,
-      "streak": 0,
-      "host": "5.57.74.130",
-      "guard": "grace"
-    },
     "news:الجزيرة": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "live-hls-web-aja.getaj.net"
     },
     "news:العربية": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "stream.skynewsarabia.com"
     },
     "news:dwعربية": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "dwamdstream103.akamaized.net"
     },
     "news:الجزيرةمباشر": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "live-hls-apps-ajm2-fa.getaj.net"
+      "streak": 21,
+      "host": "live-hls-apps-ajm24-fa.getaj.net"
     },
     "news:الحدث": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "shd-gcp-live.edgenextcdn.net"
     },
     "news:سكاينيوزعربية": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "live-stream.skynewsarabia.com"
     },
     "news:الشرقللأخبار": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "live-news.asharq.com"
     },
     "news:التلفزيونالعربي": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "live.kwikmotion.com"
     },
     "news:قناةالمهرية": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "starmenajo.com"
     },
     "news:الإخباريةالسعودية": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "shd-gcp-live.edgenextcdn.net"
     },
     "news:فرانس24عربي": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "live.france24.com"
     },
     "news:bbcعربي": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "news:trtعربي": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "news:قناةالغد": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "eazyvwqssi.erbvr.com"
     },
     "news:قناةالمشهد": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "amg30483-amg30483c23-amgplt0794.playout.now3.amagi.tv"
     },
     "news:الميادين": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "mdnlv.cdn.octivid.com"
     },
     "news:cnbcعربية": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "cnbc-live.akamaized.net"
     },
     "news:القاهرةالإخبارية": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "news:تلفزيونسوريا": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "live.kwikmotion.com"
     },
     "news:sahara24صحراء": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "live.saharamedias.net:3317"
     },
-    "news:telesurenglish": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 11,
-      "host": "mblenmain01.telesur.ultrabase.net"
-    },
-    "news:telesurenglishhd": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 8,
-      "host": "mblenmain01.telesur.ultrabase.net"
-    },
-    "news:voiceoflebanon": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "news:anwartv2": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
       "streak": 2,
-      "host": "svs.itworkscdn.net"
-    },
-    "news:anwartv2": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 1,
       "host": "cloud.odysee.live"
     },
-    "news:halabtodaytv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 2,
-      "host": "halabtoday-live.lg.mncdn.com"
-    },
-    "news:redtvlebanon": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 1,
-      "host": "live.kwikmotion.com"
-    },
-    "news:euronewsitalian": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 5,
-      "host": "acb6ca89.wurl.com"
-    },
-    "news:africanewsfrench": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 2,
-      "host": "cdn-euronews.akamaized.net"
-    },
     "news:nowmediatelevisionspanish": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 16,
+      "streak": 17,
       "host": "stream-204968.castr.net"
     },
     "news:cgtn": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 5,
+      "streak": 6,
       "host": "amg00405-rakutentv-cgtn-rakuten-i9tar.amagi.tv"
     },
-    "news:abcnewslive": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "news:nowmediatelevision": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 17,
+      "host": "stream-204968.castr.net"
+    },
+    "news:newsoftheworldarabic": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
       "streak": 7,
-      "host": "jmp2.uk"
+      "host": "live.nowtelly.com"
     },
-    "news:cgtnarabic": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "news:al24news": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "arabic-liveali.cgtn.com"
+      "streak": 21,
+      "host": "cdn.live.easybroadcast.io"
     },
     "news:unwebtv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "cdnapi.kaltura.com"
     },
     "news:euronewsfrench": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 5,
+      "streak": 6,
       "host": "2f6c5bf4.wurl.com"
     },
-    "news:alarabytv2": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "news:telesurenglish": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 12,
+      "host": "mblenmain01.telesur.ultrabase.net"
+    },
+    "news:telesurenglishhd": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 9,
+      "host": "mblenmain01.telesur.ultrabase.net"
+    },
+    "news:dwenglish": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "amg01644-amg01644c1-amgplt0343.playout.now3.amagi.tv"
+    },
+    "news:toiglobal": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 1,
+      "host": "live.sli.ke"
+    },
+    "news:cgtnarabic": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "arabic-liveali.cgtn.com"
+    },
+    "news:euronewsitalian": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 6,
+      "host": "acb6ca89.wurl.com"
+    },
+    "news:unews": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 1,
+      "host": "cdn.catiacast.video"
+    },
+    "news:euronewsgreek": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
       "streak": 3,
-      "host": "live.kwikmotion.com"
-    },
-    "news:nowmediatelevision": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 16,
-      "host": "stream-204968.castr.net"
-    },
-    "news:al24news": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "cdn.live.easybroadcast.io"
-    },
-    "news:kurdistan24": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 1,
-      "host": "hlspackager.akamaized.net"
-    },
-    "news:payamtv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 1,
-      "host": "hlspackager.akamaized.net"
+      "host": "cdn-euronews.akamaized.net"
     },
     "news:24horasspain": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 5,
+      "streak": 6,
       "host": "rtvelivestream.rtve.es"
     },
     "news:ktvnews": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 1,
-      "host": "kwtkbta.cdn.mangomolo.com"
-    },
-    "news:alyaumtv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "hlspackager.akamaized.net"
-    },
-    "news:aljazeeraenglish": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 1,
-      "host": "live-hls-apps-aje-fa.getaj.net"
-    },
-    "news:dwenglish": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "amg01644-amg01644c1-amgplt0343.playout.now3.amagi.tv"
-    },
-    "news:kurdsatnews": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 1,
-      "host": "hlspackager.akamaized.net"
-    },
-    "news:rudawtv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 1,
-      "host": "hlspackager.akamaized.net"
-    },
-    "news:newsoftheworldarabic": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 6,
-      "host": "live.nowtelly.com"
-    },
-    "news:euronewsgreek": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
       "streak": 2,
-      "host": "cdn-euronews.akamaized.net"
+      "host": "kwtkbta.cdn.mangomolo.com"
     },
-    "news:alikhbariasyria": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "185.9.2.18"
-    },
-    "news:arirangun": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "news:alalamnewschannelsyria": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
       "streak": 1,
-      "host": "amdlive-ch02-ctnd-com.akamaized.net"
+      "host": "live2.alalam.ir"
+    },
+    "news:alzargatv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 1,
+      "host": "dark-shape-0af9.maburahma21.workers.dev"
+    },
+    "news:aljazeeraenglish": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 2,
+      "host": "live-hls-apps-aje-fa.getaj.net"
+    },
+    "news:kurdsatnews": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 2,
+      "host": "hlspackager.akamaized.net"
+    },
+    "news:abcnewslive": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 8,
+      "host": "jmp2.uk"
+    },
+    "news:euronewsgerman": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 1,
+      "host": "jmp2.uk"
+    },
+    "news:euronewsenglish": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 1,
+      "host": "jmp2.uk"
+    },
+    "news:alikhbariasyria": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "185.9.2.18"
+    },
+    "news:halabtodaytv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 3,
+      "host": "halabtoday-live.lg.mncdn.com"
+    },
+    "news:medi1tvafrique": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 1,
+      "host": "cdn.live.easybroadcast.io"
+    },
+    "news:kurdistan24": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 2,
+      "host": "hlspackager.akamaized.net"
+    },
+    "news:medi1tvmaghreb": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 1,
+      "host": "cdn.live.easybroadcast.io"
     },
     "news:يمنشباب": {
       "last_ok": "2026-12-20 12:25 UTC",
@@ -668,6 +654,13 @@
       "host": "edge01.cdn.omxx.net",
       "guard": "domain_outage"
     },
+    "news:alarabytv2": {
+      "last_ok": "2026-12-21 06:54 UTC",
+      "consecutive_fails": 1,
+      "streak": 0,
+      "host": "live.kwikmotion.com",
+      "guard": "grace"
+    },
     "news:cnninternationalmena": {
       "last_ok": "2026-12-20 12:25 UTC",
       "consecutive_fails": 0,
@@ -682,27 +675,6 @@
       "host": "edge01.cdn.omxx.net",
       "guard": "domain_outage"
     },
-    "news:euronewsenglish": {
-      "last_ok": "2026-12-21 00:38 UTC",
-      "consecutive_fails": 1,
-      "streak": 0,
-      "host": "jmp2.uk",
-      "guard": "grace"
-    },
-    "news:africanewsenglish": {
-      "last_ok": "2026-12-21 00:38 UTC",
-      "consecutive_fails": 1,
-      "streak": 0,
-      "host": "cdn-euronews.akamaized.net",
-      "guard": "grace"
-    },
-    "news:medi1tvmaghreb": {
-      "last_ok": "2026-12-21 00:38 UTC",
-      "consecutive_fails": 1,
-      "streak": 0,
-      "host": "cdn.live.easybroadcast.io",
-      "guard": "grace"
-    },
     "news:extralive": {
       "last_ok": "2026-12-20 12:25 UTC",
       "consecutive_fails": 0,
@@ -710,619 +682,633 @@
       "host": "edge01.cdn.omxx.net",
       "guard": "domain_outage"
     },
-    "religious:القرآنالكريممكةالمكرمة": {
+    "news:rudawtv": {
       "last_ok": "2026-12-21 06:54 UTC",
+      "consecutive_fails": 1,
+      "streak": 0,
+      "host": "hlspackager.akamaized.net",
+      "guard": "grace"
+    },
+    "news:africanewsfrench": {
+      "last_ok": "2026-12-21 06:54 UTC",
+      "consecutive_fails": 1,
+      "streak": 0,
+      "host": "cdn-euronews.akamaized.net",
+      "guard": "grace"
+    },
+    "news:voiceoflebanon": {
+      "last_ok": "2026-12-21 06:54 UTC",
+      "consecutive_fails": 1,
+      "streak": 0,
+      "host": "svs.itworkscdn.net",
+      "guard": "grace"
+    },
+    "religious:القرآنالكريممكةالمكرمة": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "media2.streambrothers.com:1936"
     },
     "religious:السنةالنبويةالمدينةالمنورة": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "m3u8-byte.alwaysdata.net"
+      "streak": 21,
+      "host": "www.youtube.com"
     },
     "religious:تلاواتمشاريالعفاسي": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "religious:تلاواتماهرالمعيقلي": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "religious:تلاواتعبدالرحمنالسديس": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "religious:تلاواتياسرالدوسري": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "religious:تلاواتمحمدصديقالمنشاوي": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "religious:قناةاقرأ": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "playlist.fasttvcdn.com"
     },
     "religious:تلاواتعبدالباسطعبدالصمد": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "religious:تلاواتناصرالقطامي": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "religious:تلاواتفارسعباد": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "religious:الرقيةالشرعيةالمتواصلة": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "religious:الشارقةللقرآن": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "live.kwikmotion.com"
     },
     "religious:تلاواتمحمودخليلالحصري": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "religious:قناةالإيمان": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
+      "streak": 4,
       "host": "avr.host247.net"
     },
     "religious:قناةزادالعلمية": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "religious:peacetvالإسلامية": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "dzkyvlfyge.erbvr.com"
     },
     "religious:تلاواتالقرآنالكريم": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "qatartv.akamaized.net"
     },
-    "religious:ibntvafrica": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "68.183.41.209:8080"
-    },
-    "religious:ktvalqurain": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "kwtktvaqta.cdn.mangomolo.com"
-    },
-    "religious:alaimmatv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "alaimma.tv"
-    },
     "religious:farmodatv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
+      "streak": 4,
       "host": "avr.host247.net"
     },
-    "religious:alsahattv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "religious:ibntvafrica": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
+      "host": "68.183.41.209:8080"
+    },
+    "religious:alsahattv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
       "host": "assahat.b-cdn.net"
     },
-    "religious:sharjah2": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "religious:alaimmatv": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 9,
-      "host": "svs.itworkscdn.net"
-    },
-    "religious:imamhusseintv3": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "en.imamhossaintv.com"
-    },
-    "religious:beitolabbastvchannel": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "live.beitolabbas.tv"
+      "streak": 21,
+      "host": "alaimma.tv"
     },
     "religious:marjaeyattvenglish": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "livefa.marjaeyattv.com"
-    },
-    "religious:assirattv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "softverse.b-cdn.net"
     },
     "religious:marjaeyattvarabic": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "livefa.marjaeyattv.com"
     },
-    "religious:alabbassiatv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "religious:beitolabbastvchannel": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
+      "host": "live.beitolabbas.tv"
+    },
+    "religious:imamhusseintv6": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "live.imamhossaintv.com"
+    },
+    "religious:assirattv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "softverse.b-cdn.net"
+    },
+    "religious:alabbassiatv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
       "host": "stream.alabbassia.com"
     },
     "religious:alfathsonnahtv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "alfat7-q.com:5443"
     },
-    "religious:amozhgarytv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "app-live.org"
-    },
-    "religious:imamhusseintv5": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "live.al-zahratv.com"
-    },
-    "religious:imamhusseintv6": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "live.imamhossaintv.com"
-    },
     "religious:almaareftv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 17,
+      "streak": 18,
       "host": "bucharest.zeuscdn724.com"
     },
-    "religious:imamhusseintv4": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "religious:amozhgarytv": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "ur.imamhossaintv.com"
+      "streak": 21,
+      "host": "app-live.org"
     },
     "religious:alistiqamatv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "jmc-live.ercdn.net"
     },
-    "religious:imamhusseintv2": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "religious:imamhusseintv5": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 2,
-      "host": "ar.imamhossaintv.com"
+      "streak": 21,
+      "host": "live.al-zahratv.com"
+    },
+    "religious:ktvalqurain": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "kwtktvaqta.cdn.mangomolo.com"
+    },
+    "religious:imamhusseintv4": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "ur.imamhossaintv.com"
     },
     "religious:faithafrica": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
+      "streak": 4,
       "host": "faithnow-hls.secdn.net"
     },
-    "religious:alkalematv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "religious:imamhusseintv2": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "ca1.buximedia.com"
+      "streak": 3,
+      "host": "ar.imamhossaintv.com"
     },
-    "religious:safeertv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "religious:imamhusseintv3": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 19,
-      "host": "cdn3.wowza.com"
-    },
-    "religious:mta3alarabia": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "chlivemta1.akamaized.net"
+      "streak": 21,
+      "host": "en.imamhossaintv.com"
     },
     "religious:alhorreyatv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "media.smc-host.com:1935"
     },
-    "religious:missionasia": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "religious:mta3alarabia": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "livecdn.live247stream.com"
-    },
-    "religious:alwilayah": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "nl.livekadeh.com"
-    },
-    "religious:muslimnetworktv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "afghantv.app"
-    },
-    "religious:almagdtvnorthamerica": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "5aafcc5de91f1.streamlock.net"
+      "streak": 21,
+      "host": "chlivemta1.akamaized.net"
     },
     "religious:loveworldarabic": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "go5lm6a6dawb-hls-live.5centscdn.com"
     },
-    "religious:habibtv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "religious:alkalematv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "ca1.buximedia.com"
+    },
+    "religious:muslimnetworktv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "afghantv.app"
+    },
+    "religious:alwilayah": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "nl.livekadeh.com"
+    },
+    "religious:missionasia": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "livecdn.live247stream.com"
+    },
+    "religious:safeertv": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
       "streak": 20,
+      "host": "cdn3.wowza.com"
+    },
+    "religious:almagdtvnorthamerica": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "5aafcc5de91f1.streamlock.net"
+    },
+    "religious:thaqalayntv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 1,
+      "host": "62.60.207.173:8080"
+    },
+    "religious:habibtv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
       "host": "ncdn.telewebion.ir"
     },
     "religious:قناةالرسالة": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 1,
+      "streak": 2,
       "host": "rotana.hibridcdn.net"
     },
-    "religious:thaqalayntv": {
-      "last_ok": "2026-12-21 00:38 UTC",
+    "religious:sharjah2": {
+      "last_ok": "2026-12-21 06:54 UTC",
       "consecutive_fails": 1,
       "streak": 0,
-      "host": "62.60.207.173:8080",
+      "host": "svs.itworkscdn.net",
       "guard": "grace"
     },
     "sports:beinsportsالإخبارية": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "sports:الكأس1الرياضية": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "sports:السعوديةالرياضية1": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 13,
+      "streak": 14,
+      "host": "m3u8-byte.alwaysdata.net"
+    },
+    "sports:السعوديةالرياضية2": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 1,
       "host": "m3u8-byte.alwaysdata.net"
     },
     "sports:المغربيةالرياضية": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "149.100.11.252:8000"
     },
     "sports:الكويتالرياضية": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "kwtsplta.cdn.mangomolo.com"
     },
     "sports:الأردنالرياضية": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "jrtv-live.ercdn.net"
     },
-    "sports:العراقيةالرياضية": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 1,
-      "host": "imn-live.esite-lab.com"
-    },
-    "sports:fifa": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "95cedebd.wurl.com"
-    },
-    "sports:redbulltv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "3ea22335.wurl.com"
-    },
     "sports:racerselect": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "amg00378-amg00378c4-freelivesports-emea-5637.playouts.now.amagi.tv"
     },
-    "sports:fueltv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "amg01074-fueltv-fueltvemeaen-rakuten-b6j62.amagi.tv"
-    },
     "sports:racernetwork": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "amg00378-mavtv-amg00378c2-samsung-au-1790.playouts.now.amagi.tv"
     },
-    "sports:wsport": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "sports:fueltv": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
+      "host": "amg01074-fueltv-fueltvemeaen-rakuten-b6j62.amagi.tv"
+    },
+    "sports:redbulltv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "3ea22335.wurl.com"
+    },
+    "sports:wsport": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
       "host": "88.212.7.14"
     },
-    "sports:nrtsport": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "sports:fifa": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
+      "host": "95cedebd.wurl.com"
+    },
+    "sports:beinsportsenglish2": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 1,
+      "host": "ranapkz.site"
+    },
+    "sports:nrtsport": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
       "host": "andam.uk"
     },
     "sports:fastfunbox": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "dash3.antik.sk"
     },
-    "sports:primesyria": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "cdn.bestream.io"
-    },
     "sports:fightboxhd": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "nosignal1.antenaplay.ro"
     },
-    "sports:ksasports3": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "sports:primesyria": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 2,
-      "host": "m3u8-byte.alwaysdata.net"
+      "streak": 21,
+      "host": "cdn.bestream.io"
     },
     "sports:fightbox": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "webtvstream.bhtelecom.ba"
     },
-    "sports:africa24sport": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "sports:ksasports3": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 3,
+      "host": "m3u8-byte.alwaysdata.net"
+    },
+    "sports:ksasports4": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 1,
+      "host": "m3u8-byte.alwaysdata.net"
+    },
+    "sports:africa24sport": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
       "host": "africa24.vedge.infomaniak.com"
     },
     "sports:beinsportsالمفتوحة": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "edge01.cdn.omxx.net"
     },
     "sports:الكأس2الرياضية": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "edge01.cdn.omxx.net"
     },
     "sports:الكأس3الرياضية": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "edge01.cdn.omxx.net"
     },
     "sports:الكأس4الرياضية": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "edge01.cdn.omxx.net"
     },
     "sports:الشارقةالرياضية": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "svs.itworkscdn.net"
     },
     "sports:varzeshtv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "ncdn.telewebion.ir"
     },
-    "sports:draftkingsnetwork": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "na.linear.zype.com"
-    },
-    "sports:americanninjawarrior": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "d4whmvwm0rdvi.cloudfront.net"
-    },
-    "sports:tvrsport": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 4,
-      "host": "tvr-sport.lg.mncdn.com"
-    },
-    "sports:accdigitalnetwork": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 4,
-      "host": "raycom-accdn-firetv.amagi.tv"
-    },
-    "sports:cricketgold": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "streams2.sofast.tv"
-    },
     "sports:aclcornholetv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
+      "streak": 4,
       "host": "bbb-aclco-victoryplus.otteravision.com"
     },
-    "sports:ddsports": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "sports:draftkingsnetwork": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
+      "streak": 4,
+      "host": "na.linear.zype.com"
+    },
+    "sports:accdigitalnetwork": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 5,
+      "host": "raycom-accdn-firetv.amagi.tv"
+    },
+    "sports:americanninjawarrior": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "d4whmvwm0rdvi.cloudfront.net"
+    },
+    "sports:ddsports": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
       "host": "d3qs3d2rkhfqrt.cloudfront.net"
     },
-    "sports:ddsportshd": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "sports:tvrsport": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
-      "host": "cdn.pishow.tv"
+      "streak": 5,
+      "host": "tvr-sport.lg.mncdn.com"
+    },
+    "sports:cricketgold": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "streams2.sofast.tv"
     },
     "sports:5stars": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
-      "host": "r.il.cdn-redge.media"
-    },
-    "sports:asporsd": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "rnttwmjcin.turknet.ercdn.net"
-    },
-    "sports:5sport4k": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
+      "streak": 4,
       "host": "r.il.cdn-redge.media"
     },
     "sports:5max": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
-      "host": "r.il.cdn-redge.media"
-    },
-    "sports:5gold": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
+      "streak": 4,
       "host": "r.il.cdn-redge.media"
     },
     "sports:5plus": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
+      "streak": 4,
       "host": "r.il.cdn-redge.media"
     },
     "sports:5live": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
+      "streak": 4,
       "host": "r.il.cdn-redge.media"
     },
-    "sports:diemasport": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "sports:5sport4k": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 2,
-      "host": "cdn.bulgariatv.workers.dev"
+      "streak": 4,
+      "host": "r.il.cdn-redge.media"
     },
-    "sports:dongnaitv2": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "sports:5gold": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
-      "host": "freem3u.xyz"
+      "streak": 4,
+      "host": "r.il.cdn-redge.media"
+    },
+    "sports:asporsd": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "rnttwmjcin.turknet.ercdn.net"
+    },
+    "sports:ddsportshd": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "cdn.pishow.tv"
+    },
+    "sports:cctvbilliards": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 1,
+      "host": "38.75.136.137:98"
+    },
+    "sports:cctvgolftennis": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 1,
+      "host": "38.75.136.137:98"
+    },
+    "sports:cctvstormfootball": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "38.75.136.137:98"
     },
     "sports:as3sporttv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
+      "streak": 4,
       "host": "streamtv.as3sport.online:3394"
     },
     "sports:clarosports": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
+      "streak": 4,
       "host": "45.171.64.30:6060"
     },
-    "sports:espn5latinamerica": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 1,
-      "host": "181.78.12.119:16123"
-    },
-    "sports:espn2latinamericacolombia": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "sports:dsportsuruguaypremium": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
       "streak": 2,
-      "host": "38.211.118.56:50002"
-    },
-    "sports:dsportsuruguaypremium": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 1,
       "host": "186.33.57.100:8000"
     },
-    "sports:dazn3spain": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 1,
-      "host": "edge02.cdn.omxx.net"
-    },
-    "sports:cctvstormfootball": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "sports:espn2latinamericacolombia": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
       "streak": 3,
-      "host": "38.75.136.137:98"
-    },
-    "sports:السعوديةالرياضية2": {
-      "last_ok": "2026-12-21 00:38 UTC",
-      "consecutive_fails": 1,
-      "streak": 0,
-      "host": "m3u8-byte.alwaysdata.net",
-      "guard": "grace"
+      "host": "38.211.118.56:50002"
     },
     "sports:beinsportsenglish1": {
       "last_ok": "2026-12-20 12:25 UTC",
@@ -1471,305 +1457,312 @@
       "host": "edge01.cdn.omxx.net",
       "guard": "domain_outage"
     },
-    "movies:mbc1": {
+    "sports:العراقيةالرياضية": {
       "last_ok": "2026-12-21 06:54 UTC",
+      "consecutive_fails": 1,
+      "streak": 0,
+      "host": "imn-live.esite-lab.com",
+      "guard": "grace"
+    },
+    "movies:mbc1": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "shd-gcp-live.edgenextcdn.net"
     },
     "movies:mbc2": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 2,
+      "streak": 3,
       "host": "185.9.2.18"
     },
     "movies:mbc4": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "shd-gcp-live.edgenextcdn.net"
     },
     "movies:mbcaction": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 2,
+      "streak": 3,
       "host": "185.9.2.18"
     },
     "movies:mbcدراما": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "shd-gcp-live.edgenextcdn.net"
     },
     "movies:mbcمصر": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "shd-gcp-live.edgenextcdn.net"
     },
     "movies:mbcبوليوود": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "shd-gcp-live.edgenextcdn.net"
     },
     "movies:روتاناسينما": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "r.eu.cdn-redge.media"
     },
     "movies:روتاناكلاسيك": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "r.eu.cdn-redge.media"
     },
     "movies:قناةرؤيا": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "live.kwikmotion.com"
     },
     "movies:تلفزيونالشارقة": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "live.kwikmotion.com"
     },
     "movies:تلفزيونالكويت": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "kwtktv1ta.cdn.mangomolo.com"
     },
     "movies:تلفزيونعمان": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "partneta.cdn.mgmlcdn.com"
     },
     "movies:قناةlbc": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "185.9.2.18"
     },
     "movies:mtvلبنان": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "r.eu.cdn-redge.media"
     },
     "movies:قناةالجديد": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 14,
+      "streak": 15,
       "host": "185.9.2.18"
     },
     "movies:نايلدراما": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 2,
+      "streak": 3,
       "host": "185.9.2.18"
     },
-    "movies:tvinternational": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "3f56f997.wurl.com"
-    },
-    "movies:moviesthriller": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "shd-amg-fast.edgenextcdn.net"
-    },
-    "movies:moviesaction": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "shd-amg-fast.edgenextcdn.net"
-    },
     "movies:dust": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "dqi7ayt2o24fn.cloudfront.net"
     },
     "movies:aflam": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "shd-amg-fast.edgenextcdn.net"
     },
     "movies:babalhara": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
+      "host": "shd-amg-fast.edgenextcdn.net"
+    },
+    "movies:moviesaction": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
       "host": "shd-amg-fast.edgenextcdn.net"
     },
     "movies:maraya": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "shd-amg-fast.edgenextcdn.net"
     },
-    "movies:aflamtv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "movies:mbcdrama": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 2,
+      "streak": 21,
+      "host": "shd-gcp-live.edgenextcdn.net"
+    },
+    "movies:moviesthriller": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "shd-amg-fast.edgenextcdn.net"
+    },
+    "movies:tvinternational": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "3f56f997.wurl.com"
+    },
+    "movies:aflamtv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 3,
       "host": "edge02.cdn.omxx.net"
     },
     "movies:filmboxfestival": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "dash3.antik.sk"
     },
-    "movies:riahtv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "movies:filmboxfestivalhd": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 11,
+      "host": "nosignal1.antenaplay.ro"
+    },
+    "movies:riahtv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
       "host": "tv.riahstudio.com"
     },
-    "movies:mbcdrama": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "movies:jordandrama": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "shd-gcp-live.edgenextcdn.net"
-    },
-    "movies:antenna2000smovies": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 4,
-      "host": "live.antenna-tv.com"
-    },
-    "movies:antennawesterns": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "live.antenna-tv.com"
+      "streak": 9,
+      "host": "playlist.fasttvcdn.com"
     },
     "movies:antennawar": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "live.antenna-tv.com"
-    },
-    "movies:antennamartialarts": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "live.antenna-tv.com"
-    },
-    "movies:antenna70smovies": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
       "streak": 4,
       "host": "live.antenna-tv.com"
     },
-    "movies:antennadisastermovies": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "movies:antennaamoral": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "live.antenna-tv.com"
+    },
+    "movies:antenna80smovies": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
       "streak": 1,
       "host": "live.antenna-tv.com"
     },
-    "movies:filmboxfestivalhd": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 10,
-      "host": "nosignal1.antenaplay.ro"
-    },
-    "movies:antennanewreleases": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "live.antenna-tv.com"
-    },
-    "movies:antennachinahongkong": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "live.antenna-tv.com"
-    },
-    "movies:antennagermancinema": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "live.antenna-tv.com"
-    },
-    "movies:antennafantasy": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "live.antenna-tv.com"
-    },
-    "movies:antennaepicslegends": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "movies:antennamartialarts": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
       "streak": 4,
       "host": "live.antenna-tv.com"
     },
     "movies:antennamafiagangsters": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
+      "streak": 4,
       "host": "live.antenna-tv.com"
     },
-    "movies:antennamonsterszombies": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "movies:antennacrime": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
+      "streak": 4,
       "host": "live.antenna-tv.com"
     },
-    "movies:antennaamoral": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "movies:antennadisastermovies": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
+      "streak": 2,
       "host": "live.antenna-tv.com"
     },
-    "movies:antennaadventure": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "movies:antennawesterns": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
+      "streak": 4,
       "host": "live.antenna-tv.com"
     },
-    "movies:antennahistorymovies": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "movies:antennahorror": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
       "streak": 1,
       "host": "live.antenna-tv.com"
     },
-    "movies:jordandrama": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "movies:antennachinahongkong": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 8,
-      "host": "playlist.fasttvcdn.com"
-    },
-    "movies:antennacrime": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
+      "streak": 4,
       "host": "live.antenna-tv.com"
     },
     "movies:antennakoreancinema": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
+      "streak": 4,
+      "host": "live.antenna-tv.com"
+    },
+    "movies:antennagermancinema": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "live.antenna-tv.com"
+    },
+    "movies:antennanewreleases": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "live.antenna-tv.com"
+    },
+    "movies:antenna2000smovies": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 5,
+      "host": "live.antenna-tv.com"
+    },
+    "movies:antennahistorymovies": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 2,
       "host": "live.antenna-tv.com"
     },
     "movies:antennadetective": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
+      "streak": 4,
       "host": "live.antenna-tv.com"
     },
-    "movies:asianetcinema": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "movies:antenna70smovies": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
-      "host": "b-tr1.planetcast.in"
+      "streak": 5,
+      "host": "live.antenna-tv.com"
+    },
+    "movies:antennaadventure": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "live.antenna-tv.com"
+    },
+    "movies:antennafantasy": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "live.antenna-tv.com"
+    },
+    "movies:antennaepicslegends": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 5,
+      "host": "live.antenna-tv.com"
     },
     "movies:mbcmax": {
       "last_ok": "2026-12-20 12:25 UTC",
@@ -1897,319 +1890,305 @@
       "host": "edge01.cdn.omxx.net",
       "guard": "domain_outage"
     },
-    "movies:antenna80smovies": {
-      "last_ok": "2026-12-21 00:38 UTC",
-      "consecutive_fails": 1,
-      "streak": 0,
-      "host": "live.antenna-tv.com",
-      "guard": "grace"
-    },
-    "movies:antennahorror": {
-      "last_ok": "2026-12-21 00:38 UTC",
-      "consecutive_fails": 1,
-      "streak": 0,
-      "host": "live.antenna-tv.com",
-      "guard": "grace"
-    },
     "documentary:الجزيرةالوثائقية": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "documentary:الشرقالوثائقية": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "svs.itworkscdn.net"
+      "streak": 21,
+      "host": "www.youtube.com"
     },
     "documentary:ناشيونالجيوغرافيكأبوظبي": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "documentary:dwوثائقيةعربية": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "documentary:العربي2ثقافةووثائقي": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "documentary:وثائقياتbbcعربي": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "documentary:الشرقديسكفري": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "svs.itworkscdn.net"
     },
     "documentary:وثائقياتالطبيعةوالحيوان": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "documentary:وثائقياتالفضاءوالعلوم": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "documentary:وثائقياتالتاريخوالحضارات": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "documentary:وثائقياتأعماقالبحاروالمحيطات": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "www.youtube.com"
     },
     "documentary:إثراءالكويتية": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "kwtethta.cdn.mangomolo.com"
     },
     "documentary:وثائقياتعربية": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "amg00405-rakutentv-cgtndocumentary-rakuten-0ql8j.amagi.tv"
     },
-    "documentary:dabangatv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "hls.dabangasudan.org"
-    },
-    "documentary:closeupchina": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "fastlive.cctvplus.com"
-    },
-    "documentary:chinemerveille": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "fastlive.cctvplus.com"
-    },
-    "documentary:wildearth": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "dqga3jatxofgx.cloudfront.net"
-    },
-    "documentary:chinatravel": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "fastlive.cctvplus.com"
-    },
     "documentary:cnaoriginals": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "amg01082-cna-amg01082c1-rlaxx-us-11304.playouts.now.amagi.tv"
     },
-    "documentary:discoveringchina": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "documentary:wildearth": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
+      "host": "dqga3jatxofgx.cloudfront.net"
+    },
+    "documentary:chinemerveille": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "fastlive.cctvplus.com"
+    },
+    "documentary:closeupchina": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "fastlive.cctvplus.com"
+    },
+    "documentary:ktvarabe": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "kwtktvata.cdn.mangomolo.com"
+    },
+    "documentary:discoveringchina": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "fastlive.cctvplus.com"
+    },
+    "documentary:chinatravel": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
       "host": "fastlive.cctvplus.com"
     },
     "documentary:ktv2": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "kwtktv2ta.cdn.mangomolo.com"
     },
     "documentary:storychanneltv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "136044159.r.cdnsun.net"
     },
     "documentary:telemaroc": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 2,
+      "streak": 3,
       "host": "edge02.cdn.omxx.net"
     },
-    "documentary:docubox": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "dash3.antik.sk"
-    },
-    "documentary:masterchefsacademytv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "platform-iuoamc.uk"
-    },
     "documentary:wedotvbigstories": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "amg00735-videosolutionsa-wedobigdocs-ono-0urlz.amagi.tv"
     },
     "documentary:saudithaqafiyatv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "shd-gcp-live.edgenextcdn.net"
     },
-    "documentary:ktvarabe": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "documentary:masterchefsacademytv": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "kwtktvata.cdn.mangomolo.com"
+      "streak": 21,
+      "host": "platform-iuoamc.uk"
+    },
+    "documentary:docubox": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "dash3.antik.sk"
+    },
+    "documentary:dabangatv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "hls.dabangasudan.org"
     },
     "documentary:ihypnosistv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 2,
+      "streak": 3,
       "host": "tv.ihypnosis.org.uk"
     },
-    "documentary:nhkworldjapan": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "cdn.pishow.tv"
-    },
-    "documentary:palestineedu": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "pbc.furrera.ps"
-    },
     "documentary:nhkworldjapanhd": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "freem3u.xyz"
     },
-    "documentary:chinaenvivo": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "documentary:palestineedu": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "fastlive.cctvplus.com"
+      "streak": 21,
+      "host": "pbc.furrera.ps"
     },
-    "documentary:historyhit": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "documentary:nhkworldjapan": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "lds-timeline-rakuten.amagi.tv"
-    },
-    "documentary:dateline247": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 6,
-      "host": "d1si3n1st4nkgb.cloudfront.net"
-    },
-    "documentary:crime360": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 8,
-      "host": "f82e592c.wurl.com"
-    },
-    "documentary:bloombergoriginals": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 5,
-      "host": "bloomberg.com"
-    },
-    "documentary:britboxmysteries": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "linear-796.frequency.stream"
-    },
-    "documentary:bloombergoriginalssd": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "86fdc85a.wurl.com"
-    },
-    "documentary:adventureearth": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 8,
-      "host": "a57e9c69976649b582a8d7604c00e69a.mediatailor.us-east-1.amazonaws.com"
-    },
-    "documentary:curiositynowen": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 4,
-      "host": "eafbca58.wurl.com"
-    },
-    "documentary:backstage": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 16,
-      "host": "d2ah48mnofquik.cloudfront.net"
-    },
-    "documentary:autentichistory": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "9e754fa707344ccca6d84955c8fcaf36.mediatailor.us-east-1.amazonaws.com"
-    },
-    "documentary:italiana": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 4,
-      "host": "d3k8wzt41aflvx.cloudfront.net"
-    },
-    "documentary:deadlywomen": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 1,
-      "host": "d1mgh147xpmgs8.cloudfront.net"
+      "streak": 21,
+      "host": "cdn.pishow.tv"
     },
     "documentary:magellantvnow": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 5,
+      "streak": 6,
       "host": "amg00376-magellan-amg00376c5-samsung-au-1708.playouts.now.amagi.tv"
     },
-    "documentary:lovepets": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "documentary:britboxmysteries": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
-      "host": "amg01576-blueskyeenterta-lovepetsemea-samsungse-ctamh.amagi.tv"
+      "streak": 4,
+      "host": "linear-796.frequency.stream"
     },
-    "documentary:intocrime": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "documentary:documentary": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
       "streak": 1,
-      "host": "amg00711-zylo-amg00711c10-rakuten-fr-6731.playouts.now.amagi.tv"
+      "host": "ef79b15c8c7c46c7a9de9d33001dbd07.mediatailor.us-west-2.amazonaws.com"
+    },
+    "documentary:courttv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 1,
+      "host": "cdn-uw2-prod.tsv2.amagi.tv"
+    },
+    "documentary:chinaenvivo": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "fastlive.cctvplus.com"
+    },
+    "documentary:backstage": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 17,
+      "host": "d2ah48mnofquik.cloudfront.net"
+    },
+    "documentary:historyhit": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "lds-timeline-rakuten.amagi.tv"
+    },
+    "documentary:bloombergoriginals": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 6,
+      "host": "bloomberg.com"
+    },
+    "documentary:dateline247": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 7,
+      "host": "d1si3n1st4nkgb.cloudfront.net"
     },
     "documentary:dangertv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
+      "streak": 4,
       "host": "wurldangertv.global.transmit.live"
     },
-    "documentary:lovetheplanet": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "documentary:adventureearth": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
-      "host": "amg01821-lovetvchannels-lovetheplanetuksamsung-samsunguk-apopw.amagi.tv"
+      "streak": 9,
+      "host": "a57e9c69976649b582a8d7604c00e69a.mediatailor.us-east-1.amazonaws.com"
+    },
+    "documentary:autentichistory": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "9e754fa707344ccca6d84955c8fcaf36.mediatailor.us-east-1.amazonaws.com"
+    },
+    "documentary:bloombergoriginalssd": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "86fdc85a.wurl.com"
+    },
+    "documentary:lovepets": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "amg01576-blueskyeenterta-lovepetsemea-samsungse-ctamh.amagi.tv"
+    },
+    "documentary:inwild": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 1,
+      "host": "amg00861-terninternation-inwild-samsunguk-w5wic.amagi.tv"
+    },
+    "documentary:crime360": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 9,
+      "host": "f82e592c.wurl.com"
+    },
+    "documentary:deadlywomen": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 2,
+      "host": "d1mgh147xpmgs8.cloudfront.net"
+    },
+    "documentary:curiositynowen": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 5,
+      "host": "eafbca58.wurl.com"
     },
     "documentary:bbcearthmiddleeast": {
       "last_ok": "2026-12-20 12:25 UTC",
@@ -2260,6 +2239,13 @@
       "host": "edge01.cdn.omxx.net",
       "guard": "domain_outage"
     },
+    "documentary:italiana": {
+      "last_ok": "2026-12-21 06:54 UTC",
+      "consecutive_fails": 1,
+      "streak": 0,
+      "host": "d3k8wzt41aflvx.cloudfront.net",
+      "guard": "grace"
+    },
     "documentary:berberetv": {
       "last_ok": "2026-12-20 12:25 UTC",
       "consecutive_fails": 0,
@@ -2268,904 +2254,904 @@
       "guard": "domain_outage"
     },
     "variety:روتاناموسيقى": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "r.eu.cdn-redge.media"
     },
-    "variety:cgtnglobalbiz": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "fastlive.cctvplus.com"
-    },
-    "variety:yoyinternational": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "gist.githubusercontent.com"
-    },
-    "variety:panoramafm": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "d6izdil55uftn.cloudfront.net"
-    },
     "variety:dronetv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "airvuz-dronetv-1-us.ohlscdn.wurl.tv"
     },
-    "variety:alrayyanoldtv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 18,
-      "host": "alrayyancdn.vidgyor.com"
-    },
-    "variety:tarab": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "shd-amg-fast.edgenextcdn.net"
-    },
-    "variety:mbcfm": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "dbbv9umqcd7cs.cloudfront.net"
-    },
-    "variety:alarabiyabusiness": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "live.alarabiya.net"
-    },
-    "variety:bloombergtv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "bloomberg.com"
-    },
-    "variety:sharjahradio": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 7,
-      "host": "svs.itworkscdn.net"
-    },
-    "variety:utviraq": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "utviraqi-live.lg.mncdn.com"
-    },
-    "variety:fairuz": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "shd-amg-fast.edgenextcdn.net"
-    },
-    "variety:mfm": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "hms.pfs.gdn"
-    },
-    "variety:althania": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 5,
-      "host": "live.kwikmotion.com"
-    },
-    "variety:wasattv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "alwasattv.hibridcdn.net"
-    },
-    "variety:otvlebanon": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "otv.hibridcdn.net"
-    },
     "variety:tv5mondechefs": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "tvf-tv5ch.otteravision.com"
     },
-    "variety:bloombergtvemealiveevent": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "bloomberg.com"
-    },
-    "variety:dunaworld": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "88.212.7.14"
-    },
-    "variety:mbciraq": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "shd-gcp-live.edgenextcdn.net"
-    },
-    "variety:raiitalia": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "d3k8wzt41aflvx.cloudfront.net"
-    },
-    "variety:avamedia": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 1,
-      "host": "hlspackager.akamaized.net"
-    },
-    "variety:waartv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "hlspackager.akamaized.net"
-    },
-    "variety:sbc": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "shd-gcp-live.edgenextcdn.net"
-    },
-    "variety:tvgeinternacional": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "rpn.bozztv.com"
-    },
-    "variety:mbc5": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "shd-gcp-live.edgenextcdn.net"
-    },
-    "variety:rabehsaqer": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "shd-amg-fast.edgenextcdn.net"
-    },
-    "variety:starworldmiddleeast": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "85.237.89.159:3342"
-    },
-    "variety:wedotvamor": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "amg00735-videosolutions-amg00735c15-wedotv-eu-1915.playouts.now.amagi.tv"
-    },
-    "variety:pulse95radio": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "svs.itworkscdn.net"
-    },
-    "variety:laayounetv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 2,
-      "host": "edge02.cdn.omxx.net"
-    },
-    "variety:canaf54tv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "5caf24a595d94.streamlock.net:1937"
-    },
-    "variety:tamazighttv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 2,
-      "host": "edge02.cdn.omxx.net"
-    },
-    "variety:euroindiemusiccharttv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "178.33.224.197:1935"
-    },
-    "variety:2mmena": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 2,
-      "host": "edge02.cdn.omxx.net"
-    },
-    "variety:armenia1sattelite": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "amtv.tulixcdn.com"
-    },
-    "variety:tv1algeria": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 2,
-      "host": "edge02.cdn.omxx.net"
-    },
-    "variety:tv5mondeafrica": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 8,
-      "host": "5.9.121.178"
-    },
-    "variety:mazzika": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "149.100.11.235:8080"
-    },
     "variety:wedotvcars": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "a-cdn.klowdtv.com"
     },
-    "variety:qwesttv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:wedotvamor": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "qwestjazz-rakuten.amagi.tv"
+      "streak": 21,
+      "host": "amg00735-videosolutions-amg00735c15-wedotv-eu-1915.playouts.now.amagi.tv"
     },
-    "variety:tv2algeria": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:yoyinternational": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 6,
-      "host": "185.9.2.18"
+      "streak": 21,
+      "host": "gist.githubusercontent.com"
     },
-    "variety:2m": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:alarabiyabusiness": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 14,
-      "host": "185.9.2.18"
+      "streak": 21,
+      "host": "live.alarabiya.net"
     },
-    "variety:fashionbox": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:canaf54tv": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "dash2.antik.sk"
-    },
-    "variety:alsaudiya": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "shd-gcp-live.edgenextcdn.net"
+      "streak": 21,
+      "host": "5caf24a595d94.streamlock.net:1937"
     },
     "variety:alshallaltv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "amg01480-alshallalfze-alshallal-ono-q0hfg.amagi.tv"
     },
-    "variety:pmcroyale": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:mbc5": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "pmcrohls.wns.live"
-    },
-    "variety:bigtimeplus": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "shd-gcp-live.edgenextcdn.net"
     },
-    "variety:tvbozsikehamburghd": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:bloombergtv": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "rtmp.radiobozsike.com"
+      "streak": 21,
+      "host": "bloomberg.com"
     },
-    "variety:superyachttv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:cgtnglobalbiz": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "sy.wns.live"
+      "streak": 21,
+      "host": "fastlive.cctvplus.com"
     },
-    "variety:kurdchannel": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:mbciraq": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "kurdchhls.wns.live"
+      "streak": 21,
+      "host": "shd-gcp-live.edgenextcdn.net"
     },
-    "variety:2mmonde": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:alrayyantv": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "cdn-globecast.akamaized.net"
+      "streak": 21,
+      "host": "alrayyancdn.vidgyor.com"
     },
-    "variety:futuretv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:alrayyanoldtv": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 8,
-      "host": "live.kwikmotion.com"
+      "streak": 19,
+      "host": "alrayyancdn.vidgyor.com"
     },
-    "variety:avartv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:alsaudiya": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 8,
-      "host": "avr.host247.net"
+      "streak": 21,
+      "host": "shd-gcp-live.edgenextcdn.net"
     },
-    "variety:alkhuzamaradio": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:mfm": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 8,
-      "host": "live.kwikmotion.com"
+      "streak": 21,
+      "host": "hms.pfs.gdn"
+    },
+    "variety:alwoustatv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 14,
+      "host": "svs.itworkscdn.net"
+    },
+    "variety:raiitalia": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "d3k8wzt41aflvx.cloudfront.net"
+    },
+    "variety:mbcfm": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "dbbv9umqcd7cs.cloudfront.net"
+    },
+    "variety:qwesttv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "qwestjazz-rakuten.amagi.tv"
+    },
+    "variety:dunaworld": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "88.212.7.14"
+    },
+    "variety:tvbricsafrica": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "cdn.freevisiontv.co.za"
+    },
+    "variety:fairuz": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "shd-amg-fast.edgenextcdn.net"
     },
     "variety:mixkurdy": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 10,
+      "host": "avr.host247.net"
+    },
+    "variety:tarab": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "shd-amg-fast.edgenextcdn.net"
+    },
+    "variety:avartv": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
       "streak": 9,
       "host": "avr.host247.net"
     },
-    "variety:ronahitv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:libyaalwataniya": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "hlspackager.akamaized.net"
+      "streak": 21,
+      "host": "cdn-globecast.akamaized.net"
     },
-    "variety:watarradio": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:sharjahradio": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 14,
+      "streak": 8,
       "host": "svs.itworkscdn.net"
     },
-    "variety:yementodaytv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:alsaudiyaalaan": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "video.yementdy.tv"
+      "streak": 21,
+      "host": "shd-gcp-live.edgenextcdn.net"
     },
-    "variety:zagrostviraq": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:otvlebanon": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "hlspackager.akamaized.net"
+      "streak": 21,
+      "host": "otv.hibridcdn.net"
     },
-    "variety:rojavatv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:2mmena": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "hlspackager.akamaized.net"
+      "streak": 3,
+      "host": "edge02.cdn.omxx.net"
     },
-    "variety:arabicatv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:laayounetv": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "istream.binarywaves.com:8081"
+      "streak": 3,
+      "host": "edge02.cdn.omxx.net"
     },
-    "variety:rtpmundo": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:tamazighttv": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "streaming-live.rtp.pt"
+      "streak": 3,
+      "host": "edge02.cdn.omxx.net"
     },
-    "variety:aghaniaghanitv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:tv1algeria": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "cdn.streamlane.tv"
+      "streak": 3,
+      "host": "edge02.cdn.omxx.net"
     },
-    "variety:lanatv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:euroindiemusiccharttv": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "cdn.streamlane.tv"
-    },
-    "variety:radioalbaladtv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 16,
-      "host": "streaming.zaytonatube.com:8080"
-    },
-    "variety:iraqfuture": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "viewmedia7219.bozztv.com"
-    },
-    "variety:2mmonde1": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "d2qh3gh0k5vp3v.cloudfront.net"
+      "streak": 21,
+      "host": "178.33.224.197:1935"
     },
     "variety:alsouriyatv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
+      "host": "shd-gcp-live.edgenextcdn.net"
+    },
+    "variety:2m": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 15,
+      "host": "185.9.2.18"
+    },
+    "variety:alsharqiyaminkabla": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 15,
+      "host": "svs.itworkscdn.net"
+    },
+    "variety:tv2algeria": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 7,
+      "host": "185.9.2.18"
+    },
+    "variety:wasattv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "alwasattv.hibridcdn.net"
+    },
+    "variety:mazzika": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "149.100.11.235:8080"
+    },
+    "variety:sbc": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
       "host": "shd-gcp-live.edgenextcdn.net"
     },
     "variety:tvalsaceinternational": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "tvs.kasumay.international"
     },
-    "variety:elradio9090fm": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:tv5mondeafrica": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "9090video.mobtada.com"
+      "streak": 9,
+      "host": "5.9.121.178"
     },
-    "variety:alwoustatv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:bloombergtvemealiveevent": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 13,
-      "host": "svs.itworkscdn.net"
+      "streak": 21,
+      "host": "bloomberg.com"
     },
-    "variety:falastinitv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:2mmonde1": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "rp.tactivemedia.com"
+      "streak": 21,
+      "host": "d2qh3gh0k5vp3v.cloudfront.net"
     },
-    "variety:sensestv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:tvgeinternacional": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 10,
-      "host": "31.14.41.69:8080"
+      "streak": 21,
+      "host": "rpn.bozztv.com"
     },
-    "variety:samarratv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:arabicatv": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 4,
-      "host": "live.samarra.tv"
+      "streak": 21,
+      "host": "istream.binarywaves.com:8081"
     },
-    "variety:antennafamily": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:lanatv": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
-      "host": "live.antenna-tv.com"
+      "streak": 21,
+      "host": "cdn.streamlane.tv"
     },
-    "variety:antennaactioncomedy": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:starworldmiddleeast": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 13,
-      "host": "live.antenna-tv.com"
+      "streak": 21,
+      "host": "85.237.89.159:3342"
     },
-    "variety:alsaudiyaalaan": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:rabehsaqer": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
+      "host": "shd-amg-fast.edgenextcdn.net"
+    },
+    "variety:superyachttv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "sy.wns.live"
+    },
+    "variety:panoramafm": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "d6izdil55uftn.cloudfront.net"
+    },
+    "variety:pmcroyale": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "pmcrohls.wns.live"
+    },
+    "variety:bigtimeplus": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
       "host": "shd-gcp-live.edgenextcdn.net"
     },
-    "variety:nidaealislamradio": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:fashionbox": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 6,
-      "host": "live.kwikmotion.com"
+      "streak": 21,
+      "host": "dash2.antik.sk"
     },
-    "variety:watantv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:kurdchannel": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "rp.tactivemedia.com"
+      "streak": 21,
+      "host": "kurdchhls.wns.live"
     },
-    "variety:tvbricsafrica": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:yementodaytv": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "cdn.freevisiontv.co.za"
+      "streak": 21,
+      "host": "video.yementdy.tv"
     },
-    "variety:avafamily": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:utviraq": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "familyhls.avatv.live"
-    },
-    "variety:aliraqia": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 1,
-      "host": "imn-live.esite-lab.com"
-    },
-    "variety:aliraqiakurdish": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 1,
-      "host": "imn-live.esite-lab.com"
-    },
-    "variety:libyaalwataniya": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "cdn-globecast.akamaized.net"
-    },
-    "variety:saudiaradio": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 18,
-      "host": "live.kwikmotion.com"
-    },
-    "variety:alsharqiyaminkabla": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 14,
-      "host": "svs.itworkscdn.net"
-    },
-    "variety:jubbalandtv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 4,
-      "host": "cdn.mediavisionuk.com:9000"
-    },
-    "variety:antennahollywoodclassics": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 4,
-      "host": "live.antenna-tv.com"
-    },
-    "variety:ertcosmos": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "ert-ucdn.broadpeak-aas.com"
+      "streak": 21,
+      "host": "utviraqi-live.lg.mncdn.com"
     },
     "variety:tanasuhtv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "kilolink.pulsarstarsolutions.com"
     },
-    "variety:alrayyantv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:tvbozsikehamburghd": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "alrayyancdn.vidgyor.com"
+      "streak": 21,
+      "host": "rtmp.radiobozsike.com"
     },
-    "variety:qatartelevision2": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:armenia1sattelite": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "amtv.tulixcdn.com"
+    },
+    "variety:zagrostviraq": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "hlspackager.akamaized.net"
+    },
+    "variety:antennaactioncomedy": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 14,
+      "host": "live.antenna-tv.com"
+    },
+    "variety:rojavatv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "hlspackager.akamaized.net"
+    },
+    "variety:rtpmundo": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "streaming-live.rtp.pt"
+    },
+    "variety:aghaniaghanitv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "cdn.streamlane.tv"
+    },
+    "variety:sensestv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 11,
+      "host": "31.14.41.69:8080"
+    },
+    "variety:avafamily": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "familyhls.avatv.live"
+    },
+    "variety:qatartelevision": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
       "streak": 1,
       "host": "qatartv.akamaized.net"
     },
-    "variety:alawlatv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:elradio9090fm": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "live.alawla.tv"
+      "streak": 21,
+      "host": "9090video.mobtada.com"
     },
-    "variety:2mmondehd": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:ronahitv": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "r.eu.cdn-redge.media"
+      "streak": 21,
+      "host": "hlspackager.akamaized.net"
+    },
+    "variety:waartv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "hlspackager.akamaized.net"
+    },
+    "variety:antennahollywoodclassics": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 5,
+      "host": "live.antenna-tv.com"
+    },
+    "variety:watantv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "rp.tactivemedia.com"
     },
     "variety:jordantourism": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "playlist.fasttvcdn.com"
-    },
-    "variety:jordansongs": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "playlist.fasttvcdn.com"
-    },
-    "variety:jordancomedy": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "playlist.fasttvcdn.com"
     },
     "variety:jordankitchen": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "playlist.fasttvcdn.com"
+    },
+    "variety:iraqfuture": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "viewmedia7219.bozztv.com"
+    },
+    "variety:jordansongs": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "playlist.fasttvcdn.com"
+    },
+    "variety:alawlatv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "live.alawla.tv"
+    },
+    "variety:falastinitv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "rp.tactivemedia.com"
     },
     "variety:jordanarchive": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "playlist.fasttvcdn.com"
     },
-    "variety:alriyadhradio": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:antennacomedy": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 18,
-      "host": "live.kwikmotion.com"
+      "streak": 5,
+      "host": "live.antenna-tv.com"
     },
-    "variety:afroturktv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:jordancomedy": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
-      "host": "edge.taksimbilisim.com"
-    },
-    "variety:rotanaclip": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "r.eu.cdn-redge.media"
+      "streak": 21,
+      "host": "playlist.fasttvcdn.com"
     },
     "variety:jordantv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 21,
       "host": "jrtv-live.ercdn.net"
     },
-    "variety:alqamartv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 5,
-      "host": "streamer3.premio.link"
-    },
-    "variety:mosaiquefm": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 14,
-      "host": "webcam.mosaiquefm.net"
-    },
-    "variety:ammantv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "ammantv-live.ercdn.net"
-    },
-    "variety:thikrayattv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 7,
-      "host": "m3u8-byte.alwaysdata.net"
-    },
-    "variety:elwatania11080i": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 7,
-      "host": "sw1.tanitweb.net"
-    },
-    "variety:almadina": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 2,
-      "host": "streaming.zaytonatube.com:8081"
-    },
-    "variety:funboxuhdsd": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "webtvstream.bhtelecom.ba"
-    },
-    "variety:palestinemubasher": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 5,
-      "host": "pbc.furrera.ps"
-    },
-    "variety:elwatania2": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 6,
-      "host": "sw1.tanitweb.net"
-    },
-    "variety:ajyaltv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "htvajyal.mada.ps:8888"
-    },
-    "variety:chadatv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 20,
-      "host": "edge13.vedge.infomaniak.com"
-    },
-    "variety:drpaltv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "stream.cisk.tech"
-    },
-    "variety:wattantv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "htvmada.mada.ps:4443"
-    },
-    "variety:rtrplanetaasia": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "streaming.televizor-24-tochka.ru"
-    },
-    "variety:traceurbansouthernafrica": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 5,
-      "host": "channels.trace.plus"
-    },
-    "variety:traceurbanafricafranco": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "channels.trace.plus"
-    },
-    "variety:palestinesatellitechannel": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 5,
-      "host": "pbc.furrera.ps"
-    },
-    "variety:tracetoca": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "channels.trace.plus"
-    },
-    "variety:antennacomedy": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:antennafamily": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
       "streak": 4,
       "host": "live.antenna-tv.com"
     },
-    "variety:tracengoma": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:nidaealislamradio": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
-      "host": "channels.trace.plus"
+      "streak": 7,
+      "host": "live.kwikmotion.com"
     },
-    "variety:nbtworld": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:saudiaradio": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
-      "host": "cdn-edge.iiptvcdn.com"
+      "streak": 19,
+      "host": "live.kwikmotion.com"
     },
-    "variety:antennahorrorcomedy": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:ammantv": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
-      "host": "live.antenna-tv.com"
+      "streak": 21,
+      "host": "ammantv-live.ercdn.net"
     },
-    "variety:ajmantv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:alriyadhradio": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
-      "host": "cdn1.logichost.in"
+      "streak": 19,
+      "host": "live.kwikmotion.com"
+    },
+    "variety:qatartelevision2": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 2,
+      "host": "qatartv.akamaized.net"
+    },
+    "variety:futuretv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 9,
+      "host": "live.kwikmotion.com"
+    },
+    "variety:ertcosmos": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "ert-ucdn.broadpeak-aas.com"
+    },
+    "variety:rotanaclip": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "r.eu.cdn-redge.media"
+    },
+    "variety:2mmondehd": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "r.eu.cdn-redge.media"
+    },
+    "variety:jubbalandtv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 5,
+      "host": "cdn.mediavisionuk.com:9000"
+    },
+    "variety:ajyaltv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "htvajyal.mada.ps:8888"
     },
     "variety:antennanoir": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
+      "streak": 4,
       "host": "live.antenna-tv.com"
     },
-    "variety:قناةفتافيتطبخ": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:antennahorrorcomedy": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 20,
+      "streak": 4,
+      "host": "live.antenna-tv.com"
+    },
+    "variety:alqamartv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 6,
+      "host": "streamer3.premio.link"
+    },
+    "variety:elwatania11080i": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 8,
+      "host": "sw1.tanitweb.net"
+    },
+    "variety:afroturktv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "edge.taksimbilisim.com"
+    },
+    "variety:drpaltv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "stream.cisk.tech"
+    },
+    "variety:mosaiquefm": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 15,
+      "host": "webcam.mosaiquefm.net"
+    },
+    "variety:tracetoca": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "channels.trace.plus"
+    },
+    "variety:tracengoma": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "channels.trace.plus"
+    },
+    "variety:traceurbanafricafranco": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "channels.trace.plus"
+    },
+    "variety:2mmonde": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "cdn-globecast.akamaized.net"
+    },
+    "variety:elwatania2": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 7,
+      "host": "sw1.tanitweb.net"
+    },
+    "variety:rtrplanetaasia": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "streaming.televizor-24-tochka.ru"
+    },
+    "variety:traceurbansouthernafrica": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 6,
+      "host": "channels.trace.plus"
+    },
+    "variety:almadina": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 3,
+      "host": "streaming.zaytonatube.com:8081"
+    },
+    "variety:palestinesatellitechannel": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 6,
+      "host": "pbc.furrera.ps"
+    },
+    "variety:palestinemubasher": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 6,
+      "host": "pbc.furrera.ps"
+    },
+    "variety:wattantv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "htvmada.mada.ps:4443"
+    },
+    "variety:chadatv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
+      "host": "edge13.vedge.infomaniak.com"
+    },
+    "variety:nbtworld": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "cdn-edge.iiptvcdn.com"
+    },
+    "variety:ajmantv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "cdn1.logichost.in"
+    },
+    "variety:قناةفتافيتطبخ": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 21,
       "host": "edge01.cdn.omxx.net"
     },
-    "variety:bbcfood": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "service-stitcher.clusters.pluto.tv"
-    },
-    "variety:omroepbrabant": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "d3slqp9xhts6qb.cloudfront.net"
-    },
-    "variety:omroepzeeland": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "d3isaxd2t6q8zm.cloudfront.net"
-    },
     "variety:newsworld": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
+      "streak": 4,
       "host": "amg01076-lightning-amg01076c5-rakuten-us-1788.playouts.now.amagi.tv"
     },
-    "variety:hbo3poland": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:omroepbrabant": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
-      "host": "185.227.34.179:8080"
+      "streak": 4,
+      "host": "d3slqp9xhts6qb.cloudfront.net"
+    },
+    "variety:bbcfood": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "service-stitcher.clusters.pluto.tv"
+    },
+    "variety:radiozeta": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 1,
+      "host": "dd782ed59e2a4e86aabf6fc508674b59.msvdn.net"
+    },
+    "variety:omroepzeeland": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "d3isaxd2t6q8zm.cloudfront.net"
+    },
+    "variety:radiofreccia": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 1,
+      "host": "dd782ed59e2a4e86aabf6fc508674b59.msvdn.net"
+    },
+    "variety:now80s": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "lightning-now80s-samsungnz.amagi.tv"
     },
     "variety:discopolomusic": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
+      "streak": 4,
       "host": "185.227.34.179:8080"
     },
     "variety:hbo2poland": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
+      "streak": 4,
       "host": "185.227.34.179:8080"
     },
-    "variety:now80s": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:hbo3poland": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
-      "host": "lightning-now80s-samsungnz.amagi.tv"
+      "streak": 4,
+      "host": "185.227.34.179:8080"
     },
-    "variety:france3": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "r.eu.cdn-redge.media"
-    },
-    "variety:latina": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "redirector.rudo.video"
-    },
-    "variety:nettv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "unlimited1-us.dps.live"
-    },
-    "variety:fanotv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "diretta.arcapuglia.it:8080"
-    },
-    "variety:360": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "cdn-evacoder-tv.facecast.io"
-    },
-    "variety:now90s00s": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "amg01076-amg01076c19-rakuten-gb-8653.playouts.now.amagi.tv"
-    },
-    "variety:newtv": {
-      "last_ok": "2026-12-21 06:54 UTC",
-      "consecutive_fails": 0,
-      "streak": 3,
-      "host": "1409502578.rsc.cdn77.org"
-    },
-    "variety:panamericanatv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:redcarpettvinternational": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
       "streak": 1,
+      "host": "fast-rakuten.okast.tv"
+    },
+    "variety:nettv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "unlimited1-us.dps.live"
+    },
+    "variety:latina": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "redirector.rudo.video"
+    },
+    "variety:fanotv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "diretta.arcapuglia.it:8080"
+    },
+    "variety:france3": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "r.eu.cdn-redge.media"
+    },
+    "variety:rtl1025traffic": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 1,
+      "host": "dd782ed59e2a4e86aabf6fc508674b59.msvdn.net"
+    },
+    "variety:puls2": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 1,
+      "host": "edge01.cdn.emitel.pl"
+    },
+    "variety:360": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "cdn-evacoder-tv.facecast.io"
+    },
+    "variety:newtv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "1409502578.rsc.cdn77.org"
+    },
+    "variety:now90s00s": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
+      "host": "amg01076-amg01076c19-rakuten-gb-8653.playouts.now.amagi.tv"
+    },
+    "variety:panamericanatv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 2,
       "host": "45.171.108.253:8888"
     },
     "variety:btb2": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
+      "streak": 4,
       "host": "emisja.btb.j00r.us"
     },
     "variety:btb": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
+      "streak": 4,
       "host": "emisja.btb.j00r.us"
     },
     "variety:bergamotv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
+      "streak": 4,
       "host": "db142859fd5541b09de25d6507f1f2d3.msvdn.net"
     },
-    "variety:kapostv": {
-      "last_ok": "2026-12-21 06:54 UTC",
+    "variety:libertastv": {
+      "last_ok": "2026-12-21 12:41 UTC",
       "consecutive_fails": 0,
-      "streak": 3,
+      "streak": 1,
+      "host": "stream.libertas.tv"
+    },
+    "variety:radiowaczworka": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 1,
+      "host": "stream14.polskieradio.pl"
+    },
+    "variety:kapostv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 4,
       "host": "cloudfront63.lexanetwork.com:1344"
+    },
+    "variety:qazaqstan": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 1,
+      "host": "qazaqstantv-stream.qazcdn.com"
+    },
+    "variety:abc": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 1,
+      "host": "c.mjh.nz"
+    },
+    "variety:etv": {
+      "last_ok": "2026-12-21 12:41 UTC",
+      "consecutive_fails": 0,
+      "streak": 1,
+      "host": "sb.err.ee"
     },
     "variety:bahiatv": {
       "last_ok": "2026-12-20 12:25 UTC",
@@ -3286,6 +3272,13 @@
       "host": "edge01.cdn.omxx.net",
       "guard": "domain_outage"
     },
+    "variety:pulse95radio": {
+      "last_ok": "2026-12-21 06:54 UTC",
+      "consecutive_fails": 1,
+      "streak": 0,
+      "host": "svs.itworkscdn.net",
+      "guard": "grace"
+    },
     "variety:elhayattv": {
       "last_ok": "2026-12-20 12:25 UTC",
       "consecutive_fails": 0,
@@ -3300,11 +3293,39 @@
       "host": "edge01.cdn.omxx.net",
       "guard": "domain_outage"
     },
-    "variety:qatartelevision": {
-      "last_ok": "2026-12-21 00:38 UTC",
+    "variety:watarradio": {
+      "last_ok": "2026-12-21 06:54 UTC",
       "consecutive_fails": 1,
       "streak": 0,
-      "host": "qatartv.akamaized.net",
+      "host": "svs.itworkscdn.net",
+      "guard": "grace"
+    },
+    "variety:radioalbaladtv": {
+      "last_ok": "2026-12-21 06:54 UTC",
+      "consecutive_fails": 1,
+      "streak": 0,
+      "host": "streaming.zaytonatube.com:8080",
+      "guard": "grace"
+    },
+    "variety:alkhuzamaradio": {
+      "last_ok": "2026-12-21 06:54 UTC",
+      "consecutive_fails": 1,
+      "streak": 0,
+      "host": "live.kwikmotion.com",
+      "guard": "grace"
+    },
+    "variety:aliraqia": {
+      "last_ok": "2026-12-21 06:54 UTC",
+      "consecutive_fails": 1,
+      "streak": 0,
+      "host": "imn-live.esite-lab.com",
+      "guard": "grace"
+    },
+    "variety:funboxuhdsd": {
+      "last_ok": "2026-12-21 06:54 UTC",
+      "consecutive_fails": 1,
+      "streak": 0,
+      "host": "webtvstream.bhtelecom.ba",
       "guard": "grace"
     },
     "variety:albawaditv": {
@@ -3384,12 +3405,26 @@
       "host": "edge01.cdn.omxx.net",
       "guard": "domain_outage"
     },
+    "variety:althania": {
+      "last_ok": "2026-12-21 06:54 UTC",
+      "consecutive_fails": 1,
+      "streak": 0,
+      "host": "live.kwikmotion.com",
+      "guard": "grace"
+    },
     "variety:dunaworldhd": {
       "last_ok": "2026-12-20 12:25 UTC",
       "consecutive_fails": 0,
       "streak": 1,
       "host": "edge01.cdn.omxx.net",
       "guard": "domain_outage"
+    },
+    "variety:avamedia": {
+      "last_ok": "2026-12-21 06:54 UTC",
+      "consecutive_fails": 1,
+      "streak": 0,
+      "host": "hlspackager.akamaized.net",
+      "guard": "grace"
     }
   }
 }
