@@ -1,11 +1,30 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Al-Barq Elite Channels Generator (v5.2 — Smart ABR + Order Lock + Domain Outage Guard + Clean Filtering)
----------------------------------------------------------------------------------------------------------
+Al-Barq Elite Channels Generator (v5.4 — 12h Quarantine Probe + Tiered Displacement + Purity Filters)
+-----------------------------------------------------------------------------------------------------
 Runs automatically via GitHub Actions every 6 hours inside `albark100/barq-packages`.
 
-Key Upgrades in v5.2 (100% compatible with Al-Barq Android App v7.25+):
+Key Upgrades in v5.4 (100% compatible with Al-Barq Android App v7.25+ / v7.28+):
+0. v5.4 Upgrades:
+   - Removed `omxx.net` from default permanent blocklist (`DEFAULT_BLOCKED_HOSTS = set()`), keeping manual
+     `blocked_hosts` / `allow_hosts` in `custom_channels.json`.
+   - Automated 12h Quarantine & Periodic Probe (`quarantined_hosts` in `channel_health.json`):
+     * Failing hosts get a 12h outage grace window (`DOMAIN_OUTAGE_MAX_RUNS = 2`), then are purged and quarantined.
+     * Quarantined hosts are lightly probed every 12h (up to 3 sample streams); first success restores the host
+       immediately in the same run (with a fresh 12h outage grace window if it fails again later).
+   - Strict Tiered Priority & Instant Displacement in Phase C:
+     Pinned (T0) -> Elite Arabic Roster (T1) -> Returning & Arabic Channels (T2) -> Global Filler (T3).
+     Higher-importance channels enter immediately on Run 1 and displace lower-importance filler at the bottom.
+   - Raised `sports` and `movies` category caps to 70 channels (keeping `entertainment.m3u` in `movies`).
+   - Expanded protected Elite Roster: MBC 5, MBC Iraq, MBC+ Drama, MBC Masr 2, Rotana Aflam, Rotana Comedy,
+     KSA Sports 3, KSA Sports 4 (with clean regex separation for MBC Masr vs 2 and MBC Drama vs MBC+ Drama).
+   - Category Purity Filters: global Adult/XXX block, Shop/Radio/Music exclusion from specialized categories,
+     and fixed Arabic sports matching so "الرياض" (Riyadh) never leaks into Sports.
+   - Future M3U Hook: supports `extra_m3u_sources` in `custom_channels.json` and `EXTRA_M3U_URLS` env/secret
+     (completely idle when empty; `pinned_channels` and `extra_servers` remain exempt from auto-deletion).
+
+Previous v5.2 Features:
 1. Strict Church / Christian / Missionary Purge (Name + Domain filter) across Kids, Religious & Variety.
 2. Fixed 5 Misclassified News Streams (Al-Arabiya vs DW, Sky News Horizontal vs Vertical, Asharq News vs
    Discovery, Alaraby TV vs Alaraby 2, Alghad vs Alghadeer).
@@ -47,8 +66,8 @@ MAX_PER_CATEGORY_BY_CAT = {
     "kids": 50,
     "news": 50,
     "religious": 50,
-    "sports": 50,
-    "movies": 50,
+    "sports": 70,
+    "movies": 70,
     "documentary": 50,
     "variety": 150,   # High-volume diverse channels category!
 }
@@ -67,11 +86,21 @@ YOUTUBE_CHECK_TIMEOUT = 11
 OEMBED_TIMEOUT = 7
 MAX_WORKERS = 40
 
-# Resilience & Health Memory Configuration
+# Resilience, Quarantine & Health Memory Configuration
 GRACE_MAX_FAILS = 1               # Survive 1 failed 6-hour run (6h); drop on 2nd consecutive failure
 DOMAIN_OUTAGE_MIN_CHANNELS = 5    # Trigger domain outage guard for hosts with >= 5 previously healthy channels
 DOMAIN_OUTAGE_FAIL_RATIO = 0.60   # If >= 60% of a host's channels fail simultaneously, treat as temp outage
-ENABLE_ORDER_LOCK = True          # Preserve previous channels.json relative ordering per category
+DOMAIN_OUTAGE_MAX_RUNS = 2        # Max consecutive runs (12h) to preserve a failing host before purging & quarantining
+QUARANTINE_PROBE_INTERVAL_HOURS = 12  # Re-probe quarantined hosts every 12 hours
+QUARANTINE_PROBE_RUNS = 2             # Re-probe every 2nd 6-hour run (= 12h); return on first success
+QUARANTINE_PROBE_SAMPLES = 3          # Lightweight sample URLs checked per quarantined host during probe
+QUARANTINE_MAX_AGE_DAYS = 60          # Drop stale quarantine entries with no samples after 60 days
+ENABLE_ORDER_LOCK = True          # Preserve relative channel ordering within each priority tier
+
+# Optional manual host blocklist (empty by default; customizable via custom_channels.json `blocked_hosts` / `allow_hosts`)
+DEFAULT_BLOCKED_HOSTS = set()
+ACTIVE_BLOCKED_HOSTS = set(DEFAULT_BLOCKED_HOSTS)
+ACTIVE_QUARANTINED_HOSTS = set()
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 CHANNELS_JSON_PATH = ROOT_DIR / "channels.json"
@@ -159,28 +188,69 @@ GLOBAL_CATEGORY_SOURCES = {
 }
 
 ISLAMIC_ONLY_RE = re.compile(
-    r"quran|quraan|coran|kuran|قرآن|قران|إسلام|اسلام|islam|sunnah|sunna|سنة|السنة|مكة|makkah|mecca|"
-    r"المدينة|madinah|medina|iqraa|اقرأ|اقرا|resalah|رسالة|الرسالة|majd|المجد|rahma|الرحمة|nada|الندى|"
-    r"zad|زاد|huda|الهدى|afasy|العفاسي|irth|الإرث|peace\s*tv|eman|الإيمان|assadissa|السادسة|دعوة|حديث|فقه|شرعي|أزهر|azhar",
+    r"quran|quraan|coran|kuran|قرآن|قران|إسلام|اسلام|islam|muslim|sunnah|sunna|sonnah|سنة|السنة|مكة|makkah|mecca|"
+    r"المدينة|madinah|medina|iqraa|اقرأ|اقرا|resalah|risala|رسالة|الرسالة|(?<!almagd)majd|المجد|rahma|الرحمة|nada|الندى|"
+    r"zad|زاد|huda|الهدى|afasy|العفاسي|irth|الإرث|peace\s*tv|eman|الإيمان|assadissa|السادسة|دعوة|حديث|فقه|شرعي|أزهر|azhar|"
+    r"alfath|الفتح|alistiqama|الاستقامة|alnas|الناس|sharjah.*quran|الشارقة\s*للقرآن",
     re.IGNORECASE,
 )
 
-# Comprehensive Church / Christian / Missionary filter (Name + Domain)
+# Comprehensive Church / Christian / Missionary / Non-Islamic filter (Name + Domain)
 # Note: Carefully avoids matching Algerian `El Hayat TV` while blocking `Al Hayat TV`.
 NON_ISLAMIC_BLOCK_RE = re.compile(
     r"sat-?\s*7|aghapy|\bctv\b|mesat|noursat|nour\s*el\s*shabeb|nour\s*mariam|nour\s*al\s*sharq|\bnour\s*tv\b|"
     r"tele\s*lumiere|charity\s*tv|mariam\s*tv|coptic|jesus|christ|church|god\s*stands|koogi\s*tv|"
     r"al\s*karma|alkarma|alfady|al\s*hayat\s*tv|vatican|ewtn|\btbn\b|god\s*tv|gospel|bible|catholic|orthodox|"
     r"\b3abn\b|\babnsat\b|\babn\s*africa\b|hope\s*channel|\bsbn\s*tv\b|sonlife|daystar|angel\s*tv|"
-    r"ishtar\s*tv|\bdg\s*:\s*(?:tv|radio)\b|3\.16\s*channel|miracle\s*tv|el\s*shaddai",
+    r"ishtar\s*tv|\bdg\s*:\s*(?:tv|radio)\b|3\.16\s*channel|miracle\s*tv|el\s*shaddai|"
+    r"al\s*horreya|alhorreya|al\s*kalema|alkalema|love\s*world|loveworld|faith\s*africa|mission\s*asia|"
+    r"\bmta\s*3\b|\bmta3\b|ahmadiyya|almagd\s*tv|kingdom\s*sat|al\s*malakoot|evangelical|trinity\s*broadcast|"
+    r"الكلمة|الحرية\s*(?:تي\s*في|tv)|الملكوت|الكرمة|أغابي|مي\s*سات|نورسات|سات\s*7",
     re.IGNORECASE,
 )
 
 NON_ISLAMIC_DOMAIN_RE = re.compile(
     r"dg\.church|godstands\.tv|abnvideos\.com|3abn\.|sardius\.media|sat7|nour\d+satlive|"
-    r"elfaro4|koogi\.tv|ishtartv\.com|316hls\.|angelafrica|angeltv|tbn\.org|ewtn\.com",
+    r"elfaro4|koogi\.tv|ishtartv\.com|316hls\.|angelafrica|angeltv|tbn\.org|ewtn\.com|"
+    r"alhorreya\.tv|buximedia\.com/coa/alkalema|lwarabic|faithnow|missionasia|mta3alarabia|almagd\.tv",
     re.IGNORECASE,
 )
+
+# Global Adult / XXX filter (applies across ALL categories including variety)
+ADULT_BLOCK_RE = re.compile(
+    r"\b(?:xxx|adult|porn|porno|erotic|erotica|hentai|nsfw|playboy|hustler|brazzers|penthouse|"
+    r"redlight|dorcel|vivid|sex\s*tv|sextv|18\+|\+18)\b|إباحي|اباحي|للكبار\s*فقط",
+    re.IGNORECASE,
+)
+
+# Specialized category purity filters (keep Shop / Radio / Music out of specialized categories)
+SPECIALIZED_CATEGORIES = {"kids", "news", "religious", "sports", "movies", "documentary"}
+SPECIALIZED_LEAK_GROUP_RE = re.compile(
+    r"\b(?:shop|shopping|teleshop|radio|music|adult|xxx)\b|تسوق|تسوّق|مبيعات|راديو|إذاعة|اذاعة|موسيقى|موسيقي|أغاني|اغاني|طرب",
+    re.IGNORECASE,
+)
+SPECIALIZED_LEAK_NAME_RE = re.compile(
+    r"\b(?:shop|shopping|teleshop|home\s*shopping|qvc|hsn|radio|music|vevo|karaoke)\b|"
+    r"تسوق|تسوّق|مبيعات|راديو|إذاعة|اذاعة|موسيقى|موسيقي|أغاني|اغاني|طرب",
+    re.IGNORECASE,
+)
+ARAB_SPORTS_MATCH_RE = re.compile(
+    r"\bsport(?:s)?\b|سبورت|رياضة|رياضه|رياضي|الرياضية|الرياضيه",
+    re.IGNORECASE,
+)
+
+# Sub-group labels used by Phase B global filler channels (Tier 3)
+GLOBAL_FILLER_GROUPS = {
+    "عالمي HD",
+    "نخبة HD عالمية",
+    "طبخ وسفر",
+    "منوعات عالمية",
+    "ترفيه وكوميديا",
+    "كلاسيك",
+    "موسيقى",
+    "قنوات عامة",
+    "قرآن وإسلاميات",
+}
 
 # High-trust official/CDN hosts prioritized over single-bitrate non-official aggregators
 OFFICIAL_CDN_HINTS = (
@@ -205,7 +275,7 @@ OFFICIAL_CDN_HINTS = (
 
 # Exclude mismatched URLs from specific elite channel keys
 URL_EXCLUDE_BY_CKEY = {
-    "alarabiya": ("dwamdstream", "dwstream", "dw.com"),
+    "alarabiya": ("dwamdstream", "dwstream", "dw.com", "skynewsarabia", "/sna.m3u8"),
     "asharq_news": ("asharqdiscovery", "asharqdoc", "asharqdocumentary"),
     "alaraby_tv": ("alaraby2",),
     "alghad": ("alghadeer",),
@@ -462,7 +532,7 @@ ELITE_ROSTER = {
     "news": [
         ("aljazeera", "الجزيرة", "أخبار عربية", 1000, r"(?:al\s*jazeera(?:\s*arabic)?|الجزيرة)(?!.*(?:doc|mubasher|english|balkans|وثائق|مباشر))"),
         ("aljazeera_mubasher", "الجزيرة مباشر", "أخبار عربية", 980, r"jazeera\s*mubasher|الجزيرة\s*مباشر"),
-        ("alarabiya", "العربية", "أخبار عربية", 975, r"^(?!.*\bdw\b)(?!.*دويتشه)(?:.*(?:al\s*arabiya|العربية))(?!.*(?:hadath|business|fm|الحدث))"),
+        ("alarabiya", "العربية", "أخبار عربية", 975, r"^(?!.*\bdw\b)(?!.*دويتشه)(?!.*sky)(?!.*سكاي)(?!.*\bbbc\b)(?!.*\bcnn\b)(?!.*france)(?!.*فرانس)(?!.*trt)(?!.*cnbc)(?:.*(?:al\s*arabiya|العربية))(?!.*(?:hadath|business|fm|الحدث))"),
         ("alhadath", "الحدث", "أخبار عربية", 970, r"al\s*hadath|الحدث"),
         ("sky_news_arabia", "سكاي نيوز عربية", "أخبار عربية", 960, r"sky\s*news\s*arab|سكاي\s*نيوز"),
         ("asharq_news", "الشرق للأخبار", "أخبار عربية", 950, r"asharq(?:\s*news)?(?!.*(?:doc|discovery|وثائق|ديسكفري))|الشرق\s*للأخبار"),
@@ -525,8 +595,10 @@ ELITE_ROSTER = {
         ("dubai_sports_1", "دبي الرياضية 1", "رياضة عربية", 910, r"dubai\s*sport(?:s)?(?:\s*1)?\b(?!\s*[23])|دبي\s*الرياضية(?:\s*1)?"),
         ("dubai_sports_2", "دبي الرياضية 2", "رياضة عربية", 900, r"dubai\s*sport(?:s)?\s*2|دبي\s*الرياضية\s*2"),
         ("dubai_sports_3", "دبي الرياضية 3", "رياضة عربية", 890, r"dubai\s*sport(?:s)?\s*3|دبي\s*الرياضية\s*3"),
-        ("ksa_sports_1", "السعودية الرياضية 1", "رياضة عربية", 885, r"(?:ksa|saudi)\s*sport(?:s)?\s*1|الرياضية\s*السعودية\s*1"),
-        ("ksa_sports_2", "السعودية الرياضية 2", "رياضة عربية", 880, r"(?:ksa|saudi)\s*sport(?:s)?\s*2|الرياضية\s*السعودية\s*2"),
+        ("ksa_sports_1", "السعودية الرياضية 1", "رياضة عربية", 885, r"(?:ksa|saudi)\s*sport(?:s)?\s*1|(?:الرياضية\s*السعودية|السعودية\s*الرياضية)\s*1"),
+        ("ksa_sports_2", "السعودية الرياضية 2", "رياضة عربية", 880, r"(?:ksa|saudi)\s*sport(?:s)?\s*2|(?:الرياضية\s*السعودية|السعودية\s*الرياضية)\s*2"),
+        ("ksa_sports_3", "السعودية الرياضية 3", "رياضة عربية", 878, r"(?:ksa|saudi)\s*sport(?:s)?\s*3|(?:الرياضية\s*السعودية|السعودية\s*الرياضية)\s*3"),
+        ("ksa_sports_4", "السعودية الرياضية 4", "رياضة عربية", 876, r"(?:ksa|saudi)\s*sport(?:s)?\s*4|(?:الرياضية\s*السعودية|السعودية\s*الرياضية)\s*4"),
         ("sharjah_sports", "الشارقة الرياضية", "رياضة عربية", 870, r"sharjah\s*sport|الشارقة\s*الرياضية"),
         ("ontime_1", "أون تايم سبورتس 1", "رياضة عربية", 865, r"on\s*time\s*sport(?:s)?(?:\s*1)?|أون\s*تايم\s*سبورت"),
         ("ontime_2", "أون تايم سبورتس 2", "رياضة عربية", 860, r"on\s*time\s*sport(?:s)?\s*2|أون\s*تايم\s*سبورت.*2"),
@@ -546,13 +618,19 @@ ELITE_ROSTER = {
         ("mbc_1", "MBC 1", "منوعات عربية", 1000, r"\bmbc\s*1\b"),
         ("mbc_2", "MBC 2", "أفلام أجنبي", 990, r"\bmbc\s*2\b"),
         ("mbc_4", "MBC 4", "مسلسلات", 980, r"\bmbc\s*4\b"),
+        ("mbc_5", "MBC 5", "منوعات عربية", 978, r"\bmbc\s*5\b"),
         ("mbc_action", "MBC Action", "أفلام أجنبي", 975, r"mbc\s*action"),
         ("mbc_max", "MBC Max", "أفلام أجنبي", 970, r"mbc\s*max"),
-        ("mbc_drama", "MBC دراما", "مسلسلات", 965, r"mbc\s*drama"),
-        ("mbc_masr", "MBC مصر", "منوعات عربية", 960, r"mbc\s*masr|mbc\s*egypt"),
+        ("mbc_plus_drama", "MBC+ دراما", "مسلسلات", 967, r"mbc\s*(?:\+\s*drama|drama\s*\+|plus\s*drama)|mbc\+.*دراما"),
+        ("mbc_drama", "MBC دراما", "مسلسلات", 965, r"mbc\s*drama(?!\s*(?:\+|plus))"),
+        ("mbc_masr", "MBC مصر", "منوعات عربية", 960, r"(?:mbc\s*(?:masr|egypt)|mbc\s*مصر)(?!\s*2\b)"),
+        ("mbc_masr_2", "MBC مصر 2", "منوعات عربية", 958, r"mbc\s*(?:masr|egypt)\s*2\b|mbc\s*مصر\s*2"),
+        ("mbc_iraq", "MBC العراق", "منوعات عربية", 956, r"mbc\s*iraq|mbc\s*العراق"),
         ("mbc_bollywood", "MBC بوليوود", "أفلام هندي", 955, r"mbc\s*bollywood"),
         ("rotana_cinema", "روتانا سينما", "أفلام عربي", 950, r"rotana\s*cinema|روتانا\s*سينما"),
+        ("rotana_aflam", "روتانا أفلام", "أفلام عربي", 945, r"rotana\s*aflam|روتانا\s*أفلام|روتانا\s*افلام"),
         ("rotana_drama", "روتانا دراما", "مسلسلات", 940, r"rotana\s*drama|روتانا\s*دراما"),
+        ("rotana_comedy", "روتانا كوميدي", "أفلام عربي", 935, r"rotana\s*comedy|روتانا\s*كوميدي"),
         ("rotana_classic", "روتانا كلاسيك", "أفلام عربي", 930, r"rotana\s*classic|روتانا\s*كلاسيك"),
         ("rotana_khalijiah", "روتانا خليجية", "منوعات عربية", 925, r"rotana\s*khalij|روتانا\s*خليجية"),
         ("alsaeedah", "قناة السعيدة", "قنوات يمنية", 920, r"saeedah|السعيدة|السعيده"),
@@ -701,6 +779,50 @@ def is_official_cdn_host(url):
     return any(tok in h for tok in OFFICIAL_CDN_HINTS)
 
 
+def is_blocked_host(url):
+    h = extract_host(url)
+    if not h:
+        return False
+    host_only = h.split(":", 1)[0]
+    for bh in ACTIVE_BLOCKED_HOSTS:
+        b = str(bh or "").strip().lower()
+        if not b:
+            continue
+        if host_only == b or host_only.endswith("." + b):
+            return True
+    return False
+
+
+def is_quarantined_host(url):
+    h = extract_host(url)
+    if not h or not ACTIVE_QUARANTINED_HOSTS:
+        return False
+    return h in ACTIVE_QUARANTINED_HOSTS
+
+
+def is_blocked_adult(name="", raw_group="", url=""):
+    if name and ADULT_BLOCK_RE.search(name):
+        return True
+    if raw_group and ADULT_BLOCK_RE.search(raw_group):
+        return True
+    if url and ADULT_BLOCK_RE.search(url):
+        return True
+    return False
+
+
+def is_category_leak(cat_k, name="", raw_group="", url="", is_elite=False):
+    if is_blocked_adult(name, raw_group, url):
+        return True
+    if is_elite:
+        return False
+    if cat_k in SPECIALIZED_CATEGORIES:
+        if raw_group and SPECIALIZED_LEAK_GROUP_RE.search(raw_group):
+            return True
+        if name and SPECIALIZED_LEAK_NAME_RE.search(name):
+            return True
+    return False
+
+
 def is_blocked_non_islamic(name, url=""):
     if NON_ISLAMIC_BLOCK_RE.search(name or ""):
         return True
@@ -709,16 +831,51 @@ def is_blocked_non_islamic(name, url=""):
     return False
 
 
-def is_channel_obj_blocked(ch_obj):
+def is_channel_obj_blocked(ch_obj, cat_k=None):
     if not isinstance(ch_obj, dict):
         return False
     name = str(ch_obj.get("name", ""))
-    if is_blocked_non_islamic(name):
+    grp = str(ch_obj.get("group", ""))
+    if is_blocked_non_islamic(name) or is_blocked_adult(name, grp):
         return True
-    for s in (ch_obj.get("servers") or []):
-        if is_blocked_non_islamic("", str(s.get("url", ""))):
+    srvs = ch_obj.get("servers") or []
+    if srvs and all(is_blocked_host(str(s.get("url", ""))) for s in srvs):
+        return True
+    for s in srvs:
+        su = str(s.get("url", ""))
+        if is_blocked_non_islamic("", su) or is_blocked_adult("", "", su):
+            return True
+    if cat_k and cat_k in SPECIALIZED_CATEGORIES:
+        nk = normalize_key(name)
+        is_elite = nk in get_elite_nks_by_cat().get(cat_k, set())
+        if is_category_leak(cat_k, name=name, raw_group=grp, is_elite=is_elite):
             return True
     return False
+
+
+_ELITE_NKS_CACHE = None
+
+
+def get_elite_nks_by_cat():
+    global _ELITE_NKS_CACHE
+    if _ELITE_NKS_CACHE is not None:
+        return _ELITE_NKS_CACHE
+    out = {k: set() for k, _ in CATEGORIES_META}
+    for cat_k, items in ELITE_ROSTER.items():
+        for (_, disp, _, _, _) in items:
+            nk = normalize_key(disp)
+            if nk:
+                out.setdefault(cat_k, set()).add(nk)
+    for (cat_k, _, disp, _, _, _, _, _) in SMART_YOUTUBE_CATALOG:
+        nk = normalize_key(disp)
+        if nk:
+            out.setdefault(cat_k, set()).add(nk)
+    for (cat_k, _, disp, _, _, _) in YOUTUBE_LIVE_SEEDS:
+        nk = normalize_key(disp)
+        if nk:
+            out.setdefault(cat_k, set()).add(nk)
+    _ELITE_NKS_CACHE = out
+    return out
 
 
 def clean_ssai_url(url):
@@ -1045,6 +1202,32 @@ def assign_unique_smart_youtube_servers(candidate_rows, global_used_yt_ids):
     return results
 
 
+def split_m3u_url_and_headers(raw_url, cur_ref="", cur_ua="", cur_headers=None):
+    headers = dict(cur_headers or {})
+    ref = cur_ref
+    ua = cur_ua
+    clean_url = raw_url.strip()
+    if "|" in clean_url:
+        base_part, opt_part = clean_url.split("|", 1)
+        clean_url = base_part.strip()
+        for pair in opt_part.split("&"):
+            if "=" not in pair:
+                continue
+            k, v = pair.split("=", 1)
+            k_clean = urllib.parse.unquote(k.strip())
+            v_clean = urllib.parse.unquote(v.strip())
+            if not k_clean or not v_clean:
+                continue
+            kl = k_clean.lower()
+            if kl in ("user-agent", "user_agent", "ua"):
+                ua = v_clean
+            elif kl in ("referer", "referrer"):
+                ref = v_clean
+            else:
+                headers[k_clean] = v_clean
+    return clean_url, ref, ua, headers
+
+
 def parse_m3u(raw_text, source_bonus=0, forced_category=None):
     entries = []
     cur_name = ""
@@ -1052,6 +1235,7 @@ def parse_m3u(raw_text, source_bonus=0, forced_category=None):
     cur_logo = ""
     cur_ref = ""
     cur_ua = ""
+    cur_headers = {}
 
     for raw_line in raw_text.splitlines():
         line = raw_line.strip()
@@ -1068,6 +1252,10 @@ def parse_m3u(raw_text, source_bonus=0, forced_category=None):
             cur_ua = line.split("=", 1)[1].strip()
         elif line.startswith("#EXTVLCOPT:http-referrer="):
             cur_ref = line.split("=", 1)[1].strip()
+        elif line.startswith("#EXTVLCOPT:http-origin="):
+            org = line.split("=", 1)[1].strip()
+            if org:
+                cur_headers["Origin"] = org
         elif line.startswith("#"):
             continue
         elif line.lower().startswith(("http://", "https://")):
@@ -1075,6 +1263,14 @@ def parse_m3u(raw_text, source_bonus=0, forced_category=None):
                 low_name = cur_name.lower()
                 if "[not 24/7]" in low_name:
                     cur_name = cur_group = cur_logo = cur_ref = cur_ua = ""
+                    cur_headers = {}
+                    continue
+                stream_url, eff_ref, eff_ua, eff_headers = split_m3u_url_and_headers(
+                    line, cur_ref, cur_ua, cur_headers
+                )
+                if is_blocked_host(stream_url):
+                    cur_name = cur_group = cur_logo = cur_ref = cur_ua = ""
+                    cur_headers = {}
                     continue
                 is_geoblocked = "[geo-blocked]" in low_name
                 res_m = RES_RE.search(cur_name)
@@ -1084,15 +1280,17 @@ def parse_m3u(raw_text, source_bonus=0, forced_category=None):
                     "clean_name": clean_channel_name(cur_name),
                     "raw_group": cur_group,
                     "logo": cur_logo,
-                    "url": line,
-                    "referer": cur_ref,
-                    "user_agent": cur_ua,
+                    "url": stream_url,
+                    "referer": eff_ref,
+                    "user_agent": eff_ua,
+                    "headers": eff_headers,
                     "res": res_val,
                     "is_geoblocked": is_geoblocked,
                     "source_bonus": source_bonus,
                     "forced_category": forced_category,
                 })
             cur_name = cur_group = cur_logo = cur_ref = cur_ua = ""
+            cur_headers = {}
     return entries
 
 
@@ -1103,8 +1301,8 @@ def classify_arab_entry(entry):
     raw_grp = (entry["raw_group"] or "").lower()
     forced = entry["forced_category"]
 
-    # Purge Christian / Church / Missionary channels globally before classification
-    if is_blocked_non_islamic(name, url):
+    # Purge blocked hosts, Adult/XXX & Christian / Church / Missionary channels globally before classification
+    if is_blocked_host(url) or is_blocked_non_islamic(name, url) or is_blocked_adult(name, raw_grp, url):
         return None
 
     search_cats = [forced] if forced else [k for k, _ in CATEGORIES_META]
@@ -1125,23 +1323,42 @@ def classify_arab_entry(entry):
     def has_any(words):
         return any(w in g_joined or w in name.lower() for w in words)
 
+    def _emit_if_pure(cat_k, sub_grp, prio_base):
+        if is_category_leak(cat_k, name=name, raw_group=raw_grp, url=url, is_elite=False):
+            return None
+        return (cat_k, normalize_key(name), name, sub_grp, prio_base + entry["source_bonus"], False)
+
     if forced == "news":
-        return ("news", normalize_key(name), name, "أخبار عربية", 450 + entry["source_bonus"], False)
+        return _emit_if_pure("news", "أخبار عربية", 450)
+    if forced and forced in MAX_PER_CATEGORY_BY_CAT:
+        if forced == "religious" and not ISLAMIC_ONLY_RE.search(name):
+            return None
+        default_sub = {
+            "kids": "أطفال وكرتون",
+            "religious": "قنوات دينية",
+            "sports": "رياضة عربية",
+            "movies": "أفلام ومسلسلات",
+            "documentary": "وثائقيات وثقافة",
+            "variety": "منوعات عربية",
+        }.get(forced, "منوعات عربية")
+        return _emit_if_pure(forced, default_sub, 360)
 
     if has_any(["kids", "animation", "cartoon", "أطفال", "اطفال", "كرتون", "أناشيد"]):
-        return ("kids", normalize_key(name), name, "أطفال وكرتون", 320 + entry["source_bonus"], False)
+        return _emit_if_pure("kids", "أطفال وكرتون", 320)
     if has_any(["religious", "islamic", "quran", "ديني", "إسلامي", "قرآن"]):
-        return ("religious", normalize_key(name), name, "قنوات دينية", 320 + entry["source_bonus"], False)
-    if has_any(["sport", "رياض"]):
-        return ("sports", normalize_key(name), name, "رياضة عربية", 320 + entry["source_bonus"], False)
+        if not ISLAMIC_ONLY_RE.search(name):
+            return None
+        return _emit_if_pure("religious", "قنوات دينية", 320)
+    if ARAB_SPORTS_MATCH_RE.search(g_joined) or ARAB_SPORTS_MATCH_RE.search(name):
+        return _emit_if_pure("sports", "رياضة عربية", 320)
     if has_any(["documentary", "culture", "education", "science", "وثائق", "ثقاف", "تعليم"]):
-        return ("documentary", normalize_key(name), name, "وثائقيات وثقافة", 320 + entry["source_bonus"], False)
+        return _emit_if_pure("documentary", "وثائقيات وثقافة", 320)
     if has_any(["news", "أخبار", "اخبار"]):
-        return ("news", normalize_key(name), name, "أخبار عربية", 320 + entry["source_bonus"], False)
+        return _emit_if_pure("news", "أخبار عربية", 320)
     if has_any(["movie", "series", "drama", "cinema", "أفلام", "مسلسلات", "دراما"]):
-        return ("movies", normalize_key(name), name, "أفلام ومسلسلات", 300 + entry["source_bonus"], False)
+        return _emit_if_pure("movies", "أفلام ومسلسلات", 300)
     if has_any(["entertainment", "منوعات"]):
-        return ("movies", normalize_key(name), name, "منوعات عربية", 285 + entry["source_bonus"], False)
+        return _emit_if_pure("movies", "منوعات عربية", 285)
 
     return ("variety", normalize_key(name), name, "منوعات عربية", 310 + entry["source_bonus"], False)
 
@@ -1219,30 +1436,42 @@ def _extract_first_media_segment_url(playlist_text, base_url):
 
 
 def probe_media_segment_safe(seg_url, headers):
-    """Lightweight Range-free probe of the first segment (rejects only hard 403/404/410 or HTML error pages)."""
+    """Verified lightweight probe of the first media segment (2 attempts; fails on dead/unresponsive hosts)."""
     if not seg_url:
         return "OK"
-    try:
-        st, _, ctype, data = http_get_raw(
-            seg_url, timeout=SEGMENT_PROBE_TIMEOUT, headers=headers, max_bytes=2048
-        )
-        if st == 403:
-            return "GEO_403"
-        if st in (404, 410) or st >= 500 or st < 200:
+    for attempt in range(2):
+        try:
+            st, _, ctype, data = http_get_raw(
+                seg_url, timeout=SEGMENT_PROBE_TIMEOUT, headers=headers, max_bytes=2048
+            )
+            if st == 403:
+                return "GEO_403"
+            if st in (401, 404, 410) or st < 200:
+                return "FAIL"
+            if st >= 500:
+                if attempt == 0:
+                    time.sleep(0.3)
+                    continue
+                return "FAIL"
+            head = data[:256].lstrip().lower()
+            if "text/html" in ctype or head.startswith((b"<!doctype html", b"<html")):
+                return "FAIL"
+            return "OK" if len(data) > 0 else "FAIL"
+        except urllib.error.HTTPError as he:
+            if he.code == 403:
+                return "GEO_403"
+            if he.code in (401, 404, 410):
+                return "FAIL"
+            if attempt == 0 and he.code >= 500:
+                time.sleep(0.3)
+                continue
             return "FAIL"
-        head = data[:256].lstrip().lower()
-        if "text/html" in ctype or head.startswith((b"<!doctype html", b"<html")):
+        except Exception:
+            if attempt == 0:
+                time.sleep(0.3)
+                continue
             return "FAIL"
-        return "OK" if len(data) > 0 else "FAIL"
-    except urllib.error.HTTPError as he:
-        if he.code == 403:
-            return "GEO_403"
-        if he.code in (404, 410):
-            return "FAIL"
-        return "OK"  # Non-fatal transient status on probe
-    except Exception:
-        # Don't falsely kill working slow servers (like omxx.net) on brief segment timeout
-        return "OK"
+    return "FAIL"
 
 
 def generate_abr_parent_candidates(url):
@@ -1586,6 +1815,8 @@ def build_server_obj(s, idx=0):
         obj["referer"] = s["referer"]
     if s.get("user_agent"):
         obj["user_agent"] = s["user_agent"]
+    if isinstance(s.get("headers"), dict) and s["headers"]:
+        obj["headers"] = {str(k): str(v) for k, v in s["headers"].items() if str(k).strip() and str(v).strip()}
     return obj
 
 
@@ -1602,7 +1833,9 @@ def _empty_qinfo(url):
     }
 
 
-def verify_m3u8_stream(url, referer="", user_agent="", allow_retry=True, try_unlock_abr=True):
+def verify_m3u8_stream(url, referer="", user_agent="", allow_retry=True, try_unlock_abr=True, extra_headers=None):
+    if is_blocked_host(url):
+        return "FAIL", 9999, _empty_qinfo(url)
     # Clean broken literal SSAI macro URLs first; fall back to raw URL if cleaned fails
     cleaned_url = clean_ssai_url(url)
     if cleaned_url != url:
@@ -1612,11 +1845,14 @@ def verify_m3u8_stream(url, referer="", user_agent="", allow_retry=True, try_unl
             user_agent=user_agent,
             allow_retry=False,
             try_unlock_abr=try_unlock_abr,
+            extra_headers=extra_headers,
         )
         if st_c == "OK":
             return st_c, lat_c, q_c
 
     hdrs = {}
+    if isinstance(extra_headers, dict):
+        hdrs.update({str(k): str(v) for k, v in extra_headers.items() if str(k).strip() and str(v).strip()})
     if user_agent:
         hdrs["User-Agent"] = user_agent
     if referer:
@@ -1831,6 +2067,12 @@ def apply_extra_servers_from_custom(built_by_cat, extra_servers_cfg):
                     srv_clean["referer"] = str(ex_s["referer"]).strip()
                 if ex_s.get("user_agent"):
                     srv_clean["user_agent"] = str(ex_s["user_agent"]).strip()
+                if isinstance(ex_s.get("headers"), dict) and ex_s["headers"]:
+                    srv_clean["headers"] = {
+                        str(k).strip(): str(v).strip()
+                        for k, v in ex_s["headers"].items()
+                        if str(k).strip() and str(v).strip()
+                    }
                 pos = str(ex_s.get("position", "last")).strip().lower()
                 if pos == "first":
                     cur_srvs.insert(0, srv_clean)
@@ -1843,17 +2085,248 @@ def apply_extra_servers_from_custom(built_by_cat, extra_servers_cfg):
     return injected
 
 
-def apply_resilience_and_order_lock(built_by_cat, existing_cfg, health_cfg, pinned_by_cat):
-    """Apply Domain Outage Guard, Per-Channel Grace Window (6h), and Order Lock.
+
+def _parse_utc_timestamp(ts_str):
+    if not ts_str:
+        return None
+    try:
+        return datetime.datetime.strptime(str(ts_str).strip(), "%Y-%m-%d %H:%M UTC").replace(
+            tzinfo=datetime.timezone.utc
+        )
+    except Exception:
+        return None
+
+
+def load_extra_m3u_sources(custom_cfg, existing_urls=None):
+    """Load optional user-provided M3U sources from custom_channels.json (`extra_m3u_sources`)
+    and environment variable / GitHub Secret (`EXTRA_M3U_URLS`). Completely idle when empty."""
+    seen = set(existing_urls or ())
+    extra = []
+    valid_cats = set(MAX_PER_CATEGORY_BY_CAT.keys())
+
+    def _resolve_cat(val):
+        s = str(val or "").strip()
+        if not s:
+            return None
+        if s.lower() in valid_cats:
+            return s.lower()
+        return DISPLAY_TO_CAT_KEY.get(s)
+
+    # 1. From custom_channels.json -> extra_m3u_sources
+    raw_list = (custom_cfg.get("extra_m3u_sources") or []) if isinstance(custom_cfg, dict) else []
+    for idx, item in enumerate(raw_list, 1):
+        if isinstance(item, str):
+            u = item.strip()
+            if u.lower().startswith(("http://", "https://")) and u not in seen:
+                seen.add(u)
+                extra.append((f"custom_m3u_{idx}", u, 40, None))
+        elif isinstance(item, dict):
+            u = str(item.get("url", "")).strip()
+            if not u.lower().startswith(("http://", "https://")) or u in seen:
+                continue
+            seen.add(u)
+            sname = str(item.get("name", f"custom_m3u_{idx}")).strip() or f"custom_m3u_{idx}"
+            try:
+                bonus = int(item.get("bonus", 40))
+            except Exception:
+                bonus = 40
+            forced = _resolve_cat(item.get("category"))
+            extra.append((sname, u, bonus, forced))
+
+    # 2. From environment variable / GitHub Secret -> EXTRA_M3U_URLS
+    env_raw = str(os.environ.get("EXTRA_M3U_URLS", "") or "").strip()
+    if env_raw:
+        tokens = [t.strip() for t in re.split(r"[\r\n,;]+", env_raw) if t.strip()]
+        for idx, tok in enumerate(tokens, 1):
+            forced = None
+            u = tok
+            if "|" in tok and not tok.lower().startswith(("http://", "https://")):
+                prefix, rest = tok.split("|", 1)
+                maybe_cat = _resolve_cat(prefix)
+                if maybe_cat and rest.strip().lower().startswith(("http://", "https://")):
+                    forced = maybe_cat
+                    u = rest.strip()
+            if u.lower().startswith(("http://", "https://")) and u not in seen:
+                seen.add(u)
+                extra.append((f"secret_m3u_{idx}", u, 45, forced))
+
+    return extra
+
+
+def probe_quarantined_hosts(prev_quarantined, fresh_samples_by_host, now_dt=None, probe_fn=None):
+    """Probe quarantined hosts every 12 hours using up to 3 sample URLs; restore on first success!
+    Returns (still_quarantined_map, recovered_hosts_set, probe_stats).
+    """
+    if not isinstance(prev_quarantined, dict) or not prev_quarantined:
+        return {}, set(), {"probed": 0, "recovered": 0, "still_down": 0, "waiting": 0}
+
+    now_dt = now_dt or datetime.datetime.now(datetime.timezone.utc)
+    now_utc = now_dt.strftime("%Y-%m-%d %H:%M UTC")
+    verifier = probe_fn or (
+        lambda s: verify_m3u8_stream(
+            s["url"],
+            referer=s.get("referer", ""),
+            user_agent=s.get("user_agent", ""),
+            allow_retry=False,
+            try_unlock_abr=False,
+            extra_headers=s.get("headers"),
+        )[0]
+    )
+
+    still_quarantined = {}
+    recovered_hosts = set()
+    stats = {"probed": 0, "recovered": 0, "still_down": 0, "waiting": 0}
+    due_hosts = []
+
+    for host, qrec in prev_quarantined.items():
+        h = str(host or "").strip().lower()
+        if not h or not isinstance(qrec, dict):
+            continue
+        # Manual blocklist supersedes automatic quarantine probing
+        if is_blocked_host(f"http://{h}/"):
+            continue
+
+        fresh_list = list((fresh_samples_by_host or {}).get(h) or [])
+        stored_urls = [str(u).strip() for u in (qrec.get("sample_urls") or []) if str(u).strip()]
+
+        # Build merged sample list (fresh M3U samples first, then stored samples)
+        merged_samples = []
+        seen_u = set()
+        for fs in fresh_list:
+            u = str(fs.get("url", "")).strip()
+            if u and u not in seen_u:
+                seen_u.add(u)
+                merged_samples.append({
+                    "url": u,
+                    "referer": fs.get("referer", ""),
+                    "user_agent": fs.get("user_agent", ""),
+                    "headers": fs.get("headers") or {},
+                })
+                if len(merged_samples) >= QUARANTINE_PROBE_SAMPLES:
+                    break
+        if len(merged_samples) < QUARANTINE_PROBE_SAMPLES:
+            for su in stored_urls:
+                if su not in seen_u:
+                    seen_u.add(su)
+                    merged_samples.append({"url": su, "referer": "", "user_agent": "", "headers": {}})
+                    if len(merged_samples) >= QUARANTINE_PROBE_SAMPLES:
+                        break
+
+        q_dt = _parse_utc_timestamp(qrec.get("quarantined_at"))
+        if not merged_samples:
+            if q_dt and (now_dt - q_dt).days >= QUARANTINE_MAX_AGE_DAYS:
+                continue
+            still_quarantined[h] = dict(qrec)
+            stats["waiting"] += 1
+            continue
+
+        runs_since = int(qrec.get("runs_since_probe", 0) or 0) + 1
+        last_dt = _parse_utc_timestamp(qrec.get("last_probe_at") or qrec.get("quarantined_at"))
+        elapsed_hours = ((now_dt - last_dt).total_seconds() / 3600.0) if last_dt else 999.0
+        is_due = (runs_since >= QUARANTINE_PROBE_RUNS) or (elapsed_hours >= (QUARANTINE_PROBE_INTERVAL_HOURS - 0.5))
+
+        if not is_due:
+            rec_copy = dict(qrec)
+            rec_copy["runs_since_probe"] = runs_since
+            rec_copy["sample_urls"] = [s["url"] for s in merged_samples[:QUARANTINE_PROBE_SAMPLES]]
+            still_quarantined[h] = rec_copy
+            stats["waiting"] += 1
+            print(
+                f"  [QUARANTINE-WAIT] Host '{h}' stays quarantined "
+                f"(run {runs_since}/{QUARANTINE_PROBE_RUNS} before next 12h probe)."
+            )
+        else:
+            due_hosts.append((h, qrec, merged_samples))
+
+    if due_hosts:
+        print(f"[*] Probing {len(due_hosts)} quarantined host(s) (12h cycle, return on first success)...")
+
+        def _probe_one_host(item):
+            h, qrec, samples = item
+            for s in samples:
+                try:
+                    st = verifier(s)
+                except Exception:
+                    st = "FAIL"
+                if st == "OK":
+                    return h, qrec, samples, True
+            return h, qrec, samples, False
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(12, len(due_hosts))) as ex:
+            for h, qrec, samples, is_ok in ex.map(_probe_one_host, due_hosts):
+                stats["probed"] += 1
+                if is_ok:
+                    recovered_hosts.add(h)
+                    stats["recovered"] += 1
+                    print(f"  [QUARANTINE-RECOVERED] Host '{h}' passed 12h probe -> restoring immediately!")
+                else:
+                    stats["still_down"] += 1
+                    still_quarantined[h] = {
+                        "quarantined_at": qrec.get("quarantined_at") or now_utc,
+                        "last_probe_at": now_utc,
+                        "runs_since_probe": 0,
+                        "probe_fails": int(qrec.get("probe_fails", 0) or 0) + 1,
+                        "sample_urls": [s["url"] for s in samples[:QUARANTINE_PROBE_SAMPLES]],
+                    }
+                    print(f"  [QUARANTINE-STILL-DOWN] Host '{h}' failed 12h probe -> staying quarantined for next 12h.")
+
+    return still_quarantined, recovered_hosts, stats
+
+
+def _channel_priority_tier(cat_k, nk, ch_obj, pinned_nks, phase_b_nks):
+    """Return strict priority tier for Phase C ordering & instant displacement:
+    0 = Pinned channels (always top)
+    1 = Protected Elite Arabic Roster + Smart YouTube + YouTube Live Seeds
+    2 = Returning & General Arabic Phase A channels (displace Global Filler immediately)
+    3 = Global Filler channels from Phase B (lowest priority, displaced first)
+    """
+    if nk in pinned_nks:
+        return 0
+    if nk in get_elite_nks_by_cat().get(cat_k, set()):
+        return 1
+    if nk in phase_b_nks:
+        return 3
+    grp = str(ch_obj.get("group", "") or "").strip()
+    if grp in GLOBAL_FILLER_GROUPS:
+        return 3
+    return 2
+
+
+def apply_resilience_and_order_lock(
+    built_by_cat,
+    existing_cfg,
+    health_cfg,
+    pinned_by_cat,
+    phase_b_nks_by_cat=None,
+    still_quarantined_hosts=None,
+    recovered_hosts=None,
+):
+    """Apply Capped Domain Outage Guard (12h -> Quarantine), Per-Channel Grace Window (6h),
+    and Strict Tiered Priority Displacement (Order Lock preserved within each tier).
     Returns (final_built_by_cat, updated_health_cfg, stats_dict).
     """
     now_utc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     prev_health_channels = (health_cfg.get("channels") or {}) if isinstance(health_cfg, dict) else {}
+    prev_host_outage_runs = dict((health_cfg.get("host_outage_runs") or {}) if isinstance(health_cfg, dict) else {})
+    if isinstance(health_cfg, dict):
+        for old_h in (health_cfg.get("outage_hosts") or []):
+            if old_h and old_h not in prev_host_outage_runs:
+                prev_host_outage_runs[old_h] = 1
 
-    # 1. Extract previous non-blocked channels & their exact positions per category
+    phase_b_nks_by_cat = phase_b_nks_by_cat or {}
+    recovered_hosts = set(recovered_hosts or ())
+    updated_quarantined_hosts = dict(still_quarantined_hosts or {})
+
+    # Recovered hosts start with a fresh 12h outage grace counter if they ever fail again later
+    for rh in recovered_hosts:
+        prev_host_outage_runs.pop(rh, None)
+        updated_quarantined_hosts.pop(rh, None)
+
+    # 1. Extract previous non-blocked, non-quarantined channels & their exact positions per category
     prev_cats_channels = {k: [] for k, _ in CATEGORIES_META}
     prev_order_by_cat = {k: {} for k, _ in CATEGORIES_META}
     prev_host_channels = {}
+    prev_host_sample_urls = {}
 
     for prev_cat in (existing_cfg.get("categories") or []):
         if not isinstance(prev_cat, dict):
@@ -1866,47 +2339,90 @@ def apply_resilience_and_order_lock(built_by_cat, existing_cfg, health_cfg, pinn
         for ch in (prev_cat.get("channels") or []):
             if not isinstance(ch, dict) or not ch.get("name"):
                 continue
-            if is_channel_obj_blocked(ch):
+            if is_channel_obj_blocked(ch, cat_k=cat_k):
                 continue
-            nk = normalize_key(ch["name"])
+            # Also skip previously leaked non-Islamic channels in Religious category
+            if cat_k == "religious" and not ISLAMIC_ONLY_RE.search(str(ch.get("name", ""))):
+                grp_s = str(ch.get("group", ""))
+                if "قرآن" not in grp_s and "تلاوات" not in grp_s:
+                    continue
+            # Filter out servers pointing to blocked or actively quarantined hosts
+            clean_srvs = [
+                s for s in (ch.get("servers") or [])
+                if not is_blocked_host(str(s.get("url", ""))) and not is_quarantined_host(str(s.get("url", "")))
+            ]
+            if not clean_srvs:
+                continue
+            ch_clean = dict(ch)
+            ch_clean["servers"] = clean_srvs
+            nk = normalize_key(ch_clean["name"])
             if not nk or nk in prev_order_by_cat[cat_k]:
                 continue
             prev_order_by_cat[cat_k][nk] = pos
-            prev_cats_channels[cat_k].append(ch)
+            prev_cats_channels[cat_k].append(ch_clean)
             pos += 1
-            first_url = ((ch.get("servers") or [{}])[0]).get("url", "")
+            first_url = (clean_srvs[0]).get("url", "")
             h = extract_host(first_url)
             if h and "youtube.com" not in h:
                 prev_host_channels.setdefault(h, []).append((cat_k, nk))
+                slist = prev_host_sample_urls.setdefault(h, [])
+                if first_url and first_url not in slist and len(slist) < QUARANTINE_PROBE_SAMPLES:
+                    slist.append(first_url)
 
-    # 2. Detect live channels by (cat_k, nk) and check for sudden mass domain outage
+    # 2. Detect live channels by (cat_k, nk) and check for sudden mass domain outage (12h cap -> Quarantine!)
     live_nks_by_cat = {
         cat_k: {normalize_key(ch["name"]) for ch in chs if ch.get("name")}
         for cat_k, chs in built_by_cat.items()
     }
 
     outage_hosts = set()
+    expired_outage_hosts = set()
+    new_host_outage_runs = {}
+    newly_quarantined_hosts = []
+
     for h, prev_list in prev_host_channels.items():
         if len(prev_list) < DOMAIN_OUTAGE_MIN_CHANNELS:
             continue
         survived = sum(1 for (ck, nk) in prev_list if nk in live_nks_by_cat.get(ck, set()))
         fail_ratio = 1.0 - (survived / len(prev_list))
         if fail_ratio >= DOMAIN_OUTAGE_FAIL_RATIO:
-            outage_hosts.add(h)
-            print(
-                f"  [OUTAGE-GUARD] Host '{h}' dropped {len(prev_list) - survived}/{len(prev_list)} "
-                f"channels ({fail_ratio * 100:.0f}%) -> preserving previous snapshot for this host!"
-            )
+            cur_runs = int(prev_host_outage_runs.get(h, 0) or 0) + 1
+            if cur_runs <= DOMAIN_OUTAGE_MAX_RUNS:
+                outage_hosts.add(h)
+                new_host_outage_runs[h] = cur_runs
+                print(
+                    f"  [OUTAGE-GUARD {cur_runs}/{DOMAIN_OUTAGE_MAX_RUNS}] Host '{h}' dropped "
+                    f"{len(prev_list) - survived}/{len(prev_list)} channels ({fail_ratio * 100:.0f}%) "
+                    f"-> preserving snapshot for 12h grace window."
+                )
+            else:
+                expired_outage_hosts.add(h)
+                newly_quarantined_hosts.append(h)
+                updated_quarantined_hosts[h] = {
+                    "quarantined_at": now_utc,
+                    "last_probe_at": now_utc,
+                    "runs_since_probe": 0,
+                    "probe_fails": 0,
+                    "sample_urls": prev_host_sample_urls.get(h, [])[:QUARANTINE_PROBE_SAMPLES],
+                }
+                print(
+                    f"  [OUTAGE-EXPIRED -> QUARANTINE] Host '{h}' failed for {cur_runs} consecutive runs (> 12h) "
+                    f"-> purging dead channels & quarantining host (next auto-probe in 12h)."
+                )
 
-    # 3. Restore protected channels (Domain Outage Guard + Per-Channel 2-Run Grace Window)
-    #    and enforce Order Lock so existing channels stay in their exact previous positions.
+    # 3. Restore protected channels (12h Outage Guard + 6h Per-Channel Grace) and apply
+    #    Strict Tiered Priority Displacement (T0 Pinned -> T1 Elite -> T2 Returning/Arabic -> T3 Global Filler).
     final_by_cat = {}
     new_health_channels = {}
     stats = {
         "outage_restored": 0,
+        "outage_expired": 0,
         "grace_restored": 0,
         "order_locked_cats": 0,
         "outage_hosts": sorted(outage_hosts),
+        "expired_outage_hosts": sorted(expired_outage_hosts),
+        "newly_quarantined_hosts": sorted(newly_quarantined_hosts),
+        "quarantined_total": len(updated_quarantined_hosts),
     }
 
     for cat_k, cat_display in CATEGORIES_META:
@@ -1916,14 +2432,16 @@ def apply_resilience_and_order_lock(built_by_cat, existing_cfg, health_cfg, pinn
             for c in (pinned_by_cat.get(cat_k) or pinned_by_cat.get(cat_display) or [])
             if isinstance(c, dict) and c.get("name")
         }
+        phase_b_nks = set(phase_b_nks_by_cat.get(cat_k) or ())
 
         cur_by_nk = {}
         cur_order = []
         for ch in built_by_cat.get(cat_k, []):
-            if is_channel_obj_blocked(ch):
-                continue
-            nk = normalize_key(ch["name"])
+            nk = normalize_key(ch.get("name", ""))
             if not nk or nk in cur_by_nk:
+                continue
+            # Keep manually pinned channels untouched; filter everything else
+            if nk not in pinned_nks and is_channel_obj_blocked(ch, cat_k=cat_k):
                 continue
             cur_by_nk[nk] = ch
             cur_order.append(nk)
@@ -1951,12 +2469,17 @@ def apply_resilience_and_order_lock(built_by_cat, existing_cfg, health_cfg, pinn
             first_url = ((prev_ch.get("servers") or [{}])[0]).get("url", "")
             host = extract_host(first_url)
 
-            if host and host in outage_hosts:
+            if host and (host in expired_outage_hosts or host in updated_quarantined_hosts):
+                # Host stayed dead past 12h or is quarantined -> purge immediately without extra grace
+                stats["outage_expired"] += 1
+                continue
+            elif host and host in outage_hosts:
                 restored_by_nk[nk] = prev_ch
                 stats["outage_restored"] += 1
                 new_health_channels[hkey] = {
                     "last_ok": prev_rec.get("last_ok") or now_utc,
-                    "consecutive_fails": prev_fails,  # Frozen during mass host outage
+                    "consecutive_fails": prev_fails,
+                    "outage_runs": new_host_outage_runs.get(host, 1),
                     "streak": int(prev_rec.get("streak", 1) or 1),
                     "host": host,
                     "guard": "domain_outage",
@@ -1979,45 +2502,82 @@ def apply_resilience_and_order_lock(built_by_cat, existing_cfg, health_cfg, pinn
         combined_by_nk.update(cur_by_nk)
         combined_by_nk.update(restored_by_nk)
 
-        if ENABLE_ORDER_LOCK and prev_order_by_cat[cat_k]:
+        tier_by_nk = {
+            nk: _channel_priority_tier(cat_k, nk, ch, pinned_nks, phase_b_nks)
+            for nk, ch in combined_by_nk.items()
+        }
+
+        ordered_final = []
+        seen_final = set()
+        use_lock = ENABLE_ORDER_LOCK and bool(prev_order_by_cat[cat_k])
+        if use_lock:
             stats["order_locked_cats"] += 1
-            ordered_final = []
-            seen_final = set()
 
-            # 3a. Pinned channels always stay at the very top
-            for nk in cur_order:
-                if nk in pinned_nks and nk in combined_by_nk and nk not in seen_final:
-                    ordered_final.append(combined_by_nk[nk])
-                    seen_final.add(nk)
+        # Emit strictly by priority tier (0 -> 1 -> 2 -> 3) so higher-importance channels
+        # ALWAYS displace lower-importance filler immediately on Run 1!
+        for tier_val in (0, 1, 2, 3):
+            if len(ordered_final) >= max_cap:
+                break
+            if tier_val == 0:
+                # Pinned channels always keep exact pinned_channels order
+                for nk in cur_order:
+                    if len(ordered_final) >= max_cap:
+                        break
+                    if tier_by_nk.get(nk) == 0 and nk not in seen_final:
+                        ordered_final.append(combined_by_nk[nk])
+                        seen_final.add(nk)
+                continue
 
-            # 3b. Previously existing channels keep their exact previous relative order
-            for prev_ch in prev_cats_channels[cat_k]:
-                nk = normalize_key(prev_ch["name"])
-                if nk in combined_by_nk and nk not in seen_final:
-                    ordered_final.append(combined_by_nk[nk])
-                    seen_final.add(nk)
+            if use_lock:
+                # 1) Keep existing channels in this tier in their previous relative order (live & outage-guarded first)
+                for prev_ch in prev_cats_channels[cat_k]:
+                    if len(ordered_final) >= max_cap:
+                        break
+                    nk = normalize_key(prev_ch["name"])
+                    if tier_by_nk.get(nk) == tier_val and nk in combined_by_nk and nk not in seen_final:
+                        if nk in cur_by_nk or (
+                            extract_host(((combined_by_nk[nk].get("servers") or [{}])[0]).get("url", "")) in outage_hosts
+                        ):
+                            ordered_final.append(combined_by_nk[nk])
+                            seen_final.add(nk)
+                # 2) Immediately add newly arriving / returning live channels in this tier
+                for nk in cur_order:
+                    if len(ordered_final) >= max_cap:
+                        break
+                    if tier_by_nk.get(nk) == tier_val and nk in combined_by_nk and nk not in seen_final:
+                        ordered_final.append(combined_by_nk[nk])
+                        seen_final.add(nk)
+                # 3) Finally include single-channel grace-restored channels of this tier if slots remain
+                for prev_ch in prev_cats_channels[cat_k]:
+                    if len(ordered_final) >= max_cap:
+                        break
+                    nk = normalize_key(prev_ch["name"])
+                    if tier_by_nk.get(nk) == tier_val and nk in combined_by_nk and nk not in seen_final:
+                        ordered_final.append(combined_by_nk[nk])
+                        seen_final.add(nk)
+            else:
+                for nk in cur_order:
+                    if len(ordered_final) >= max_cap:
+                        break
+                    if tier_by_nk.get(nk) == tier_val and nk in combined_by_nk and nk not in seen_final:
+                        ordered_final.append(combined_by_nk[nk])
+                        seen_final.add(nk)
+                for nk in restored_by_nk:
+                    if len(ordered_final) >= max_cap:
+                        break
+                    if tier_by_nk.get(nk) == tier_val and nk in combined_by_nk and nk not in seen_final:
+                        ordered_final.append(combined_by_nk[nk])
+                        seen_final.add(nk)
 
-            # 3c. Newly added replacement channels fill any open slots at the end in natural priority order
-            for nk in cur_order:
-                if len(ordered_final) >= max_cap:
-                    break
-                if nk in combined_by_nk and nk not in seen_final:
-                    ordered_final.append(combined_by_nk[nk])
-                    seen_final.add(nk)
-
-            final_by_cat[cat_k] = ordered_final[:max_cap]
-        else:
-            ordered_final = [combined_by_nk[nk] for nk in cur_order if nk in combined_by_nk]
-            for nk, ch in restored_by_nk.items():
-                if len(ordered_final) >= max_cap:
-                    break
-                ordered_final.append(ch)
-            final_by_cat[cat_k] = ordered_final[:max_cap]
+        final_by_cat[cat_k] = ordered_final[:max_cap]
 
     updated_health = {
-        "schema": 1,
+        "schema": 3,
         "updated_at": now_utc,
         "outage_hosts": stats["outage_hosts"],
+        "host_outage_runs": new_host_outage_runs,
+        "expired_outage_hosts": stats["expired_outage_hosts"],
+        "quarantined_hosts": updated_quarantined_hosts,
         "channels": new_health_channels,
     }
     return final_by_cat, updated_health, stats
@@ -2026,12 +2586,27 @@ def apply_resilience_and_order_lock(built_by_cat, existing_cfg, health_cfg, pinn
 def main():
     t_start = time.monotonic()
     print("=" * 76)
-    print(f"  Al-Barq Elite Channels Builder v5.2 (Smart ABR + Order Lock + Guard | yt-dlp={'YES' if HAS_YTDLP else 'NO'})")
+    print(f"  Al-Barq Elite Channels Builder v5.4 (12h Quarantine + Tiered Priority + Purity | yt-dlp={'YES' if HAS_YTDLP else 'NO'})")
     print("=" * 76)
 
     existing_cfg = load_json_safe(CHANNELS_JSON_PATH)
     custom_cfg = load_json_safe(CUSTOM_JSON_PATH)
     health_cfg = load_json_safe(HEALTH_JSON_PATH)
+
+    # Configure optional manual host blocklist (empty by default; customizable via custom_channels.json)
+    ACTIVE_BLOCKED_HOSTS.clear()
+    ACTIVE_BLOCKED_HOSTS.update(DEFAULT_BLOCKED_HOSTS)
+    ACTIVE_QUARANTINED_HOSTS.clear()
+    for bh in (custom_cfg.get("blocked_hosts") or []):
+        b = str(bh or "").strip().lower()
+        if b:
+            ACTIVE_BLOCKED_HOSTS.add(b)
+    for ah in (custom_cfg.get("allow_hosts") or []):
+        a = str(ah or "").strip().lower()
+        if a:
+            ACTIVE_BLOCKED_HOSTS.discard(a)
+    if ACTIVE_BLOCKED_HOSTS:
+        print(f"  [*] Active manual blocked hosts: {', '.join(sorted(ACTIVE_BLOCKED_HOSTS))}")
 
     matches = custom_cfg.get("matches") or existing_cfg.get("matches") or []
     pinned_by_cat = custom_cfg.get("pinned_channels") or {}
@@ -2062,10 +2637,15 @@ def main():
             print(f"  [SMART-{cat_k.upper()}] {disp}: {len(srvs)} [{lbls}]")
 
     # ------------------------------------------------------------------
-    # PHASE A2: ARABIC M3U SOURCES + DIRECT /LIVE YOUTUBE CHECKS
+    # PHASE A2: ARABIC M3U SOURCES (+ OPTIONAL EXTRA M3U HOOK) + 12h QUARANTINE PROBE
     # ------------------------------------------------------------------
+    extra_m3u_list = load_extra_m3u_sources(custom_cfg, existing_urls=[s[1] for s in ARAB_M3U_SOURCES])
+    active_arab_sources = list(ARAB_M3U_SOURCES) + extra_m3u_list
+    if extra_m3u_list:
+        print(f"  [*] Loaded {len(extra_m3u_list)} extra M3U source(s) from custom_channels.json / EXTRA_M3U_URLS")
+
     all_arab_entries = []
-    print(f"[*] Phase A2: Fetching {len(ARAB_M3U_SOURCES)} Arab M3U sources...")
+    print(f"[*] Phase A2: Fetching {len(active_arab_sources)} Arab M3U sources...")
 
     def _fetch_m3u(src):
         sname, surl, bonus, forced = src
@@ -2078,7 +2658,7 @@ def main():
             return sname, [], str(e)
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
-        for sname, parsed, err in ex.map(_fetch_m3u, ARAB_M3U_SOURCES):
+        for sname, parsed, err in ex.map(_fetch_m3u, active_arab_sources):
             if err:
                 print(f"  [!] {sname}: FAILED ({err})")
             else:
@@ -2086,12 +2666,29 @@ def main():
 
     print(f"  [+] Loaded {len(all_arab_entries)} raw Arab M3U entries")
 
+    # Probe quarantined hosts on 12h cycle before bulk stream checks (restore on first success!)
+    prev_quarantined_cfg = (health_cfg.get("quarantined_hosts") or {}) if isinstance(health_cfg, dict) else {}
+    fresh_q_samples = {}
+    if prev_quarantined_cfg:
+        for entry in all_arab_entries:
+            h = extract_host(entry.get("url", ""))
+            if h and h in prev_quarantined_cfg:
+                slist = fresh_q_samples.setdefault(h, [])
+                if len(slist) < QUARANTINE_PROBE_SAMPLES:
+                    slist.append(entry)
+
+    still_quarantined_map, recovered_hosts_set, q_probe_stats = probe_quarantined_hosts(
+        prev_quarantined_cfg, fresh_q_samples
+    )
+    ACTIVE_QUARANTINED_HOSTS.clear()
+    ACTIVE_QUARANTINED_HOSTS.update(still_quarantined_map.keys())
+
     candidates = {k: {} for k, _ in CATEGORIES_META}
     seen_urls_global = set()
 
     for entry in all_arab_entries:
         url = entry["url"]
-        if url in seen_urls_global:
+        if url in seen_urls_global or is_quarantined_host(url):
             continue
         cls = classify_arab_entry(entry)
         if not cls:
@@ -2128,6 +2725,7 @@ def main():
                 "url": url,
                 "referer": entry["referer"],
                 "user_agent": entry["user_agent"],
+                "headers": entry.get("headers") or {},
                 "res": entry["res"],
                 "is_geoblocked": entry["is_geoblocked"],
                 "source_bonus": entry["source_bonus"],
@@ -2156,7 +2754,8 @@ def main():
     def _check_arab_stream(pair):
         ch, srv = pair
         st, lat, qinfo = verify_m3u8_stream(
-            srv["url"], srv["referer"], srv["user_agent"], allow_retry=ch["is_elite"], try_unlock_abr=True
+            srv["url"], srv["referer"], srv["user_agent"],
+            allow_retry=ch["is_elite"], try_unlock_abr=True, extra_headers=srv.get("headers")
         )
         eff_res = max(srv["res"], qinfo.get("max_res", 0))
         return ch, srv, st, lat, eff_res, qinfo
@@ -2183,6 +2782,7 @@ def main():
                     "url": qinfo.get("url") or srv["url"],
                     "referer": srv["referer"],
                     "user_agent": srv["user_agent"],
+                    "headers": srv.get("headers") or {},
                     "res": qinfo.get("max_res") or eff_res,
                     "min_res": qinfo.get("min_res", 0),
                     "variant_count": qinfo.get("variant_count", 1),
@@ -2208,12 +2808,13 @@ def main():
                         "type": "auto",
                     })
             elif st == "GEO_403" and ch["is_elite"]:
-                # Ignore expired temporary-token URLs on 403
-                if not TEMP_TOKEN_PARAM_RE.search(srv["url"]):
+                # Preserve GEO_403 ONLY for trusted official CDN hosts without temporary tokens
+                if is_official_cdn_host(srv["url"]) and not TEMP_TOKEN_PARAM_RE.search(srv["url"]):
                     geo403_servers.setdefault(key, []).append({
                         "url": srv["url"],
                         "referer": srv["referer"],
                         "user_agent": srv["user_agent"],
+                        "headers": srv.get("headers") or {},
                         "res": eff_res,
                         "min_res": 0,
                         "variant_count": 1,
@@ -2405,6 +3006,7 @@ def main():
     # PHASE B: CONTROLLED GLOBAL HD FILLER + ALL-CATEGORY BACKUP ENRICHMENT
     #          Enriches single-host / non-ABR channels (incl. omxx.net) across ALL 7 categories!
     # ------------------------------------------------------------------
+    phase_b_nks_by_cat = {k: set() for k, _ in CATEGORIES_META}
     if FILL_WITH_GLOBAL_TO_REACH_MAX:
         deficient_cats = [
             cat_k for cat_k, _ in CATEGORIES_META
@@ -2486,9 +3088,11 @@ def main():
                     existing_nk |= all_used_names_first_six
 
                 for e in raw_pool:
-                    if e["is_geoblocked"] or e["url"] in seen_urls_global:
+                    if e["is_geoblocked"] or e["url"] in seen_urls_global or is_quarantined_host(e["url"]):
                         continue
                     if is_blocked_non_islamic(e["clean_name"], e["url"]):
+                        continue
+                    if is_category_leak(cat_k, name=e["clean_name"], raw_group=e.get("raw_group", ""), url=e["url"], is_elite=False):
                         continue
                     if cat_k == "religious" and not ISLAMIC_ONLY_RE.search(e["clean_name"]):
                         continue
@@ -2546,7 +3150,7 @@ def main():
                         global_buckets.values(),
                         key=lambda x: (-x["source_bonus"], -x["max_res"], x["clean_name"]),
                     )
-                    check_cap = 260 if cat_k == "variety" else 110
+                    check_cap = 260 if cat_k == "variety" else (150 if max_cap >= 70 else 110)
                     check_limit = min(check_cap, max(need * 2, 45))
                     for gb in ranked_global[:check_limit]:
                         for e in pick_raw_candidates_diverse(gb["raw_servers"], max_check=3):
@@ -2558,7 +3162,8 @@ def main():
             def _check_global(pair):
                 ck, gb, e = pair
                 st, lat, qinfo = verify_m3u8_stream(
-                    e["url"], e["referer"], e["user_agent"], allow_retry=False, try_unlock_abr=True
+                    e["url"], e["referer"], e["user_agent"],
+                    allow_retry=False, try_unlock_abr=True, extra_headers=e.get("headers")
                 )
                 eff_res = max(e["res"], qinfo.get("max_res", 0))
                 return ck, gb, e, st, lat, eff_res, qinfo
@@ -2566,7 +3171,8 @@ def main():
             def _check_enrich(triple):
                 ck, nk, e = triple
                 st, lat, qinfo = verify_m3u8_stream(
-                    e["url"], e["referer"], e["user_agent"], allow_retry=False, try_unlock_abr=True
+                    e["url"], e["referer"], e["user_agent"],
+                    allow_retry=False, try_unlock_abr=True, extra_headers=e.get("headers")
                 )
                 eff_res = max(e["res"], qinfo.get("max_res", 0))
                 return ck, nk, e, st, lat, eff_res, qinfo
@@ -2589,6 +3195,7 @@ def main():
                             "url": qinfo.get("url") or e["url"],
                             "referer": e["referer"],
                             "user_agent": e["user_agent"],
+                            "headers": e.get("headers") or {},
                             "res": qinfo.get("max_res") or eff_res,
                             "min_res": qinfo.get("min_res", 0),
                             "variant_count": qinfo.get("variant_count", 1),
@@ -2636,6 +3243,7 @@ def main():
                         "url": new_url,
                         "referer": e["referer"],
                         "user_agent": e["user_agent"],
+                        "headers": e.get("headers") or {},
                         "res": final_res,
                         "min_res": qinfo.get("min_res", 0),
                         "variant_count": qinfo.get("variant_count", 1),
@@ -2678,6 +3286,7 @@ def main():
                     if nk in used_names_by_cat[cat_k]:
                         continue
                     used_names_by_cat[cat_k].add(nk)
+                    phase_b_nks_by_cat[cat_k].add(nk)
                     srv_objs = [build_server_obj(s, idx) for idx, s in enumerate(srvs_sel)]
                     deduplicate_server_labels(srv_objs)
                     ch_out = {
@@ -2692,10 +3301,16 @@ def main():
                 print(f"  [+] Phase B added {added_g} verified live channels to {cat_k} -> total {len(built_by_cat[cat_k])}")
 
     # ------------------------------------------------------------------
-    # PHASE C: DOMAIN OUTAGE GUARD + GRACE WINDOW + ORDER LOCK + EXTRA SERVERS
+    # PHASE C: 12h OUTAGE GUARD -> QUARANTINE + TIERED PRIORITY DISPLACEMENT + EXTRA SERVERS
     # ------------------------------------------------------------------
     built_by_cat, updated_health, res_stats = apply_resilience_and_order_lock(
-        built_by_cat, existing_cfg, health_cfg, pinned_by_cat
+        built_by_cat,
+        existing_cfg,
+        health_cfg,
+        pinned_by_cat,
+        phase_b_nks_by_cat=phase_b_nks_by_cat,
+        still_quarantined_hosts=still_quarantined_map,
+        recovered_hosts=recovered_hosts_set,
     )
 
     injected_extra = apply_extra_servers_from_custom(built_by_cat, extra_servers_cfg)
@@ -2713,7 +3328,7 @@ def main():
         chs = built_by_cat[cat_k]
         if not chs and cat_display in prev_cats_by_name:
             prev_cat = prev_cats_by_name[cat_display]
-            clean_prev = [c for c in (prev_cat.get("channels") or []) if not is_channel_obj_blocked(c)]
+            clean_prev = [c for c in (prev_cat.get("channels") or []) if not is_channel_obj_blocked(c, cat_k=cat_k)]
             print(f"  [!] {cat_display}: 0 channels -> keeping previous snapshot ({len(clean_prev)})!")
             final_categories.append({
                 "category": cat_display,
@@ -2759,9 +3374,10 @@ def main():
         ) or len(ch.get("servers", [])) > 1
     )
     print(
-        f"[v5.2 STATS] ABR Unlocked: {abr_unlocked_count} | DRM Rejected: {drm_rejected_count} | "
-        f"Outage Guard Saved: {res_stats['outage_restored']} | Grace Saved: {res_stats['grace_restored']} | "
-        f"Order-Locked Cats: {res_stats['order_locked_cats']}/7"
+        f"[v5.4 STATS] ABR Unlocked: {abr_unlocked_count} | DRM Rejected: {drm_rejected_count} | "
+        f"Outage Saved: {res_stats['outage_restored']} | Outage Expired: {res_stats['outage_expired']} | "
+        f"Quarantined Hosts: {res_stats['quarantined_total']} (Probed: {q_probe_stats['probed']}, Recovered: {q_probe_stats['recovered']}) | "
+        f"Grace Saved: {res_stats['grace_restored']} | Order-Locked Cats: {res_stats['order_locked_cats']}/7"
     )
     print(f"[ABR-STATS] Multi-quality / weak-net friendly channels: {multi_q_channels} / {total_channels}")
     print(f"[DONE] Saved {CHANNELS_JSON_PATH.name} + {HEALTH_JSON_PATH.name} ({total_channels} channels across {len(final_categories)} categories) in {elapsed:.1f}s.")
