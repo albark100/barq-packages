@@ -1,28 +1,27 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Al-Barq Elite Channels Generator (v5.4 — 12h Quarantine Probe + Tiered Displacement + Purity Filters)
------------------------------------------------------------------------------------------------------
+Al-Barq Elite Channels Generator (v5.5 — Keep-Alive Encrypted/omxx + Pos-6 Display + Host Inventory)
+----------------------------------------------------------------------------------------------------
 Runs automatically via GitHub Actions every 6 hours inside `albark100/barq-packages`.
 
-Key Upgrades in v5.4 (100% compatible with Al-Barq Android App v7.25+ / v7.28+):
-0. v5.4 Upgrades:
-   - Removed `omxx.net` from default permanent blocklist (`DEFAULT_BLOCKED_HOSTS = set()`), keeping manual
-     `blocked_hosts` / `allow_hosts` in `custom_channels.json`.
-   - Automated 12h Quarantine & Periodic Probe (`quarantined_hosts` in `channel_health.json`):
-     * Failing hosts get a 12h outage grace window (`DOMAIN_OUTAGE_MAX_RUNS = 2`), then are purged and quarantined.
-     * Quarantined hosts are lightly probed every 12h (up to 3 sample streams); first success restores the host
-       immediately in the same run (with a fresh 12h outage grace window if it fails again later).
-   - Strict Tiered Priority & Instant Displacement in Phase C:
-     Pinned (T0) -> Elite Arabic Roster (T1) -> Returning & Arabic Channels (T2) -> Global Filler (T3).
-     Higher-importance channels enter immediately on Run 1 and displace lower-importance filler at the bottom.
-   - Raised `sports` and `movies` category caps to 70 channels (keeping `entertainment.m3u` in `movies`).
-   - Expanded protected Elite Roster: MBC 5, MBC Iraq, MBC+ Drama, MBC Masr 2, Rotana Aflam, Rotana Comedy,
-     KSA Sports 3, KSA Sports 4 (with clean regex separation for MBC Masr vs 2 and MBC Drama vs MBC+ Drama).
-   - Category Purity Filters: global Adult/XXX block, Shop/Radio/Music exclusion from specialized categories,
-     and fixed Arabic sports matching so "الرياض" (Riyadh) never leaks into Sports.
-   - Future M3U Hook: supports `extra_m3u_sources` in `custom_channels.json` and `EXTRA_M3U_URLS` env/secret
-     (completely idle when empty; `pinned_channels` and `extra_servers` remain exempt from auto-deletion).
+Key Upgrades in v5.5 (100% compatible with Al-Barq Android App v7.25+ / v7.28+):
+0. v5.5 Upgrades (builds on v5.4):
+   - Persistent Keep-Alive Protection for `omxx.net` (root domain + all subdomains like `edge01/edge02.cdn.omxx.net`)
+     and Encrypted Bouquets (`beIN`, `OSN`, `SSC`, `ART`, `StarzPlay`, `Shahid`, `AD Sports Premium`, `MBC+`):
+     * New channels MUST still pass a real live check at least once before entering `channels.json`.
+     * Once live, keep-alive channels are never auto-deleted or quarantined on GitHub check hiccups, while
+       automatically refreshing links whenever live checks succeed.
+     * Manual `blocked_hosts` in `custom_channels.json` ALWAYS overrides keep-alive and purges the host immediately.
+   - Capacity Reservation First -> Position-6 Display Ordering (across ALL categories):
+     * Slots within `max_cap` are reserved strictly in order: Pinned -> Elite -> Encrypted -> Arabic Other -> Filler,
+       so Pinned and Elite channels are never displaced.
+     * Display layout per category: First 5 Elite -> Encrypted bouquets (starting at pos 6) -> Manual `pinned_channels`
+       -> Remaining Elite -> Other Arabic -> Global Filler.
+     * Channels already inside `ELITE_ROSTER` (e.g. `MBC Max`, `MBC+ دراما`, free `beIN News/FTA`) remain naturally in Elite.
+   - Full Host Inventory in `channel_health.json` (`schema: 4`):
+     * `keep_alive_active_hosts`: all hosts/IPs serving protected keep-alive & encrypted channels.
+     * `active_hosts_summary`: all active hosts/IPs across `channels.json` sorted by channel count for easy `blocked_hosts` control.
 
 Previous v5.2 Features:
 1. Strict Church / Christian / Missionary Purge (Name + Domain filter) across Kids, Religious & Variety.
@@ -98,9 +97,15 @@ QUARANTINE_MAX_AGE_DAYS = 60          # Drop stale quarantine entries with no sa
 ENABLE_ORDER_LOCK = True          # Preserve relative channel ordering within each priority tier
 
 # Optional manual host blocklist (empty by default; customizable via custom_channels.json `blocked_hosts` / `allow_hosts`)
+# NOTE: Manual `blocked_hosts` ALWAYS overrides `DEFAULT_KEEP_ALIVE_HOSTS` and encrypted keep-alive protection!
 DEFAULT_BLOCKED_HOSTS = set()
 ACTIVE_BLOCKED_HOSTS = set(DEFAULT_BLOCKED_HOSTS)
 ACTIVE_QUARANTINED_HOSTS = set()
+
+# Persistent keep-alive root domains (matches root + all subdomains e.g. edge01/edge02.cdn.omxx.net)
+DEFAULT_KEEP_ALIVE_HOSTS = {"omxx.net"}
+ACTIVE_KEEP_ALIVE_HOSTS = set(DEFAULT_KEEP_ALIVE_HOSTS)
+ENCRYPTED_DISPLAY_START_INDEX = 5  # First 5 channels are Elite; non-Elite encrypted bouquets start at position 6
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 CHANNELS_JSON_PATH = ROOT_DIR / "channels.json"
@@ -239,7 +244,7 @@ ARAB_SPORTS_MATCH_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Sub-group labels used by Phase B global filler channels (Tier 3)
+# Sub-group labels used by Phase B global filler channels (lowest priority tier)
 GLOBAL_FILLER_GROUPS = {
     "عالمي HD",
     "نخبة HD عالمية",
@@ -251,6 +256,23 @@ GLOBAL_FILLER_GROUPS = {
     "قنوات عامة",
     "قرآن وإسلاميات",
 }
+
+# Encrypted / Premium Arabic bouquets (keep-alive after passing live check once + displayed starting at pos 6)
+FREE_BEIN_RE = re.compile(
+    r"(?:bein|بي\s*[أاإآ]?ن).*(?:news|fta|open|xtra|الإخبارية|الاخبارية|المفتوحة|المفتوحه)",
+    re.IGNORECASE,
+)
+ENCRYPTED_BOUQUET_RE = re.compile(
+    r"\bbein\b|بي\s*[أاإآ]?ن\s*(?:سبورت|موفيز|دراما|سيريز|أفلام|افلام|بوكس)|"
+    r"\bosn\b|أو\s*إس\s*إن|او\s*اس\s*ان|"
+    r"\bssc\b(?:\s*(?:sport|sports|extra|news|\d))?|قنوات\s*ssc|"
+    r"\bart\s*(?:aflam|cinema|hekayat|movies|أفلام|افلام|حكايات|سينما)\b|"
+    r"starz\s*play|ستارز\s*بلاي|"
+    r"\bshahid\b|شاهد\s*(?:vip|أفلام|افلام|مسلسلات|مباشر)|"
+    r"(?:abu\s*dhabi|ad)\s*sport(?:s)?\s*premium|أبوظبي\s*الرياضية\s*(?:بريميوم|آسيا)|"
+    r"\bmbc\s*(?:\+|plus)\b|mbc\+",
+    re.IGNORECASE,
+)
 
 # High-trust official/CDN hosts prioritized over single-bitrate non-official aggregators
 OFFICIAL_CDN_HINTS = (
@@ -779,16 +801,67 @@ def is_official_cdn_host(url):
     return any(tok in h for tok in OFFICIAL_CDN_HINTS)
 
 
-def is_blocked_host(url):
-    h = extract_host(url)
-    if not h:
+def _extract_host_only(url_or_host):
+    s = str(url_or_host or "").strip().lower()
+    if not s:
+        return ""
+    if "://" in s:
+        h = extract_host(s)
+    else:
+        h = s.split("/", 1)[0]
+    return h.split(":", 1)[0].strip()
+
+
+def is_blocked_host(url_or_host):
+    host_only = _extract_host_only(url_or_host)
+    if not host_only:
         return False
-    host_only = h.split(":", 1)[0]
     for bh in ACTIVE_BLOCKED_HOSTS:
-        b = str(bh or "").strip().lower()
+        b = _extract_host_only(bh)
         if not b:
             continue
         if host_only == b or host_only.endswith("." + b):
+            return True
+    return False
+
+
+def is_keep_alive_host(url_or_host):
+    host_only = _extract_host_only(url_or_host)
+    if not host_only:
+        return False
+    # Manual blocked_hosts ALWAYS overrides keep-alive protection!
+    if is_blocked_host(host_only):
+        return False
+    for kh in ACTIVE_KEEP_ALIVE_HOSTS:
+        k = _extract_host_only(kh)
+        if not k:
+            continue
+        if host_only == k or host_only.endswith("." + k):
+            return True
+    return False
+
+
+def is_encrypted_channel_name(name):
+    s = str(name or "").strip()
+    if not s:
+        return False
+    if FREE_BEIN_RE.search(s):
+        return False
+    return bool(ENCRYPTED_BOUQUET_RE.search(s))
+
+
+def is_channel_keep_alive(ch_obj, cat_k=None):
+    if not isinstance(ch_obj, dict):
+        return False
+    if is_channel_obj_blocked(ch_obj, cat_k=cat_k):
+        return False
+    srvs = ch_obj.get("servers") or []
+    if srvs and all(is_blocked_host(str(s.get("url", ""))) for s in srvs):
+        return False
+    if is_encrypted_channel_name(ch_obj.get("name", "")):
+        return True
+    for s in srvs:
+        if is_keep_alive_host(str(s.get("url", ""))):
             return True
     return False
 
@@ -1323,10 +1396,13 @@ def classify_arab_entry(entry):
     def has_any(words):
         return any(w in g_joined or w in name.lower() for w in words)
 
+    is_enc = is_encrypted_channel_name(name)
+    enc_boost = 220 if is_enc else 0
+
     def _emit_if_pure(cat_k, sub_grp, prio_base):
         if is_category_leak(cat_k, name=name, raw_group=raw_grp, url=url, is_elite=False):
             return None
-        return (cat_k, normalize_key(name), name, sub_grp, prio_base + entry["source_bonus"], False)
+        return (cat_k, normalize_key(name), name, sub_grp, prio_base + enc_boost + entry["source_bonus"], False)
 
     if forced == "news":
         return _emit_if_pure("news", "أخبار عربية", 450)
@@ -1349,18 +1425,20 @@ def classify_arab_entry(entry):
         if not ISLAMIC_ONLY_RE.search(name):
             return None
         return _emit_if_pure("religious", "قنوات دينية", 320)
-    if ARAB_SPORTS_MATCH_RE.search(g_joined) or ARAB_SPORTS_MATCH_RE.search(name):
+    if ARAB_SPORTS_MATCH_RE.search(g_joined) or ARAB_SPORTS_MATCH_RE.search(name) or re.search(r"\bssc\b", name, re.IGNORECASE):
         return _emit_if_pure("sports", "رياضة عربية", 320)
     if has_any(["documentary", "culture", "education", "science", "وثائق", "ثقاف", "تعليم"]):
         return _emit_if_pure("documentary", "وثائقيات وثقافة", 320)
     if has_any(["news", "أخبار", "اخبار"]):
         return _emit_if_pure("news", "أخبار عربية", 320)
-    if has_any(["movie", "series", "drama", "cinema", "أفلام", "مسلسلات", "دراما"]):
+    if has_any(["movie", "series", "drama", "cinema", "box office", "أفلام", "مسلسلات", "دراما"]):
+        return _emit_if_pure("movies", "أفلام ومسلسلات", 300)
+    if is_enc and re.search(r"\b(?:osn|art|shahid|starz\s*play|mbc\s*(?:\+|plus)|bein)\b|شاهد|ستارز\s*بلاي", name, re.IGNORECASE):
         return _emit_if_pure("movies", "أفلام ومسلسلات", 300)
     if has_any(["entertainment", "منوعات"]):
         return _emit_if_pure("movies", "منوعات عربية", 285)
 
-    return ("variety", normalize_key(name), name, "منوعات عربية", 310 + entry["source_bonus"], False)
+    return ("variety", normalize_key(name), name, "منوعات عربية", 310 + enc_boost + entry["source_bonus"], False)
 
 
 def inspect_hls_master(text, url=""):
@@ -2183,7 +2261,13 @@ def probe_quarantined_hosts(prev_quarantined, fresh_samples_by_host, now_dt=None
         if not h or not isinstance(qrec, dict):
             continue
         # Manual blocklist supersedes automatic quarantine probing
-        if is_blocked_host(f"http://{h}/"):
+        if is_blocked_host(h):
+            continue
+        # Keep-alive hosts are never quarantined; release them immediately for normal live checking
+        if is_keep_alive_host(h):
+            recovered_hosts.add(h)
+            stats["recovered"] += 1
+            print(f"  [KEEP-ALIVE-RELEASE] Host '{h}' released from quarantine (keep-alive host).")
             continue
 
         fresh_list = list((fresh_samples_by_host or {}).get(h) or [])
@@ -2274,22 +2358,90 @@ def probe_quarantined_hosts(prev_quarantined, fresh_samples_by_host, now_dt=None
 
 
 def _channel_priority_tier(cat_k, nk, ch_obj, pinned_nks, phase_b_nks):
-    """Return strict priority tier for Phase C ordering & instant displacement:
-    0 = Pinned channels (always top)
+    """Return strict reservation tier for Phase C capacity allocation:
+    0 = Manual pinned channels (`pinned_channels`)
     1 = Protected Elite Arabic Roster + Smart YouTube + YouTube Live Seeds
-    2 = Returning & General Arabic Phase A channels (displace Global Filler immediately)
-    3 = Global Filler channels from Phase B (lowest priority, displaced first)
+        (Note: Encrypted/omxx channels already in Elite stay naturally in Tier 1!)
+    2 = Non-Elite Encrypted Bouquets (beIN / OSN / SSC / ART / StarzPlay / Shahid / AD Premium / MBC+)
+    3 = Other Arabic Phase A channels (including non-encrypted omxx.net channels)
+    4 = Global Filler channels from Phase B (lowest priority, displaced first)
     """
     if nk in pinned_nks:
         return 0
     if nk in get_elite_nks_by_cat().get(cat_k, set()):
         return 1
+    if is_encrypted_channel_name(ch_obj.get("name", "")):
+        return 2
     if nk in phase_b_nks:
-        return 3
+        return 4
     grp = str(ch_obj.get("group", "") or "").strip()
     if grp in GLOBAL_FILLER_GROUPS:
-        return 3
-    return 2
+        return 4
+    return 3
+
+
+def build_active_hosts_inventory(final_categories):
+    """Build clear host/IP inventories across final channels.json for easy manual `blocked_hosts` control.
+    Returns (keep_alive_active_hosts_dict, active_hosts_summary_dict).
+    """
+    all_hosts = {}
+    ka_hosts = {}
+
+    for cat in (final_categories or []):
+        if not isinstance(cat, dict):
+            continue
+        cat_disp = str(cat.get("category", ""))
+        cat_k = DISPLAY_TO_CAT_KEY.get(cat_disp) or cat_disp
+        for ch in (cat.get("channels") or []):
+            if not isinstance(ch, dict):
+                continue
+            ch_name = str(ch.get("name", "")).strip()
+            ch_is_enc = is_encrypted_channel_name(ch_name)
+            seen_h_in_ch = set()
+            for s in (ch.get("servers") or []):
+                u = str(s.get("url", "")).strip()
+                h = extract_host(u)
+                if not h or "youtube.com" in h or "youtu.be" in h:
+                    continue
+                if h in seen_h_in_ch:
+                    continue
+                seen_h_in_ch.add(h)
+                h_is_ka = is_keep_alive_host(h)
+
+                rec = all_hosts.setdefault(h, {
+                    "channels_count": 0,
+                    "keep_alive": False,
+                    "categories": set(),
+                    "sample_channels": [],
+                })
+                rec["channels_count"] += 1
+                rec["keep_alive"] = rec["keep_alive"] or h_is_ka or ch_is_enc
+                rec["categories"].add(cat_k)
+                if ch_name and ch_name not in rec["sample_channels"] and len(rec["sample_channels"]) < 8:
+                    rec["sample_channels"].append(ch_name)
+
+                if h_is_ka or ch_is_enc:
+                    krec = ka_hosts.setdefault(h, {
+                        "channels_count": 0,
+                        "keep_alive_by_host": h_is_ka,
+                        "categories": set(),
+                        "sample_channels": [],
+                    })
+                    krec["channels_count"] += 1
+                    krec["keep_alive_by_host"] = krec["keep_alive_by_host"] or h_is_ka
+                    krec["categories"].add(cat_k)
+                    if ch_name and ch_name not in krec["sample_channels"] and len(krec["sample_channels"]) < 10:
+                        krec["sample_channels"].append(ch_name)
+
+    def _finalize(raw_map):
+        ordered = {}
+        for h, data in sorted(raw_map.items(), key=lambda kv: (-kv[1]["channels_count"], kv[0])):
+            d = dict(data)
+            d["categories"] = sorted(d["categories"])
+            ordered[h] = d
+        return ordered
+
+    return _finalize(ka_hosts), _finalize(all_hosts)
 
 
 def apply_resilience_and_order_lock(
@@ -2301,8 +2453,10 @@ def apply_resilience_and_order_lock(
     still_quarantined_hosts=None,
     recovered_hosts=None,
 ):
-    """Apply Capped Domain Outage Guard (12h -> Quarantine), Per-Channel Grace Window (6h),
-    and Strict Tiered Priority Displacement (Order Lock preserved within each tier).
+    """Apply Persistent Keep-Alive (omxx.net + subdomains + encrypted bouquets, overridable via blocked_hosts),
+    Capped Domain Outage Guard (12h -> Quarantine for normal hosts), Per-Channel Grace Window (6h),
+    Strict Capacity Reservation (Pinned & Elite first -> Encrypted -> Arabic Other -> Filler),
+    and Position-6 Display Ordering (First 5 Elite -> Encrypted -> Pinned -> Remaining Elite -> Other -> Filler).
     Returns (final_built_by_cat, updated_health_cfg, stats_dict).
     """
     now_utc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
@@ -2315,12 +2469,18 @@ def apply_resilience_and_order_lock(
 
     phase_b_nks_by_cat = phase_b_nks_by_cat or {}
     recovered_hosts = set(recovered_hosts or ())
-    updated_quarantined_hosts = dict(still_quarantined_hosts or {})
+    if still_quarantined_hosts is None:
+        updated_quarantined_hosts = dict((health_cfg.get("quarantined_hosts") or {}) if isinstance(health_cfg, dict) else {})
+    else:
+        updated_quarantined_hosts = dict(still_quarantined_hosts)
 
-    # Recovered hosts start with a fresh 12h outage grace counter if they ever fail again later
+    # Recovered & keep-alive hosts never stay in quarantine or stale outage counters
     for rh in recovered_hosts:
         prev_host_outage_runs.pop(rh, None)
         updated_quarantined_hosts.pop(rh, None)
+    for qh in list(updated_quarantined_hosts.keys()):
+        if is_keep_alive_host(qh) or is_blocked_host(qh):
+            updated_quarantined_hosts.pop(qh, None)
 
     # 1. Extract previous non-blocked, non-quarantined channels & their exact positions per category
     prev_cats_channels = {k: [] for k, _ in CATEGORIES_META}
@@ -2369,7 +2529,8 @@ def apply_resilience_and_order_lock(
                 if first_url and first_url not in slist and len(slist) < QUARANTINE_PROBE_SAMPLES:
                     slist.append(first_url)
 
-    # 2. Detect live channels by (cat_k, nk) and check for sudden mass domain outage (12h cap -> Quarantine!)
+    # 2. Detect live channels by (cat_k, nk) and check for sudden mass domain outage
+    #    Keep-alive hosts (e.g. omxx.net & subdomains) are NEVER expired or quarantined automatically!
     live_nks_by_cat = {
         cat_k: {normalize_key(ch["name"]) for ch in chs if ch.get("name")}
         for cat_k, chs in built_by_cat.items()
@@ -2381,6 +2542,8 @@ def apply_resilience_and_order_lock(
     newly_quarantined_hosts = []
 
     for h, prev_list in prev_host_channels.items():
+        if is_keep_alive_host(h):
+            continue
         if len(prev_list) < DOMAIN_OUTAGE_MIN_CHANNELS:
             continue
         survived = sum(1 for (ck, nk) in prev_list if nk in live_nks_by_cat.get(ck, set()))
@@ -2410,11 +2573,13 @@ def apply_resilience_and_order_lock(
                     f"-> purging dead channels & quarantining host (next auto-probe in 12h)."
                 )
 
-    # 3. Restore protected channels (12h Outage Guard + 6h Per-Channel Grace) and apply
-    #    Strict Tiered Priority Displacement (T0 Pinned -> T1 Elite -> T2 Returning/Arabic -> T3 Global Filler).
+    # 3. Restore protected channels (Keep-Alive -> 12h Outage Guard -> 6h Per-Channel Grace),
+    #    reserve slots within `max_cap` strictly by tier (Pinned -> Elite -> Encrypted -> Arabic Other -> Filler),
+    #    then assemble display order: First 5 Elite -> Encrypted (pos 6+) -> Pinned -> Remaining Elite -> Other -> Filler.
     final_by_cat = {}
     new_health_channels = {}
     stats = {
+        "keep_alive_restored": 0,
         "outage_restored": 0,
         "outage_expired": 0,
         "grace_restored": 0,
@@ -2459,6 +2624,7 @@ def apply_resilience_and_order_lock(
 
         # Check previously healthy non-blocked channels that went missing in this run
         restored_by_nk = {}
+        keep_alive_restored_nks = set()
         for prev_ch in prev_cats_channels[cat_k]:
             nk = normalize_key(prev_ch["name"])
             if nk in cur_by_nk:
@@ -2469,7 +2635,20 @@ def apply_resilience_and_order_lock(
             first_url = ((prev_ch.get("servers") or [{}])[0]).get("url", "")
             host = extract_host(first_url)
 
-            if host and (host in expired_outage_hosts or host in updated_quarantined_hosts):
+            if is_channel_keep_alive(prev_ch, cat_k=cat_k):
+                # Persistent keep-alive (omxx.net + subdomains + encrypted bouquets):
+                # preserved until manually blocked via `blocked_hosts` in custom_channels.json!
+                restored_by_nk[nk] = prev_ch
+                keep_alive_restored_nks.add(nk)
+                stats["keep_alive_restored"] += 1
+                new_health_channels[hkey] = {
+                    "last_ok": prev_rec.get("last_ok") or now_utc,
+                    "consecutive_fails": prev_fails + 1,
+                    "streak": int(prev_rec.get("streak", 1) or 1),
+                    "host": host,
+                    "guard": "keep_alive",
+                }
+            elif host and (host in expired_outage_hosts or host in updated_quarantined_hosts):
                 # Host stayed dead past 12h or is quarantined -> purge immediately without extra grace
                 stats["outage_expired"] += 1
                 continue
@@ -2507,77 +2686,101 @@ def apply_resilience_and_order_lock(
             for nk, ch in combined_by_nk.items()
         }
 
-        ordered_final = []
+        selected_by_tier = {0: [], 1: [], 2: [], 3: [], 4: []}
+        total_selected = 0
         seen_final = set()
         use_lock = ENABLE_ORDER_LOCK and bool(prev_order_by_cat[cat_k])
         if use_lock:
             stats["order_locked_cats"] += 1
 
-        # Emit strictly by priority tier (0 -> 1 -> 2 -> 3) so higher-importance channels
-        # ALWAYS displace lower-importance filler immediately on Run 1!
-        for tier_val in (0, 1, 2, 3):
-            if len(ordered_final) >= max_cap:
+        # STEP A: Reserve capacity strictly by tier (0 Pinned -> 1 Elite -> 2 Encrypted -> 3 Arabic -> 4 Filler)
+        for tier_val in (0, 1, 2, 3, 4):
+            if total_selected >= max_cap:
                 break
             if tier_val == 0:
-                # Pinned channels always keep exact pinned_channels order
+                # Manual pinned channels always keep exact pinned_channels order
                 for nk in cur_order:
-                    if len(ordered_final) >= max_cap:
+                    if total_selected >= max_cap:
                         break
                     if tier_by_nk.get(nk) == 0 and nk not in seen_final:
-                        ordered_final.append(combined_by_nk[nk])
+                        selected_by_tier[0].append(combined_by_nk[nk])
                         seen_final.add(nk)
+                        total_selected += 1
                 continue
 
             if use_lock:
-                # 1) Keep existing channels in this tier in their previous relative order (live & outage-guarded first)
+                # 1) Keep existing channels in this tier in previous relative order (live, keep_alive & outage-guarded)
                 for prev_ch in prev_cats_channels[cat_k]:
-                    if len(ordered_final) >= max_cap:
+                    if total_selected >= max_cap:
                         break
                     nk = normalize_key(prev_ch["name"])
                     if tier_by_nk.get(nk) == tier_val and nk in combined_by_nk and nk not in seen_final:
-                        if nk in cur_by_nk or (
-                            extract_host(((combined_by_nk[nk].get("servers") or [{}])[0]).get("url", "")) in outage_hosts
+                        if (
+                            nk in cur_by_nk
+                            or nk in keep_alive_restored_nks
+                            or extract_host(((combined_by_nk[nk].get("servers") or [{}])[0]).get("url", "")) in outage_hosts
                         ):
-                            ordered_final.append(combined_by_nk[nk])
+                            selected_by_tier[tier_val].append(combined_by_nk[nk])
                             seen_final.add(nk)
+                            total_selected += 1
                 # 2) Immediately add newly arriving / returning live channels in this tier
                 for nk in cur_order:
-                    if len(ordered_final) >= max_cap:
+                    if total_selected >= max_cap:
                         break
                     if tier_by_nk.get(nk) == tier_val and nk in combined_by_nk and nk not in seen_final:
-                        ordered_final.append(combined_by_nk[nk])
+                        selected_by_tier[tier_val].append(combined_by_nk[nk])
                         seen_final.add(nk)
+                        total_selected += 1
                 # 3) Finally include single-channel grace-restored channels of this tier if slots remain
                 for prev_ch in prev_cats_channels[cat_k]:
-                    if len(ordered_final) >= max_cap:
+                    if total_selected >= max_cap:
                         break
                     nk = normalize_key(prev_ch["name"])
                     if tier_by_nk.get(nk) == tier_val and nk in combined_by_nk and nk not in seen_final:
-                        ordered_final.append(combined_by_nk[nk])
+                        selected_by_tier[tier_val].append(combined_by_nk[nk])
                         seen_final.add(nk)
+                        total_selected += 1
             else:
                 for nk in cur_order:
-                    if len(ordered_final) >= max_cap:
+                    if total_selected >= max_cap:
                         break
                     if tier_by_nk.get(nk) == tier_val and nk in combined_by_nk and nk not in seen_final:
-                        ordered_final.append(combined_by_nk[nk])
+                        selected_by_tier[tier_val].append(combined_by_nk[nk])
                         seen_final.add(nk)
+                        total_selected += 1
                 for nk in restored_by_nk:
-                    if len(ordered_final) >= max_cap:
+                    if total_selected >= max_cap:
                         break
                     if tier_by_nk.get(nk) == tier_val and nk in combined_by_nk and nk not in seen_final:
-                        ordered_final.append(combined_by_nk[nk])
+                        selected_by_tier[tier_val].append(combined_by_nk[nk])
                         seen_final.add(nk)
+                        total_selected += 1
 
+        # STEP B: Display Ordering across ALL categories:
+        #   First 5 Elite -> Encrypted Bouquets (pos 6+) -> Manual Pinned -> Remaining Elite -> Arabic Other -> Filler
+        elite_head = selected_by_tier[1][:ENCRYPTED_DISPLAY_START_INDEX]
+        elite_tail = selected_by_tier[1][ENCRYPTED_DISPLAY_START_INDEX:]
+        ordered_final = (
+            elite_head
+            + selected_by_tier[2]
+            + selected_by_tier[0]
+            + elite_tail
+            + selected_by_tier[3]
+            + selected_by_tier[4]
+        )
         final_by_cat[cat_k] = ordered_final[:max_cap]
 
     updated_health = {
-        "schema": 3,
+        "schema": 4,
         "updated_at": now_utc,
+        "keep_alive_hosts_config": sorted(ACTIVE_KEEP_ALIVE_HOSTS),
+        "blocked_hosts_config": sorted(ACTIVE_BLOCKED_HOSTS),
         "outage_hosts": stats["outage_hosts"],
         "host_outage_runs": new_host_outage_runs,
         "expired_outage_hosts": stats["expired_outage_hosts"],
         "quarantined_hosts": updated_quarantined_hosts,
+        "keep_alive_active_hosts": {},
+        "active_hosts_summary": {},
         "channels": new_health_channels,
     }
     return final_by_cat, updated_health, stats
@@ -2586,27 +2789,35 @@ def apply_resilience_and_order_lock(
 def main():
     t_start = time.monotonic()
     print("=" * 76)
-    print(f"  Al-Barq Elite Channels Builder v5.4 (12h Quarantine + Tiered Priority + Purity | yt-dlp={'YES' if HAS_YTDLP else 'NO'})")
+    print(f"  Al-Barq Elite Channels Builder v5.5 (Keep-Alive omxx/Encrypted + Pos-6 + Host Log | yt-dlp={'YES' if HAS_YTDLP else 'NO'})")
     print("=" * 76)
 
     existing_cfg = load_json_safe(CHANNELS_JSON_PATH)
     custom_cfg = load_json_safe(CUSTOM_JSON_PATH)
     health_cfg = load_json_safe(HEALTH_JSON_PATH)
 
-    # Configure optional manual host blocklist (empty by default; customizable via custom_channels.json)
+    # Configure optional manual host blocklist & keep-alive root domains (`blocked_hosts` ALWAYS wins!)
     ACTIVE_BLOCKED_HOSTS.clear()
     ACTIVE_BLOCKED_HOSTS.update(DEFAULT_BLOCKED_HOSTS)
+    ACTIVE_KEEP_ALIVE_HOSTS.clear()
+    ACTIVE_KEEP_ALIVE_HOSTS.update(DEFAULT_KEEP_ALIVE_HOSTS)
     ACTIVE_QUARANTINED_HOSTS.clear()
+    for kh in (custom_cfg.get("keep_alive_hosts") or []):
+        k = _extract_host_only(kh)
+        if k:
+            ACTIVE_KEEP_ALIVE_HOSTS.add(k)
     for bh in (custom_cfg.get("blocked_hosts") or []):
-        b = str(bh or "").strip().lower()
+        b = _extract_host_only(bh)
         if b:
             ACTIVE_BLOCKED_HOSTS.add(b)
     for ah in (custom_cfg.get("allow_hosts") or []):
-        a = str(ah or "").strip().lower()
+        a = _extract_host_only(ah)
         if a:
             ACTIVE_BLOCKED_HOSTS.discard(a)
+    if ACTIVE_KEEP_ALIVE_HOSTS:
+        print(f"  [*] Active keep-alive hosts (root + subdomains): {', '.join(sorted(ACTIVE_KEEP_ALIVE_HOSTS))}")
     if ACTIVE_BLOCKED_HOSTS:
-        print(f"  [*] Active manual blocked hosts: {', '.join(sorted(ACTIVE_BLOCKED_HOSTS))}")
+        print(f"  [*] Active manual blocked hosts (overrides keep-alive): {', '.join(sorted(ACTIVE_BLOCKED_HOSTS))}")
 
     matches = custom_cfg.get("matches") or existing_cfg.get("matches") or []
     pinned_by_cat = custom_cfg.get("pinned_channels") or {}
@@ -2755,7 +2966,8 @@ def main():
         ch, srv = pair
         st, lat, qinfo = verify_m3u8_stream(
             srv["url"], srv["referer"], srv["user_agent"],
-            allow_retry=ch["is_elite"], try_unlock_abr=True, extra_headers=srv.get("headers")
+            allow_retry=(ch["is_elite"] or is_encrypted_channel_name(ch["name"])),
+            try_unlock_abr=True, extra_headers=srv.get("headers")
         )
         eff_res = max(srv["res"], qinfo.get("max_res", 0))
         return ch, srv, st, lat, eff_res, qinfo
@@ -3347,6 +3559,11 @@ def main():
         print("[ERROR] 0 total channels. Aborting overwrite!")
         sys.exit(1)
 
+    # Populate full host/IP inventories in channel_health.json for easy manual `blocked_hosts` management
+    ka_hosts_inv, all_hosts_inv = build_active_hosts_inventory(final_categories)
+    updated_health["keep_alive_active_hosts"] = ka_hosts_inv
+    updated_health["active_hosts_summary"] = all_hosts_inv
+
     output = {
         "updated_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "matches": matches,
@@ -3374,10 +3591,12 @@ def main():
         ) or len(ch.get("servers", [])) > 1
     )
     print(
-        f"[v5.4 STATS] ABR Unlocked: {abr_unlocked_count} | DRM Rejected: {drm_rejected_count} | "
-        f"Outage Saved: {res_stats['outage_restored']} | Outage Expired: {res_stats['outage_expired']} | "
-        f"Quarantined Hosts: {res_stats['quarantined_total']} (Probed: {q_probe_stats['probed']}, Recovered: {q_probe_stats['recovered']}) | "
-        f"Grace Saved: {res_stats['grace_restored']} | Order-Locked Cats: {res_stats['order_locked_cats']}/7"
+        f"[v5.5 STATS] ABR Unlocked: {abr_unlocked_count} | DRM Rejected: {drm_rejected_count} | "
+        f"Keep-Alive Saved: {res_stats['keep_alive_restored']} | Outage Saved: {res_stats['outage_restored']} | "
+        f"Outage Expired: {res_stats['outage_expired']} | Quarantined Hosts: {res_stats['quarantined_total']} "
+        f"(Probed: {q_probe_stats['probed']}, Recovered: {q_probe_stats['recovered']}) | "
+        f"Grace Saved: {res_stats['grace_restored']} | Active Hosts Logged: {len(all_hosts_inv)} "
+        f"(Keep-Alive/Encrypted: {len(ka_hosts_inv)}) | Order-Locked Cats: {res_stats['order_locked_cats']}/7"
     )
     print(f"[ABR-STATS] Multi-quality / weak-net friendly channels: {multi_q_channels} / {total_channels}")
     print(f"[DONE] Saved {CHANNELS_JSON_PATH.name} + {HEALTH_JSON_PATH.name} ({total_channels} channels across {len(final_categories)} categories) in {elapsed:.1f}s.")
