@@ -1,13 +1,13 @@
 {
   "online_catalog_url": "https://catalog.albark.net/",
   "app_update": {
-    "version_code": 729,
-    "version_name": "7.29",
+    "version_code": 730,
+    "version_name": "7.30",
     "url": "https://albark.net/app",
     "force": true,
-    "latest_version_name": "7.29",
-    "latest_version_code": 729,
-    "min_supported_version": 729,
+    "latest_version_name": "7.30",
+    "latest_version_code": 730,
+    "min_supported_version": 730,
     "apk_url": "https://albark.net/downloads/albark-app.apk",
     "fallback_url": "https://albark.net/app",
     "notes": "تحسينات عامة لزيادة الأداء واستقرار التطبيق",
